@@ -1,0 +1,19 @@
+{
+  "name": "แก๊งสามช่า ท้าเดา — Party Box",
+  "short_name": "แก๊งสามช่า",
+  "description": "เกมปาร์ตี้ 6 เกมในเครื่องเดียว — ทายคำ ทายเพลง ทายหน้าดารา เกมเศรษฐี วัดดวง สายลับ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070314",
+  "theme_color": "#0D0724",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "images/brand/app-icon.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

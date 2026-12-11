@@ -1,0 +1,1193 @@
+/* ============================================================================
+   DESKTOP.CSS — Full HD 1920x1080 Windows PC & TV Widescreen Game-Show Studio
+   Activates ONLY on wide desktop/TV viewports (>=1024px x >=600px).
+   Mobile Android portrait & landscape stay 100% untouched.
+   ============================================================================ */
+
+.desktop-fs-btn {
+  display: none;
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  /* 1. Automatic 16:9 Landscape Studio Stage Backdrops on Full HD Monitors */
+  .stage-layer {
+    background-image: url('../images/stage/stage-landscape.webp');
+  }
+  body[data-stage="temple"] .stage-layer {
+    background-image: url('../images/stage/stage-temple-landscape.webp') !important;
+  }
+  body[data-stage="retro80s"] .stage-layer {
+    background-image: url('../images/stage/stage-retro80s-landscape.webp') !important;
+  }
+
+  .desktop-fs-btn {
+    display: inline-flex;
+  }
+
+  /* 2. Expanded 16:9 Studio Frame + Sleek Desktop Scrollbar */
+  .scene-frame {
+    max-width: 1500px;
+    padding: 18px 40px 22px;
+    gap: 14px;
+  }
+  .scene-frame.has-dock {
+    padding-bottom: 92px;
+  }
+  .scene-scroll {
+    gap: 15px;
+    padding: 4px 10px 16px 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(196, 165, 255, 0.45) transparent;
+  }
+  .scene-scroll::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+  .scene-scroll::-webkit-scrollbar-track {
+    background: rgba(10, 4, 28, 0.35);
+    border-radius: 999px;
+  }
+  .scene-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(192, 132, 252, 0.7), rgba(255, 189, 18, 0.55));
+    border-radius: 999px;
+  }
+
+  .header-plaque {
+    font-size: 1.18rem;
+    padding: 9px 28px;
+  }
+  .orb-btn {
+    width: 46px !important;
+    height: 46px !important;
+    font-size: 1.15rem !important;
+    transition: transform 0.14s var(--spring), box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .orb-btn:hover {
+    transform: translateY(-2px) scale(1.06);
+    border-color: #fff69e;
+    box-shadow: 0 6px 18px rgba(255, 189, 18, 0.38);
+  }
+  .gbtn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+  }
+
+  /* 3. Sleek Horizontal Widescreen Floating Dock */
+  .arcade-dock {
+    width: min(calc(100% - 80px), 760px);
+    bottom: 14px;
+    padding: 7px 10px;
+    gap: 10px;
+    border-radius: 26px;
+  }
+  .dock-tab {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 48px;
+    font-size: 0.95rem;
+    border-radius: 18px;
+  }
+  .dock-tab .dt-ico {
+    font-size: 1.25rem;
+  }
+  .dock-tab:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+  }
+
+  /* 4. SCENE 1: SPLASH — 2-Column 16:9 Full HD Hero (Zero Scroll!) */
+  #scene-splash .scene-frame {
+    display: grid;
+    grid-template-columns: minmax(420px, 580px) minmax(440px, 580px);
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    justify-content: center;
+    column-gap: 48px;
+    row-gap: 18px;
+    max-width: 1360px;
+  }
+  #scene-splash .splash-top {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  #scene-splash .live-pill {
+    font-size: 0.85rem;
+    padding: 8px 18px;
+  }
+  #scene-splash .splash-poster-wrap {
+    margin: 0;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+  #scene-splash .splash-poster-card {
+    width: min(560px, 72vh);
+    border-radius: 34px;
+    border-width: 4px;
+  }
+  #scene-splash .splash-hot-tile:hover {
+    border-color: #fff69e;
+    background: rgba(255, 246, 158, 0.16);
+  }
+  #scene-splash .splash-bottom-stack {
+    width: 100%;
+    max-width: 560px;
+    gap: 20px;
+    justify-self: center;
+  }
+  #scene-splash .banter-capsule {
+    padding: 14px 18px;
+    border-radius: 24px;
+  }
+  #scene-splash .banter-line {
+    font-size: 1.05rem;
+  }
+  #scene-splash #btn-play-now {
+    min-height: 70px;
+    font-size: 1.35rem;
+  }
+  #scene-splash .splash-medallion-row {
+    gap: 16px;
+  }
+  #scene-splash .medallion-orb {
+    width: 66px;
+    height: 66px;
+    font-size: 1.6rem;
+  }
+  #scene-splash .medallion-btn span:last-child {
+    font-size: 0.88rem;
+  }
+
+  /* 5. SCENE 2: PARTY BOX HUB — Balanced 3x2 Full HD Game Showcase */
+  #scene-hub .player-tag {
+    padding: 6px 18px 6px 8px;
+    font-size: 1.02rem;
+  }
+  #scene-hub .hub-roster-bar {
+    padding: 13px 22px;
+    border-radius: 22px;
+    transition: transform 0.14s var(--spring), border-color 0.16s ease;
+  }
+  #scene-hub .hub-roster-bar:hover {
+    transform: translateY(-2px);
+    border-color: #fff69e;
+  }
+  #scene-hub .hub-roster-left img {
+    width: 56px;
+    height: 56px;
+  }
+  #scene-hub .hub-roster-left b {
+    font-size: 1.12rem;
+  }
+  #scene-hub .hub-roster-left small {
+    font-size: 0.86rem;
+  }
+  #scene-hub .gold-ribbon-heading {
+    font-size: 1.18rem;
+    padding: 6px 0;
+  }
+  #scene-hub .hub-games-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #scene-hub .hub-game-card,
+  #scene-hub .hub-game-card.span-2 {
+    grid-column: span 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 196px;
+    padding: 18px 20px;
+    border-radius: 26px;
+    gap: 10px;
+  }
+  #scene-hub .hub-game-card:hover {
+    transform: translateY(-5px) scale(1.015);
+    border-color: #fff69e;
+    filter: brightness(1.06);
+  }
+  #scene-hub .hg-ico.has-art {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+  }
+  #scene-hub .hg-title {
+    font-size: 1.16rem;
+    line-height: 1.25;
+  }
+  #scene-hub .hg-sub {
+    font-size: 0.86rem;
+    line-height: 1.38;
+  }
+  #scene-hub .hg-tag {
+    font-size: 0.78rem;
+    padding: 4px 12px;
+  }
+  #scene-hub .lobby-mascot-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 22px;
+    gap: 24px;
+  }
+  #scene-hub .lobby-mascot-strip .banter-capsule {
+    flex: 1;
+    max-width: 780px;
+    padding: 10px 16px !important;
+  }
+  #scene-hub .lobby-mascot-strip .banter-line {
+    font-size: 0.98rem;
+  }
+
+  /* 6. SCENE 3: WORD DECK LOBBY — Clean Uniform 18-Card Grid (Zero Jagged Gaps!) */
+  #scene-lobby .mode-trio-grid {
+    gap: 14px;
+  }
+  #scene-lobby .mode-cabinet {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    text-align: left;
+    padding: 14px 18px;
+    column-gap: 14px;
+    row-gap: 3px;
+    border-radius: 22px;
+  }
+  #scene-lobby .mode-emblem-box {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 64px;
+    height: 64px;
+  }
+  #scene-lobby .mode-cabinet-title {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    font-size: 1.12rem;
+    line-height: 1.2;
+  }
+  #scene-lobby .mode-cabinet-sub {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    font-size: 0.82rem;
+    min-height: 0;
+  }
+  #scene-lobby .mode-play-pill {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    margin: 0;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    padding: 6px 13px;
+  }
+  #scene-lobby .dual-promo-row { gap: 14px; }
+  #scene-lobby .promo-tile { padding: 14px 18px; border-radius: 20px; }
+  #scene-lobby .promo-tile b { font-size: 1.04rem; }
+  #scene-lobby .promo-tile small { font-size: 0.82rem; }
+  #scene-lobby .lobby-mascot-strip {
+    grid-template-columns: 165px minmax(0, 1fr);
+    padding: 10px 20px;
+    gap: 18px;
+  }
+  #scene-lobby .lobby-trio-stage { height: 92px; }
+  #scene-lobby .deck-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  #scene-lobby .deck-tile,
+  #scene-lobby .deck-tile.featured {
+    grid-column: span 1 !important;
+    flex-direction: row !important;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 22px;
+    gap: 14px;
+    min-height: 112px;
+    transition: transform 0.14s var(--spring), border-color 0.15s ease, filter 0.15s ease;
+  }
+  #scene-lobby .deck-tile:hover {
+    transform: translateY(-4px) scale(1.015);
+    border-color: #fff69e;
+    filter: brightness(1.06);
+  }
+  #scene-lobby .deck-thumb,
+  #scene-lobby .deck-tile.featured .deck-thumb {
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
+  }
+  #scene-lobby .deck-title { font-size: 1.04rem; line-height: 1.2; }
+  #scene-lobby .deck-sub { font-size: 0.79rem; line-height: 1.3; }
+  #scene-lobby .dpill { font-size: 0.72rem; padding: 3px 9px; }
+
+  /* 7. SCENE 4: WORD SETUP — Compact 2-Column Studio Cabinet (Fits 1080p/125%/150% Zero Scroll!) */
+  #scene-setup .scene-scroll {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    justify-content: center;
+  }
+  #scene-setup .setup-cabinet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 20px 22px;
+    border-radius: 28px;
+    align-items: stretch;
+  }
+  #scene-setup .setup-deck-hero {
+    grid-column: 1 / -1;
+    padding: 12px 16px;
+  }
+  #scene-setup .setup-deck-hero img { width: 66px; height: 66px; }
+  #scene-setup .setup-deck-hero b { font-size: 1.2rem; }
+  #scene-setup .setup-deck-hero small { font-size: 0.88rem; }
+  #scene-setup .setup-switch-row {
+    grid-column: 1 / -1;
+    padding: 12px 16px;
+  }
+  #scene-setup #btn-start-round {
+    grid-column: 1 / -1;
+    min-height: 60px;
+    font-size: 1.22rem;
+  }
+
+  /* 8. SCENE 5: WORD GAMEPLAY ARENA — Balanced 16:9 TV Game-Show Stage (Safe on 100%/125%/150% DPI!) */
+  #scene-game {
+    padding: 16px 32px 18px;
+  }
+  .game-arena {
+    max-width: 1520px;
+    gap: 14px;
+  }
+  .game-hud-bar .hud-badge {
+    font-size: 0.92rem;
+    padding: 6px 14px;
+  }
+  .game-hud-bar .timer-capsule {
+    min-width: 196px;
+    padding: 6px 16px;
+  }
+  .game-hud-bar .timer-digits {
+    font-size: 1.55rem;
+  }
+  .game-hud-bar .hud-score-box {
+    font-size: 1.12rem;
+    padding: 7px 18px;
+  }
+  .game-center-stage {
+    grid-template-columns: 148px minmax(0, 1fr) 148px;
+    gap: 20px;
+  }
+  .arena-rail .tube-meter {
+    width: 24px;
+    height: clamp(130px, 24vh, 210px);
+  }
+  .arena-rail .rail-caption {
+    font-size: 0.84rem;
+  }
+  .arena-rail .rail-character {
+    width: 128px;
+    height: clamp(120px, 20vh, 165px);
+  }
+  .key-cap-pill {
+    font-size: 0.82rem;
+    padding: 6px 12px;
+  }
+  .word-cabinet {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 28px 24px;
+    gap: 16px;
+    border-radius: 32px;
+    border-width: 4px;
+  }
+  .word-card-cat {
+    font-size: 0.92rem;
+    padding: 5px 15px;
+  }
+  .word-hint-countdown {
+    font-size: 0.9rem;
+    gap: 10px;
+  }
+  .word-hint-cd-track {
+    width: 128px;
+    height: 10px;
+  }
+  #hud-category {
+    max-width: 340px;
+  }
+  .word-card-body {
+    grid-template-columns: clamp(200px, 33vh, 290px) minmax(0, 1fr);
+    gap: 28px;
+  }
+  .word-art-box {
+    width: clamp(200px, 33vh, 290px);
+    height: clamp(200px, 33vh, 290px);
+    border-radius: 24px;
+    border-width: 3.5px;
+  }
+  .word-main-text {
+    font-size: clamp(2.4rem, 3.8vw, 3.9rem);
+  }
+  .word-main-text.is-long {
+    font-size: clamp(1.9rem, 3vw, 3rem);
+  }
+  .word-main-text.is-xlong {
+    font-size: clamp(1.55rem, 2.4vw, 2.35rem);
+  }
+  .gimmick-tag {
+    font-size: 1rem;
+    padding: 7px 16px;
+  }
+  .taboo-chip {
+    font-size: 0.92rem;
+    padding: 5px 13px;
+  }
+  .hint-strip {
+    font-size: 1.15rem;
+    padding: 11px 16px;
+    border-radius: 15px;
+  }
+  .game-controls-bar {
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+    grid-template-columns: minmax(220px, 310px) minmax(240px, 1fr) minmax(220px, 310px);
+    gap: 18px;
+  }
+  .play-action-btn {
+    min-height: 64px;
+    font-size: 1.22rem;
+    border-radius: 22px;
+  }
+  .game-banter-wrap .banter-capsule { padding: 9px 14px; }
+  .game-banter-wrap .banter-avi { width: 42px; height: 42px; }
+  .game-banter-wrap .banter-line { font-size: 0.92rem; }
+
+  /* 9. SCENE 6: WORD SUMMARY — Wide Recap */
+  #scene-summary .scene-scroll {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  #sum-recap-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* 10. SCENE 7: SONG QUIZ & HUM — 2x2 Game-Show Answer Grid */
+  #scene-song .scene-scroll {
+    max-width: 1140px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  #song-choices-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  #song-choices-grid .quiz-choice-btn {
+    min-height: 70px;
+    font-size: 1.12rem;
+    padding: 14px 20px;
+    border-radius: 20px;
+  }
+  #song-choices-grid .quiz-choice-btn:hover:not(:disabled) {
+    border-color: #fff69e;
+    transform: translateY(-2px);
+  }
+  .song-clue-box {
+    padding: 22px 28px;
+    gap: 12px;
+  }
+  #song-q-clue {
+    font-size: 1.24rem !important;
+  }
+  #song-hum-title {
+    font-size: 2.4rem !important;
+  }
+
+  /* 11. SCENE 8: STAR FACE GAME — 2-Column TV Studio Layout (Zero Scroll!) */
+  #star-setup-pane:not(.hidden),
+  #star-done-pane:not(.hidden) {
+    max-width: 1040px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  #star-play-pane:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: 440px minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 28px;
+    row-gap: 14px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+  }
+  #star-play-pane > .quiz-hud-strip {
+    grid-column: 1 / -1;
+  }
+  #star-play-pane > .star-frame-wrap {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    width: 430px;
+    margin: 0 auto;
+    border-radius: 28px;
+  }
+  #star-play-pane > div:nth-child(3),
+  #star-play-pane > #star-hint-box,
+  #star-play-pane > #star-choices-grid {
+    grid-column: 2;
+  }
+  #star-hint-box {
+    font-size: 1.02rem !important;
+    padding: 14px 18px !important;
+  }
+  #star-choices-grid {
+    gap: 12px;
+  }
+  #star-choices-grid .quiz-choice-btn {
+    min-height: 64px;
+    font-size: 1.1rem;
+    padding: 12px 18px;
+  }
+  #star-choices-grid .quiz-choice-btn:hover:not(:disabled) {
+    border-color: #fff69e;
+    transform: translateY(-2px);
+  }
+  .star-tile {
+    font-size: 1.32rem;
+    border-radius: 11px;
+  }
+  .star-tile:hover:not(.open) {
+    filter: brightness(1.16);
+    border-color: #ffffff;
+  }
+
+  /* 12. SCENE 9: MILLIONAIRE — Classic 16:9 TV Quiz Show */
+  #scene-millionaire .scene-scroll {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .mil-studio-top {
+    padding: 14px 24px;
+    border-radius: 22px;
+  }
+  .mil-prize-big {
+    font-size: 1.85rem;
+  }
+  .mil-life-btn {
+    min-height: 54px;
+    font-size: 0.96rem;
+    border-radius: 16px;
+  }
+  .mil-life-btn:hover:not(:disabled) {
+    border-color: #fff69e;
+    transform: translateY(-2px);
+  }
+  .mil-question-box {
+    min-height: 132px;
+    padding: 24px 36px;
+    font-size: 1.38rem;
+    border-radius: 26px;
+  }
+  #mil-choices-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .mil-choice-btn {
+    min-height: 68px;
+    padding: 14px 22px;
+    font-size: 1.08rem;
+  }
+  .mil-choice-btn:hover:not(:disabled) {
+    border-color: #fff69e;
+    transform: translateY(-2px);
+  }
+  .mil-fact-box {
+    font-size: 0.98rem;
+    padding: 14px 20px;
+  }
+
+  /* 13. SCENE 10: HAZARD ROULETTE — 2-Column 3D Live Stage (Zero Scroll!) */
+  #scene-hazard .scene-scroll {
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    gap: 14px;
+  }
+  #scene-hazard .haz-theme-strip {
+    gap: 12px;
+  }
+  #scene-hazard .haz-theme-chip {
+    min-height: 98px;
+    padding: 7px 8px 9px;
+    font-size: 0.86rem;
+    border-radius: 18px;
+  }
+  #scene-hazard .haz-theme-chip:hover {
+    border-color: #fff69e;
+    transform: translateY(-2px);
+  }
+  #scene-hazard .haz-chip-thumb {
+    min-height: 62px;
+    border-radius: 12px;
+  }
+  #haz-stage-card {
+    display: grid;
+    grid-template-columns: minmax(460px, 1.12fr) minmax(420px, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 26px;
+    row-gap: 14px;
+    padding: 22px 26px;
+    border-radius: 28px;
+    align-items: start;
+    text-align: left;
+  }
+  #haz-stage-card > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #haz-stage-card > #haz-creature-art {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+  #haz-stage-card .haz-art-frame {
+    min-height: 330px;
+    border-radius: 22px;
+  }
+  #haz-stage-card > .quiz-hud-strip {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #haz-stage-card > #haz-result-banner {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: center;
+  }
+  #haz-stage-card > #haz-slots-grid {
+    grid-column: 2;
+    grid-row: 3;
+    gap: 10px;
+  }
+  #haz-stage-card > #btn-haz-again {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: end;
+    min-height: 56px;
+    font-size: 1.05rem;
+  }
+  #haz-title {
+    font-size: 1.45rem !important;
+  }
+  #haz-sub {
+    font-size: 0.92rem !important;
+  }
+  .haz-slot {
+    min-height: 68px;
+    border-radius: 18px;
+  }
+  .haz-slot:hover:not(:disabled) {
+    border-color: #fff69e;
+    transform: translateY(-2px);
+  }
+  .haz-slot .hs-ico {
+    font-size: 1.65rem;
+  }
+
+  /* 14. SCENE 11: PARTY NIGHT & PUNISHMENT WHEEL — 2-Column Dashboard */
+  #scene-party .scene-scroll {
+    display: grid;
+    grid-template-columns: minmax(480px, 1.15fr) minmax(420px, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  #scene-party .scene-scroll > .arcade-card:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #scene-party .scene-scroll > .arcade-card:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  #scene-party .scene-scroll > .wheel-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 24px;
+    gap: 16px;
+  }
+  #wheel-canvas {
+    width: 340px;
+    height: 340px;
+  }
+
+  /* 15. SCENE 12 (STUDIO) & SCENE 13 (SPY) */
+  #scene-studio .scene-scroll,
+  #scene-spy .scene-scroll {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .spy-vote-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .spy-curtain-stage {
+    min-height: 280px;
+  }
+
+  /* 16. Roomier Desktop Modals */
+  .modal-panel {
+    width: min(640px, 86vw);
+    padding: 24px 28px;
+    border-radius: 30px;
+    gap: 15px;
+  }
+  .avatar-grid-4 {
+    gap: 10px;
+  }
+  .avatar-opt-btn img {
+    width: 66px;
+    height: 66px;
+  }
+  .avatar-opt-btn {
+    font-size: 0.82rem;
+    padding: 10px 6px;
+  }
+}
+
+/* Extra-large 1920x1080+ Polish */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .scene-frame {
+    max-width: 1620px;
+    padding: 22px 48px 24px;
+  }
+  #scene-hub .hub-game-card,
+  #scene-hub .hub-game-card.span-2 {
+    min-height: 224px;
+    padding: 22px 24px;
+  }
+  #scene-hub .hg-title {
+    font-size: 1.28rem;
+  }
+  #scene-hub .hg-sub {
+    font-size: 0.94rem;
+  }
+  #scene-splash .splash-poster-card {
+    width: min(620px, 74vh);
+  }
+  #scene-lobby .deck-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .word-cabinet {
+    max-width: 1160px;
+  }
+  .word-card-body {
+    grid-template-columns: clamp(230px, 35vh, 320px) minmax(0, 1fr);
+    gap: 32px;
+  }
+  .word-art-box {
+    width: clamp(230px, 35vh, 320px);
+    height: clamp(230px, 35vh, 320px);
+  }
+  #star-play-pane:not(.hidden) {
+    grid-template-columns: 480px minmax(0, 1fr);
+    max-width: 1380px;
+  }
+  #star-play-pane > .star-frame-wrap {
+    width: 470px;
+  }
+  #wheel-canvas {
+    width: 380px;
+    height: 380px;
+  }
+}
+
+/* ======================================================================
+   UI/UX ชุด Windows (รวมเข้าไฟล์นี้แล้ว) — ทุกกฎผูกกับ body.gsc-win
+   ซึ่งเปิดเฉพาะจอ >=1024x600 ที่ใช้เมาส์ จึงไม่กระทบ Android
+   ลบจากบรรทัดนี้ลงไปจนท้ายไฟล์ = กลับเป็นหน้าตาเดิม
+   ====================================================================== */
+/* =====================================================================
+   gsc-win-polish.css  —  ชั้นปรับ UI/UX สำหรับ Windows (เมาส์ + คีย์บอร์ด)
+   โหลดต่อจาก desktop.css  ทุกกฎผูกกับ body.gsc-win ซึ่ง gsc-win-polish.js
+   ใส่ให้เฉพาะจอ >=1024x600 ที่ใช้เมาส์ จึงไม่กระทบ Android
+   ===================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+body.gsc-win {
+  --w-hit: 48px;
+  --w-text: 16px;
+  --w-focus: #38e8ff;
+  --w-edge: 6px;
+}
+
+/* ---------- 2. สถานะร่วมของทุกปุ่ม (hover / press / focus / disabled) ---------- */
+body.gsc-win :is(button, [role="button"], label.gbtn, .hub-roster-bar, .recap-item) { cursor: pointer; }
+body.gsc-win :is(button, [role="button"], label.gbtn, .hub-roster-bar, .recap-item):hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+body.gsc-win :is(button, [role="button"], label.gbtn, .hub-roster-bar, .recap-item):active:not(:disabled) {
+  transform: translateY(3px) scale(0.98) !important;
+  filter: brightness(0.9) !important;
+  transition-duration: 60ms !important;
+}
+body.gsc-win :is(button, [role="button"], label.gbtn, input, select, .hub-roster-bar, .recap-item):focus-visible {
+  outline: 4px solid var(--w-focus) !important;
+  outline-offset: 3px !important;
+}
+body.gsc-win button:disabled:not(.haz-slot) {
+  opacity: 0.42 !important;
+  filter: grayscale(0.9) !important;
+  cursor: not-allowed !important;
+  pointer-events: auto;
+  transform: none !important;
+  box-shadow: none !important;
+}
+body.gsc-win :is(.splash-hot-tile, .splash-hot-play):is(:hover, :focus-visible) {
+  background: rgba(255, 246, 158, 0.2) !important;
+  border-color: #fff69e !important;
+}
+
+/* ---------- 3. ปุ่มเกมโชว์ (.gbtn) : หน้าปุ่มทึบ + ขอบหนา กดแล้วยุบจริง ---------- */
+body.gsc-win .gbtn {
+  --face-a: #34196f; --face-b: #26115a; --edge: #0b0422; --ink: #ffffff;
+  min-height: 56px;
+  padding: 12px 26px;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-shadow: none;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, var(--face-a), var(--face-b));
+  box-shadow: 0 var(--w-edge) 0 var(--edge), 0 12px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 90ms ease-out;
+}
+body.gsc-win .gbtn::before { top: 1px; left: 18px; right: 18px; height: 2px; background: rgba(255, 255, 255, 0.55); }
+body.gsc-win .gbtn:hover:not(:disabled) { transform: translateY(-2px); }
+body.gsc-win .gbtn:active:not(:disabled) {
+  transform: translateY(4px) !important;
+  box-shadow: 0 1px 0 var(--edge), 0 3px 8px rgba(0, 0, 0, 0.35) !important;
+}
+body.gsc-win .gbtn-gold   { --face-a: #ffd04a; --face-b: #ffb100; --edge: #8a4a00; --ink: #2b1100; border-color: #fff3c4; }
+body.gsc-win .gbtn-green  { --face-a: #52ec86; --face-b: #25cf62; --edge: #0a6b2e; --ink: #04260f; border-color: #d6ffe2; }
+body.gsc-win .gbtn-pink   { --face-a: #cf0f6d; --face-b: #b80760; --edge: #66023a; border-color: #ffd0e8; }
+body.gsc-win .gbtn-purple { --face-a: #6a24d4; --face-b: #5718bb; --edge: #2a0866; border-color: #e2ccff; }
+body.gsc-win .gbtn-blue   { --face-a: #1d3488; --face-b: #162868; --edge: #070f33; border-color: #63d8ff; }
+body.gsc-win .gbtn-danger { --face-a: #b50d3b; --face-b: #9c0830; --edge: #4f0318; border-color: #ffc2d0; }
+body.gsc-win .gbtn-sm { min-height: 48px !important; font-size: 16px !important; padding: 9px 18px !important; --w-edge: 4px; }
+body.gsc-win .gbtn-lg { min-height: 68px; font-size: 23px; }
+
+/* ---------- 4. ขนาดเป้ากดของคอนโทรลอื่น ---------- */
+body.gsc-win .orb-btn { width: 56px !important; height: 56px !important; font-size: 22px !important; }
+body.gsc-win .dock-tab { min-height: 56px; font-size: 18px; }
+body.gsc-win .dock-tab span:last-child { font-size: 18px; }
+body.gsc-win .step-orb { width: 56px; height: 56px; }
+body.gsc-win .seg-tab { min-height: 60px; font-size: 17px; line-height: 1.3; }
+body.gsc-win .seg-tab :is(small, span) { font-size: var(--w-text) !important; }
+body.gsc-win :is(.haz-trap-chip, .star-mgr-chip) { min-height: var(--w-hit); min-width: 64px; font-size: var(--w-text); padding: 8px 16px; }
+body.gsc-win .mil-life-btn { min-height: 56px; font-size: 17px; }
+body.gsc-win .arcade-input { min-height: 52px; font-size: 17px !important; }
+body.gsc-win :is(.team-row, .studio-word-item, .sm-actions) button { min-height: var(--w-hit) !important; min-width: var(--w-hit); font-size: var(--w-text) !important; }
+body.gsc-win :is(#btn-spy-edit-roster, #btn-star-manage-photos) { min-height: var(--w-hit) !important; font-size: var(--w-text) !important; }
+body.gsc-win .team-avi-btn { width: 56px; height: 56px; }
+body.gsc-win .team-avi-edit-dot { width: 24px; height: 24px; font-size: var(--w-text); }
+body.gsc-win .recap-item { min-height: 56px; }
+body.gsc-win .hub-roster-bar { min-height: 56px; }
+body.gsc-win label[for] { display: inline-block; }
+
+/* สวิตช์: พื้นที่กด 72x48 แต่รางที่เห็นสูง 34 */
+body.gsc-win .arcade-switch { width: 72px !important; height: 48px !important; background: transparent !important; border: 0 !important; padding: 0; }
+body.gsc-win .arcade-switch::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 34px;
+  border-radius: 999px; background: #42336e; border: 2px solid #9c86d4;
+}
+body.gsc-win .arcade-switch.on::before { background: #16a34a; border-color: #b7ffca; }
+body.gsc-win .arcade-switch::after { top: 11px; left: 5px; width: 26px; height: 26px; }
+body.gsc-win .arcade-switch.on::after { transform: translateX(36px); }
+
+/* ปุ่มอันตรายที่รอการกดยืนยัน */
+body.gsc-win button.is-armed {
+  background: #b50d3b !important; color: #fff !important;
+  outline: 4px solid #fff69e !important; outline-offset: 2px !important;
+}
+
+/* ---------- 5. ขั้นต่ำตัวหนังสือ 16px ---------- */
+body.gsc-win :is(
+  .live-pill, .banter-speaker, .player-tag span, #hub-night-meta, .hg-tag,
+  .mode-cabinet-sub, .mode-play-pill, .promo-tile small, .promo-cta, #deck-count-pill, .deck-sub, .dpill,
+  #setup-deck-sub, .setup-block-label, .setup-switch-row small,
+  .hud-badge, .rail-caption, .word-card-cat, .word-hint-countdown, .key-cap-pill, .play-action-pts,
+  #overlay-sub, #overlay-angle-text, #pause-overlay .modal-panel > div,
+  #sum-deck-meta, .podium-item, .podium-item span, .stat-row, .stat-row span, .stat-row b, .stats-box > div, .recap-pill, .recap-left span,
+  #scene-summary .arcade-card > div > span, #scene-summary .arcade-card > div > b,
+  .song-artist-pill, .qc-badge, #song-hum-card > span, #song-hum-artist, #song-hum-rule, #song-hum-audio-status,
+  .hud-score-box, #mil-setup-pane > div, #mil-bank-count, #mil-setup-pane label, #mil-safe-info,
+  .haz-theme-chip span, #haz-sub, .haz-slot .hs-num, .spy-chip-avi, #spy-curtain small, .spy-host-bar small,
+  .spy-pass-banner small, #spy-cat-select, label[for="spy-cat-select"],
+  .award-tile b, .award-tile span, .award-tile small, #team-turn-banner, #wheel-result, #scene-party .arcade-card small,
+  #studio-form-title, #studio-storage-badge, #custom-decks-list > div, .studio-word-item div,
+  #howto-pane, #howto-pane > div, .avatar-picker-section-title, .avatar-opt-btn, .avatar-opt-btn span,
+  .avatar-picker-hero small, #avatar-picker-player-name,
+  .mt-num, .mt-amt, .mt-tag, #star-mgr-summary, .sm-name, .sm-sub, .sm-badge
+) { font-size: var(--w-text) !important; line-height: 1.4; }
+body.gsc-win .banter-line { font-size: 17px !important; line-height: 1.4; }
+/* ตัวหนังสือที่ index.html ฝัง style="font-size:0.xxrem" ไว้ (เล็กกว่า 1rem ทั้งหมด) -> พื้น 16px
+   เจาะด้วย attribute selector เพราะ inline style ชนะ class ทุกตัว ถ้าไม่ใช้ !important */
+body.gsc-win .scene :is([style*="font-size:0."], [style*="font-size: 0."]),
+body.gsc-win .modal-backdrop :is([style*="font-size:0."], [style*="font-size: 0."]),
+body.gsc-win #pause-overlay :is([style*="font-size:0."], [style*="font-size: 0."]),
+body.gsc-win .scene [style*="font-size: 0."] { font-size: var(--w-text) !important; line-height: 1.4; }
+/* ข้อความที่ GSC.UI.autoFitText() ย่อตามความยาว (คำถามเศรษฐี โจทย์เพลง) ถูกเขียนเป็น "font-size: 0.86rem" มีเว้นวรรค
+   ต้องจับทั้งสองแบบ ไม่งั้นคำถามยาวจะเล็กกว่า 16px (พบจริงใน audit T2) */
+body.gsc-win :is(.promo-num, #spy-hold-label) { font-size: var(--w-text) !important; }
+body.gsc-win .medallion-btn span:last-child { font-size: 17px !important; }
+body.gsc-win .setup-switch-row b { font-size: 18px; }
+body.gsc-win .rank-dot { width: 28px; height: 28px; font-size: var(--w-text); }
+body.gsc-win .qc-badge { width: 34px; height: 34px; }
+
+/* ---------- 6. แก้จุดเสียที่เห็นด้วยตา ---------- */
+body.gsc-win .toast:not(.show) {
+  transform: translateX(-50%) translateY(calc(-100% - 40px));
+  visibility: hidden;
+  transition: transform 0.24s var(--spring), visibility 0s linear 0.24s;
+}
+body.gsc-win .arena-overlay { position: fixed; border-radius: 0; }
+body.gsc-win .scene-scroll { padding: 8px 12px 16px; }
+body.gsc-win .sm-info { text-align: left; }
+body.gsc-win .spy-curtain-ico { position: static; order: -1; margin-bottom: -90px; margin-top: 0; height: 40px; line-height: 40px; transform: translateY(28px); z-index: 2; }
+body.gsc-win .spy-hold-svg { flex-shrink: 0; }
+body.gsc-win :is(#scene-song, #scene-star, #scene-millionaire, #scene-spy) .scene-scroll { justify-content: safe center; }
+body.gsc-win .header-plaque { font-size: 22px; }
+
+/* ---------- 7. หน้ากล่องเกม ---------- */
+body.gsc-win #scene-hub .hub-game-card { justify-content: flex-start; }
+body.gsc-win #scene-hub .hub-game-card > div:last-child { flex: 1; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+body.gsc-win #scene-hub .hg-title { font-size: 22px; line-height: 1.3; }
+body.gsc-win #scene-hub .hg-sub { font-size: 17px; line-height: 1.4; opacity: 1; }
+body.gsc-win #scene-hub .hg-tag { margin-top: auto; align-self: flex-start; }
+
+/* ---------- 8. หน้าเล่นทายคำ: คำต้องอ่านได้จากอีกฝั่งห้อง ---------- */
+body.gsc-win .game-arena { max-width: 1760px; }
+body.gsc-win .word-cabinet { max-width: 1400px; height: 100%; max-height: min(100%, 720px); }
+body.gsc-win .word-card-body { grid-template-columns: clamp(190px, 36vh, 390px) minmax(0, 1fr); }
+body.gsc-win .word-art-box { width: clamp(190px, 36vh, 390px); height: clamp(190px, 36vh, 390px); }
+body.gsc-win .word-main-text { font-size: clamp(72px, min(6.4vw, 11.5vh), 128px); line-height: 1.25; }
+body.gsc-win .word-main-text.is-long { font-size: clamp(54px, min(4.6vw, 8.4vh), 92px); }
+body.gsc-win .word-main-text.is-xlong { font-size: clamp(44px, min(3.6vw, 6.8vh), 72px); }
+body.gsc-win .game-hud-bar .timer-digits { font-size: clamp(36px, 5.2vh, 56px); min-width: 2.9em; line-height: 1.1; }
+body.gsc-win .game-hud-bar .hud-score-box { font-size: clamp(24px, 3vh, 34px) !important; }
+body.gsc-win .game-controls-bar { max-width: 1760px; grid-template-columns: minmax(0, 1fr) minmax(220px, 440px) minmax(0, 1fr); }
+/* ปุ่มอยู่ฝั่งเดียวกับลูกศร: ← ข้าม ซ้าย, → ถูก ขวา */
+body.gsc-win #zone-pass { order: 1; }
+body.gsc-win #game-banter-wrap { order: 2; }
+body.gsc-win #zone-correct { order: 3; }
+body.gsc-win .play-action-btn { min-height: clamp(76px, 10.5vh, 112px); font-size: clamp(24px, 3.2vh, 34px); }
+
+/* ---------- 9. หน้าต่างซ้อน ---------- */
+body.gsc-win #settings-modal .modal-panel { width: min(1000px, 94vw); max-height: 94vh; }
+body.gsc-win #settings-pane:not(.hidden) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px !important; }
+body.gsc-win #settings-pane > .setup-block:not([hidden]) { grid-column: 1 / -1; }
+body.gsc-win #avatar-picker-modal .modal-panel { width: min(1040px, 94vw); max-height: 94vh; }
+body.gsc-win .avatar-grid-4 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+body.gsc-win .avatar-opt-btn img { width: 60px; height: 60px; }
+body.gsc-win #pause-overlay .modal-panel :is(#btn-pause-recalib, #btn-pause-control),
+body.gsc-win [data-gyro-only] { display: none !important; }
+body.gsc-win #scene-setup .setup-block.w-span { grid-column: 1 / -1; }
+
+/* ---------- 10. ปุ่มหลักต้องเห็นโดยไม่ต้องเลื่อน ---------- */
+body.gsc-win #scene-summary .scene-scroll > .seg-2,
+body.gsc-win #scene-studio .arcade-card:first-child > .seg-2 {
+  position: sticky; bottom: 0; z-index: 8;
+  padding: 10px 12px 14px; border-radius: 22px; background: rgba(12, 5, 34, 0.95);
+}
+body.gsc-win #wheel-canvas { width: clamp(190px, calc(100vh - 480px), 380px); height: clamp(190px, calc(100vh - 480px), 380px); }
+
+/* ---------- 11. หน้าจัดทีมสายลับ 2 คอลัมน์ ---------- */
+body.gsc-win #spy-setup-pane:not(.hidden) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px !important; align-items: end; }
+body.gsc-win #spy-setup-pane > :nth-child(1),
+body.gsc-win #spy-setup-pane > :nth-child(2) { grid-column: 1 / -1; }
+
+/* ---------- 12. สเกล 125% (สูง <= 900) ---------- */
+@media (max-height: 900px) {
+  body.gsc-win #scene-hub .lobby-mascot-strip { display: none; }          /* ของตกแต่ง */
+  body.gsc-win #scene-hub .gold-ribbon-heading { display: none; }         /* ของตกแต่ง */
+  body.gsc-win #scene-hub .hub-game-card { min-height: 0; padding: 16px 18px; }
+  body.gsc-win #haz-stage-card .haz-art-frame { min-height: 0; height: clamp(200px, calc(100vh - 530px), 340px); aspect-ratio: auto; }
+  body.gsc-win #scene-hazard .haz-theme-chip { min-height: 92px; }
+  body.gsc-win #scene-party .wheel-panel { padding: 14px; gap: 8px; }
+}
+
+/* ---------- 12b. สเกล 125% แบบหน้าต่าง (สูง <= 840) ---------- */
+@media (max-height: 840px) {
+  body.gsc-win #scene-hub .scene-scroll { justify-content: safe center; }   /* เนื้อหาที่ย่อแล้วไม่ลอยชิดบน เหลือช่องว่างล่างก้อนใหญ่ */
+  body.gsc-win #scene-hub .hub-roster-bar { padding: 6px 16px; }
+  body.gsc-win #scene-hub .hub-roster-left img { width: 44px; height: 44px; }
+  body.gsc-win #scene-hub .hub-games-grid { gap: 12px; }
+  body.gsc-win #scene-hub .hub-game-card { flex-direction: row; align-items: flex-start; padding: 12px 14px; gap: 12px; }
+  body.gsc-win #scene-hub .hg-ico.has-art { width: 48px; height: 48px; }
+  body.gsc-win #scene-hub .hg-title { font-size: 19px; }
+  body.gsc-win #scene-hub .hg-sub { font-size: var(--w-text); line-height: 1.35; }
+  body.gsc-win #scene-hazard .scene-scroll { gap: 8px; }
+  body.gsc-win #scene-hazard .haz-theme-chip { min-height: 52px; flex-direction: row; justify-content: center; align-items: center; padding: 4px 8px; }
+  body.gsc-win #scene-hazard .haz-chip-thumb { width: 52px; height: 40px; min-height: 0; flex-shrink: 0; }
+  body.gsc-win #scene-hazard .haz-theme-chip span { width: auto; }
+  body.gsc-win #haz-stage-card { padding: 10px 18px; row-gap: 8px; }
+  body.gsc-win #haz-stage-card .haz-art-frame { height: clamp(170px, calc(100vh - 435px), 290px); }
+  body.gsc-win #haz-title { font-size: 20px !important; }
+  body.gsc-win .haz-slot { min-height: 54px; }
+  body.gsc-win #haz-stage-card > #btn-haz-again { min-height: 52px; }
+}
+
+/* ---------- 13. สเกล 150% (สูง <= 760) ---------- */
+@media (max-height: 760px) {
+  body.gsc-win .scene-frame { padding: 10px 28px 10px; gap: 8px; }
+  body.gsc-win .scene-frame.has-dock { padding-bottom: 74px; }
+  body.gsc-win .arcade-dock { bottom: 6px; padding: 5px 8px; }
+  body.gsc-win .dock-tab { min-height: 48px; }
+  body.gsc-win .orb-btn { width: 48px !important; height: 48px !important; }
+  body.gsc-win .header-plaque { font-size: 19px; padding: 6px 18px; }
+  body.gsc-win .scene-scroll { padding: 6px 10px 8px; gap: 10px; }
+  body.gsc-win .gbtn-lg { min-height: 58px; font-size: 20px; }
+
+  body.gsc-win #scene-hub .gold-ribbon-heading { display: none; }           /* ของตกแต่ง */
+  body.gsc-win #scene-hub .hub-roster-bar { padding: 6px 16px; }
+  body.gsc-win #scene-hub .hub-roster-left img { width: 44px; height: 44px; }
+  body.gsc-win #scene-hub .hub-games-grid { gap: 12px; }
+  body.gsc-win #scene-hub .hub-game-card { flex-direction: row; align-items: flex-start; padding: 12px 14px; gap: 12px; }
+  body.gsc-win #scene-hub .hg-ico.has-art { width: 48px; height: 48px; }
+  body.gsc-win #scene-hub .hg-title { font-size: 19px; }
+  body.gsc-win #scene-hub .hg-sub { font-size: var(--w-text); line-height: 1.35; }
+
+  body.gsc-win #scene-setup .setup-cabinet { padding: 12px 16px; gap: 8px; }
+  body.gsc-win #scene-setup .setup-deck-hero { padding: 6px 12px; }
+  body.gsc-win #scene-setup .setup-deck-hero img { width: 48px; height: 48px; }
+  body.gsc-win #scene-setup .setup-block { padding: 6px 12px; gap: 4px; }
+  body.gsc-win #scene-setup .seg-tab { min-height: 56px; }
+  body.gsc-win #scene-setup .setup-switch-row { padding: 6px 12px; }
+
+  body.gsc-win #scene-hazard .scene-scroll { gap: 8px; }
+  body.gsc-win #scene-hazard .haz-theme-chip { min-height: 52px; flex-direction: row; justify-content: center; align-items: center; padding: 4px 8px; }
+  body.gsc-win #scene-hazard .haz-chip-thumb { width: 52px; height: 40px; min-height: 0; flex-shrink: 0; }
+  body.gsc-win #scene-hazard .haz-theme-chip span { width: auto; }
+  body.gsc-win #haz-stage-card { padding: 10px 18px; row-gap: 8px; }
+  body.gsc-win #haz-stage-card .haz-art-frame { height: clamp(170px, calc(100vh - 435px), 290px); }
+  body.gsc-win #haz-title { font-size: 20px !important; }
+  body.gsc-win .haz-slot { min-height: 54px; }
+  body.gsc-win #haz-stage-card > #btn-haz-again { min-height: 52px; }
+
+  body.gsc-win .mil-studio-top { padding: 6px 20px; }
+  body.gsc-win .mil-question-box { min-height: 80px; padding: 12px 24px; }
+  body.gsc-win .mil-choice-btn { min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+  body.gsc-win .song-clue-box { padding: 10px 20px; gap: 6px; }
+  body.gsc-win #song-choices-grid .quiz-choice-btn { min-height: 60px; }
+  body.gsc-win #star-play-pane:not(.hidden) { grid-template-columns: 380px minmax(0, 1fr); }
+  body.gsc-win #star-play-pane > .star-frame-wrap { width: 372px; }
+  body.gsc-win #star-choices-grid .quiz-choice-btn { min-height: 56px; }
+
+  body.gsc-win #scene-spy .spy-host-bar { padding: 5px 12px; }
+  body.gsc-win #spy-peek-pane { padding: 10px 14px !important; gap: 8px !important; }
+  body.gsc-win .spy-curtain-stage, body.gsc-win .spy-curtain, body.gsc-win .spy-secret-card { min-height: 190px; }
+  body.gsc-win .spy-pass-banner { padding: 6px 12px; }
+
+  body.gsc-win .avatar-opt-btn img { width: 52px; height: 52px; }
+  body.gsc-win .modal-panel { padding: 16px 22px; gap: 10px; }
+  body.gsc-win #settings-pane .setup-switch-row { padding: 6px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.gsc-win .gbtn, body.gsc-win .gbtn::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- 14. คอนทราสต์ตัวหนังสือบนปุ่ม >= 4.5:1 (วัดจริงด้วยพิกเซล ดู audit C1) ----------
+   หลักการ: ตัวหนังสือขาวต้องอยู่บนพื้นที่ความสว่างสัมพัทธ์ <= 0.18
+            พื้นทอง/ส้มที่สว่างกว่านั้นใช้ตัวหนังสือสีน้ำตาลเข้ม #2b1100 แทน (เหมือนปุ่ม .gbtn-gold) */
+body.gsc-win .hub-game-card::before { height: 30%; opacity: .6; }
+body.gsc-win .mode-cabinet::before { height: 24%; opacity: .6; }
+body.gsc-win .hg-song        { background: linear-gradient(145deg, #0a6fc2 0%, #1b3aa8 100%); }
+body.gsc-win .hg-star        { background: linear-gradient(145deg, #07805a 0%, #036247 100%); }
+body.gsc-win .hg-hazard      { background: linear-gradient(145deg, #d6204a 0%, #8f0f33 100%); }
+body.gsc-win .hg-spy         { background: linear-gradient(145deg, #c9288a 0%, #5b21b6 100%); }
+body.gsc-win .hg-millionaire { background: linear-gradient(145deg, #ffd04a 0%, #ff9a0a 100%); color: #2b1100; }
+body.gsc-win .hg-millionaire :is(.hg-title, .hg-sub) { color: #2b1100; text-shadow: none; opacity: 1; }
+body.gsc-win .hub-game-card .hg-tag { background: rgba(24, 8, 56, .82); color: #fff; border-color: rgba(255, 255, 255, .35); }
+
+body.gsc-win .mode-cabinet.mc-classic { background: linear-gradient(180deg, #1a74d0 0%, #0f4cc2 60%, #092b80 100%); }
+body.gsc-win .mode-cabinet.mc-chaos   { background: linear-gradient(180deg, #c01fb0 0%, #8a14a6 60%, #590a7a 100%); }
+body.gsc-win .mode-cabinet.mc-team    { background: linear-gradient(180deg, #ffd13b 0%, #ff9a0a 60%, #e07000 100%); color: #2b1100; }
+body.gsc-win .mode-cabinet.mc-team :is(.mode-cabinet-title, .mode-cabinet-sub) { color: #2b1100; text-shadow: none; opacity: 1; }
+
+body.gsc-win .deck-tile { position: relative; isolation: isolate; }
+body.gsc-win .deck-tile::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: rgba(16, 6, 44, .5);
+}
+body.gsc-win .dpill.hot { color: #2b1100; text-shadow: none; }
+
+body.gsc-win .promo-tile.pt-custom { background: linear-gradient(135deg, #0a6070 0%, #0d2b5c 100%); }
+body.gsc-win .promo-tile small { color: #fff; }
+
+body.gsc-win :is(.haz-theme-chip, .haz-trap-chip).active { background: linear-gradient(90deg, #c21573, #a85b00); color: #fff; }
+body.gsc-win .star-mgr-chip.active { background: linear-gradient(90deg, #0a7d5a, #0b6fb8); color: #fff; }
+
+body.gsc-win .medallion-btn span:last-child {
+  background: rgba(16, 6, 44, .82); padding: 4px 16px; border-radius: 999px; text-shadow: none;
+}
+
+
+/* ============================================================================
+   v5.3.0 DESKTOP 1920x1080 UI/UX POLISH
+   ============================================================================ */
+@media (min-width: 900px) {
+  #star-play-pane > .star-action-bar,
+  #star-play-pane > #star-reveal-banner,
+  #star-play-pane > #star-choices-grid {
+    grid-column: 2;
+  }
+  .collab-avi { width: 52px; height: 52px; }
+  .collab-line { font-size: 0.9rem; }
+  .collab-name { font-size: 0.82rem; }
+  .mil-debate-turn { font-size: 0.92rem; padding: 8px 14px; }
+  .mil-debate-turn img { width: 42px; height: 42px; }
+  .spy-loc-checklist {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 240px;
+  }
+  .spy-loc-chip { font-size: 0.84rem; padding: 8px 10px; }
+  .spy-guess-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 360px;
+  }
+  .spy-loc-pick-btn { font-size: 0.88rem; padding: 10px 12px; }
+}
+body.gsc-win #spy-setup-pane:not(.hidden) {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px !important;
+  align-items: end;
+}
+body.gsc-win #spy-setup-pane > :nth-child(1),
+body.gsc-win #spy-setup-pane > :nth-child(2),
+body.gsc-win #spy-setup-pane > :last-child {
+  grid-column: 1 / -1;
+}
+body.gsc-win .collab-stage-card { padding: 8px 14px; }
+body.gsc-win .collab-line { font-size: 16px; line-height: 1.42; }
+body.gsc-win .collab-name { font-size: 16px; line-height: 1.35; }
+body.gsc-win .mil-question-box { min-height: 88px; padding: 14px 26px; }
+
+/* === v5.4.0 DESKTOP 1920x1080 CUTE THAI FONT & UX REFINEMENT === */
+body.gsc-win .spy-loc-chip,
+body.gsc-win .spy-loc-pick-btn { min-height: 48px; font-size: 16px !important; line-height: 1.38; }
+body.gsc-win .mil-debate-turn,
+body.gsc-win .mil-debate-head,
+body.gsc-win .song-reveal-top,
+body.gsc-win .star-reveal-banner,
+body.gsc-win .collab-stage-head { font-size: 16px !important; line-height: 1.42; }
+body.gsc-win .word-main-text { line-height: 1.3; padding-top: 4px; }

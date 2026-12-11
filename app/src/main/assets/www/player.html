@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0D0724" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="googlebot" content="noindex, nofollow" />
+<script src="js/core/site-config.js"></script>
+<title>ผู้เข้าร่วมเกม — แก๊งสามช่า ท้าเดา</title>
+<link rel="icon" type="image/webp" href="images/brand/app-icon.webp" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Mitr:wght@500;600;700&display=swap" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/components.css" />
+<link rel="stylesheet" href="css/player.css" />
+</head>
+<body>
+<div class="player-bg" aria-hidden="true"></div>
+<div class="player-shell">
+  <header class="p-topbar hidden" id="p-topbar">
+    <div class="p-me-chip">
+      <img id="p-top-avi" src="images/avatars/animal_capybara.webp" alt="" />
+      <div style="min-width:0;">
+        <div class="p-me-name" id="p-top-name">ผู้ร่วมงาน</div>
+        <div style="font-size:0.72rem;color:#c4b5fd;" id="p-top-rank">อันดับ -</div>
+      </div>
+    </div>
+    <div class="p-score-pill" id="p-top-score">0 แต้ม</div>
+  </header>
+
+  <div class="p-conn-bar warn" id="p-conn-bar">กำลังเตรียมเชื่อมต่อห้องเกม...</div>
+
+  <!-- Screen 1: Join -->
+  <section class="p-card" id="scr-join">
+    <img class="p-logo" src="images/brand/logo-title-3d.webp" alt="แก๊งสามช่า ท้าเดา" />
+    <div style="text-align:center;font-weight:800;color:#fff69e;font-size:1.02rem;">🎉 เข้าร่วมแข่งตอบคำถามสดหน้าเวที!</div>
+
+    <div>
+      <label class="p-label" for="inp-room">รหัสห้อง 4 หลัก (ดูบนจอใหญ่)</label>
+      <input class="p-input" id="inp-room" maxlength="6" placeholder="เช่น 7K9P" style="text-transform:uppercase;letter-spacing:0.16em;text-align:center;" />
+    </div>
+
+    <div>
+      <label class="p-label" for="inp-name">ชื่อเล่นของคุณ</label>
+      <input class="p-input" id="inp-name" maxlength="20" placeholder="พิมพ์ชื่อเล่นเพื่อแสดงบนกระดานคะแนน" />
+    </div>
+
+    <div>
+      <label class="p-label" for="inp-table">ชื่อโต๊ะ / ทีม (ไม่บังคับ)</label>
+      <input class="p-input" id="inp-table" maxlength="14" placeholder="เช่น โต๊ะ 1 หรือ ทีมบัญชี" />
+    </div>
+
+    <div>
+      <span class="p-label">🐾 เลือกรูปสัตว์ประจำตัว</span>
+      <div class="p-avatar-grid" id="p-avatar-grid"></div>
+    </div>
+
+    <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-join" type="button">🚀 เข้าห้องแข่งขันเลย!</button>
+  </section>
+
+  <!-- Screen 2: Waiting Lobby -->
+  <section class="p-card hidden" id="scr-wait">
+    <div class="p-mascot-stage">
+      <img id="p-wait-mascot" src="images/mascots/green_idle.png" alt="มาสคอต" />
+      <div style="font-size:1.18rem;font-weight:900;color:#fff69e;" id="p-wait-title">เข้าห้องสำเร็จแล้ว!</div>
+      <div style="font-size:0.9rem;color:#e2d8ff;line-height:1.45;" id="p-wait-sub">
+        มองที่จอใหญ่หน้าเวทีรอพิธีกรเปิดคำถามข้อต่อไปนะ<br/>ตอบถูก +800 • ยิ่งไวได้เพิ่มสูงสุด +200 • ถูก 3 ข้อติดมีโบนัส!
+      </div>
+    </div>
+    <button class="gbtn gbtn-purple gbtn-sm gbtn-full" id="btn-edit-profile" type="button">✎ แก้ชื่อ / เปลี่ยนรูปสัตว์</button>
+  </section>
+
+  <!-- Screen 3: Live Answer -->
+  <section class="p-card hidden" id="scr-play">
+    <div class="p-timer-wrap">
+      <div class="p-timer-track"><div class="p-timer-fill" id="p-timer-fill"></div></div>
+      <div class="p-timer-sec" id="p-timer-sec">20 วิ</div>
+    </div>
+    <div class="p-q-photo-wrap hidden" id="p-q-photo-wrap">
+      <img class="p-q-photo" id="p-q-photo" alt="ภาพทาย" />
+      <canvas class="p-q-pixel-canvas hidden" id="p-q-pixel-canvas"></canvas>
+      <div class="p-q-tiles hidden" id="p-q-tiles"></div>
+      <div class="p-q-nametag" id="p-q-nametag"></div>
+    </div>
+    <div class="p-live-points hidden" id="p-live-points">ตอบตอนนี้ได้ <span id="p-live-points-val">100</span> แต้ม</div>
+    <div class="p-song-audio-bar hidden" id="p-song-audio-bar">
+      <div class="p-song-audio-info">
+        <span class="p-song-eq" id="p-song-eq">🎵</span>
+        <span id="p-song-audio-status">กำลังเตรียมเสียงเพลง...</span>
+      </div>
+      <div class="p-song-audio-actions">
+        <button class="p-song-btn" id="btn-p-song-play" type="button">🔊 ฟังเสียง</button>
+        <button class="p-song-btn mute" id="btn-p-song-mute" type="button" aria-label="ปิด/เปิดเสียง">🔊</button>
+      </div>
+    </div>
+    <div class="p-q-title" id="p-q-title">คำถามสด</div>
+    <div class="p-q-prompt" id="p-q-prompt">เลือกคำตอบที่ถูกต้องด้านล่าง!</div>
+    <div class="p-answers" id="p-answers"></div>
+    <div class="hidden" id="p-locked-note" style="text-align:center;padding:10px;border-radius:14px;background:rgba(255,212,59,0.18);border:1.5px solid #ffd43b;color:#fff69e;font-weight:800;">
+      🔒 ล็อกคำตอบเรียบร้อย! รอพิธีกรเฉลยบนจอใหญ่...
+    </div>
+  </section>
+
+  <!-- Screen 5: Spyfall Online (private role, one-question turn, then player vote) -->
+  <section class="p-card hidden p-spy-card" id="scr-spy">
+    <div class="p-spy-title-row">
+      <span class="p-spy-kicker">🕵️ SPYFALL ONLINE</span>
+      <span class="p-spy-phase" id="p-spy-phase">ห้องรอเริ่มเกม</span>
+    </div>
+    <div class="p-spy-secret" id="p-spy-secret">
+      <small>บทบาทลับของคุณ</small>
+      <b id="p-spy-role">กำลังรอพิธีกรแจกบทบาท…</b>
+      <span id="p-spy-location"></span>
+    </div>
+    <div class="p-spy-status" id="p-spy-status">รอผู้เล่นคนอื่นเข้าห้องให้ครบก่อนเริ่มเกม</div>
+    <div class="p-spy-feed-wrap">
+      <b>🗣️ ลำดับคำถามในรอบนี้</b>
+      <div class="p-spy-feed" id="p-spy-feed"><div class="p-spy-empty">ยังไม่มีคำถาม</div></div>
+    </div>
+    <div class="p-spy-question-box hidden" id="p-spy-question-box">
+      <label for="p-spy-question">ถึงตาคุณแล้ว — พิมพ์คำถามเพียง 1 ข้อ</label>
+      <textarea class="p-input p-spy-textarea" id="p-spy-question" rows="3" maxlength="180" placeholder="พิมพ์คำถามเพื่อถามผู้เล่นในวง..."></textarea>
+      <div class="p-spy-help">ส่งแล้วระบบจะส่งต่อให้คนถัดไปทันที คุณถามได้คนละ 1 ครั้งต่อรอบ</div>
+      <button class="gbtn gbtn-gold gbtn-lg gbtn-full" id="btn-spy-submit-question" type="button">ส่งคำถาม &amp; ส่งต่อ ▶</button>
+    </div>
+    <div class="p-spy-vote-box hidden" id="p-spy-vote-box">
+      <b>🗳️ ถึงเวลาโหวต — ใครคือสายลับ?</b>
+      <div class="p-spy-vote-grid" id="p-spy-vote-grid"></div>
+      <div class="p-spy-help" id="p-spy-vote-note">เลือกผู้ต้องสงสัยได้ 1 คน และเปลี่ยนคะแนนไม่ได้</div>
+    </div>
+    <div class="p-spy-result hidden" id="p-spy-result"></div>
+  </section>
+
+  <!-- Screen 4: Round Result & Awards -->
+  <section class="p-card hidden" id="scr-result">
+    <div class="p-mascot-stage">
+      <img id="p-res-mascot" src="images/mascots/yellow_cheer.png" alt="ผลลัพธ์" />
+      <div style="font-size:1.35rem;font-weight:900;" id="p-res-title">เยี่ยมมาก!</div>
+      <div style="font-size:1.85rem;font-weight:900;color:#80ff9f;" id="p-res-gain">+0 แต้ม</div>
+      <div style="font-size:0.86rem;color:#e2d8ff;" id="p-res-answer"></div>
+    </div>
+    <div class="p-song-audio-bar hidden" id="p-res-audio-bar">
+      <div class="p-song-audio-info">
+        <span class="p-song-eq">🎶</span>
+        <span id="p-res-audio-status">กำลังเล่นท่อนเฉลย...</span>
+      </div>
+      <div class="p-song-audio-actions">
+        <button class="p-song-btn" id="btn-p-res-play" type="button">🔊 ฟังท่อนเฉลย</button>
+      </div>
+    </div>
+    <div class="p-breakdown" id="p-breakdown"></div>
+    <div style="text-align:center;font-size:0.9rem;font-weight:800;color:#fff69e;" id="p-res-rank-line"></div>
+  </section>
+
+  <!-- Screen 6: Hazard Online (วัดดวงงับ / จระเข้ / ระเบิด / ตัดสาย) -->
+  <section class="p-card hidden p-haz-card" id="scr-hazard">
+    <div class="p-haz-head">
+      <span class="p-haz-title" id="p-haz-title">🦖 วัดดวงงับ</span>
+      <span class="p-haz-counter" id="p-haz-counter">เหลือปลอดภัย -</span>
+    </div>
+    <div class="p-haz-art-wrap" id="p-haz-art-wrap">
+      <img id="p-haz-img" src="images/hazard/trex_idle.webp" alt="วัดดวงงับ" />
+    </div>
+    <div class="p-haz-turn" id="p-haz-turn">รอเริ่มรอบ...</div>
+    <div class="p-haz-event hidden" id="p-haz-event"></div>
+    <div class="p-haz-result hidden" id="p-haz-result"></div>
+    <div class="p-haz-grid" id="p-haz-grid"></div>
+  </section>
+</div>
+
+<script src="js/party/PartyTransport.js"></script>
+<script src="js/party/PlayerApp.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+name: Build Android APK (Gang Sam Cha v5.4.9)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Bundle Cute Thai Fonts (Mali & Mitr) for 100% Offline APK
+        run: |
+          mkdir -p app/src/main/assets/www/fonts
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/Mali-Medium.ttf" -o app/src/main/assets/www/fonts/Mali-Medium.ttf || true
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/Mali-SemiBold.ttf" -o app/src/main/assets/www/fonts/Mali-SemiBold.ttf || true
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/mali/Mali-Bold.ttf" -o app/src/main/assets/www/fonts/Mali-Bold.ttf || true
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/mitr/Mitr-Medium.ttf" -o app/src/main/assets/www/fonts/Mitr-Medium.ttf || true
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/mitr/Mitr-SemiBold.ttf" -o app/src/main/assets/www/fonts/Mitr-SemiBold.ttf || true
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/mitr/Mitr-Bold.ttf" -o app/src/main/assets/www/fonts/Mitr-Bold.ttf || true
+
+      - name: Set up Node.js for regression tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run web logic regression tests
+        run: |
+          node tests/test_spy_online.cjs
+          node tests/test_party_url.cjs
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Gang_Sam_Cha_Thaa_Dao_v5.4.9.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gang_Sam_Cha_Thaa_Dao_v5.4.9_APK
+          path: Gang_Sam_Cha_Thaa_Dao_v5.4.9.apk
+          retention-days: 30

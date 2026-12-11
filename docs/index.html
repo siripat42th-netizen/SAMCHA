@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0D0724" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="googlebot" content="noindex, nofollow" />
+<script src="js/core/site-config.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>แก๊งสามช่า ท้าเดา — Party Box v5.4.9</title>
+<meta property="og:title" content="แก๊งสามช่า ท้าเดา — Party Box v5.4.9" />
+<meta property="og:description" content="เกมปาร์ตี้ 6 เกมในเครื่องเดียว ทายคำ ทายเพลง ทายหน้าดารา เกมเศรษฐี วัดดวง สายลับ" />
+<meta property="og:image" content="images/brand/splash-4mode.webp" />
+<link rel="icon" type="image/webp" href="images/brand/app-icon.webp" />
+<link rel="apple-touch-icon" href="images/brand/app-icon.webp" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Mitr:wght@500;600;700&display=swap" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/components.css" />
+<link rel="stylesheet" href="css/scenes.css" />
+<link rel="stylesheet" href="css/games.css" />
+<link rel="stylesheet" href="css/desktop.css" />
+<link rel="stylesheet" href="css/party-host.css" />
+<style id="host-gate-style">
+#host-gate-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 25%, #2a1163 0%, #12062d 55%, #070314 100%);
+  font-family: var(--font-main, 'Mali', 'Mitr', system-ui, sans-serif);
+  color: #ffffff;
+  transition: opacity 0.24s ease;
+}
+html.host-locked body > :not(#host-gate-overlay) {
+  display: none !important;
+}
+html.host-locked #host-gate-overlay {
+  display: flex !important;
+}
+#host-gate-overlay.unlocking {
+  opacity: 0;
+  pointer-events: none;
+}
+.host-gate-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 24px 24px;
+  border-radius: 26px;
+  background: rgba(20, 9, 52, 0.92);
+  border: 2px solid rgba(192, 156, 255, 0.45);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  text-align: center;
+}
+.host-gate-card.shake {
+  animation: hostGateShake 0.36s ease;
+}
+@keyframes hostGateShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); }
+  40% { transform: translateX(9px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+.host-gate-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  margin-bottom: 12px;
+}
+.host-gate-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff69e;
+  background: rgba(255, 189, 18, 0.16);
+  border: 1px solid rgba(255, 214, 92, 0.42);
+  margin-bottom: 10px;
+}
+.host-gate-title {
+  margin: 0 0 6px;
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: #fff69e;
+}
+.host-gate-sub {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #d7cbff;
+}
+.host-gate-input-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+.host-gate-input {
+  width: 100%;
+  padding: 14px 48px 14px 18px;
+  border-radius: 16px;
+  border: 2px solid rgba(192, 156, 255, 0.48);
+  background: rgba(8, 3, 22, 0.85);
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  text-align: center;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.host-gate-input::placeholder {
+  letter-spacing: 0.25em;
+  color: rgba(196, 181, 253, 0.42);
+}
+.host-gate-input:focus {
+  border-color: #ffd43b;
+  box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.24);
+}
+.host-gate-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2d8ff;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.host-gate-err {
+  min-height: 22px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #ff859d;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.host-gate-err.show {
+  opacity: 1;
+}
+.host-gate-btn {
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ff63be 0%, #e6167e 100%);
+  box-shadow: 0 5px 0 #7b0641, 0 10px 24px rgba(230, 22, 126, 0.38);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.06rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.host-gate-btn:active {
+  transform: translateY(2px);
+}
+.host-gate-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.host-gate-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.82rem;
+  color: #b7a8e6;
+}
+.host-gate-footer a {
+  color: #6ee0ff;
+  font-weight: 700;
+  text-decoration: underline;
+}
+</style>
+<script>
+(function(){
+  try {
+    var isApk = (typeof window.AndroidBridge !== 'undefined') ||
+      (window.location && window.location.hostname === 'appassets.androidplatform.net');
+    if (!isApk) document.documentElement.classList.add('host-locked');
+  } catch (_) {}
+})();
+</script>
+</head>
+<body data-theme="arcade">
+
+<!-- Web Host Password Gate (bypassed automatically in Android APK) -->
+<div id="host-gate-overlay" role="dialog" aria-modal="true" aria-labelledby="host-gate-title">
+  <div id="host-gate-card" class="host-gate-card">
+    <img class="host-gate-icon" src="images/brand/app-icon.webp" alt="แก๊งสามช่า ท้าเดา" />
+    <div><span class="host-gate-badge">🔒 เฉพาะผู้ควบคุมเกม (HOST)</span></div>
+    <h1 id="host-gate-title" class="host-gate-title">ใส่รหัสผ่านหน้า Host</h1>
+    <p class="host-gate-sub">กรุณากรอกรหัสผ่าน 6 หลักเพื่อเข้าใช้งานหน้า Host ผ่านเว็บ</p>
+    <form id="host-gate-form" autocomplete="off">
+      <div class="host-gate-input-wrap">
+        <input
+          id="host-gate-input"
+          class="host-gate-input"
+          type="password"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="••••••"
+          autocomplete="off"
+          aria-label="รหัสผ่านเข้าหน้า Host"
+        />
+        <button id="host-gate-eye" class="host-gate-eye" type="button" aria-label="แสดงรหัสผ่าน">👁</button>
+      </div>
+      <div id="host-gate-err" class="host-gate-err" role="alert" aria-live="polite"></div>
+      <button id="host-gate-submit" class="host-gate-btn" type="submit">🔓 เข้าสู่หน้า Host</button>
+    </form>
+    <div class="host-gate-footer">
+      หากคุณเป็นผู้เล่นที่ต้องการเข้าห้อง <a href="player.html">กดไปหน้าผู้เล่นที่นี่</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="stage-layer" aria-hidden="true"></div>
+<div class="stage-vignette" aria-hidden="true"></div>
+<canvas id="vfx-canvas" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Boot Asset Preloader Curtain -->
+<div id="boot-curtain" class="boot-curtain">
+  <img class="boot-icon" src="images/brand/app-icon.webp" alt="แก๊งสามช่า ท้าเดา" />
+  <img class="boot-logo" src="images/brand/logo-title-3d.webp" alt="แก๊งสามช่า ท้าเดา" />
+  <div class="boot-track"><div id="boot-fill" class="boot-fill"></div></div>
+  <div id="boot-label" class="boot-label">กำลังเปิดกล่องปาร์ตี้ 6 เกมสุดฮิต...</div>
+</div>
+
+<!-- ==================== SCENE 1: SPLASH (4-MODE ART + INTERACTIVE GIMMICKS) ==================== -->
+<section id="scene-splash" class="scene active">
+  <div class="scene-frame">
+    <div class="splash-top">
+      <span class="live-pill"><i></i> PARTY BOX • 6 GAMES</span>
+      <div style="display:flex;gap:7px;">
+        <button class="orb-btn bgm-toggle-btn" id="btn-bgm-splash" type="button" title="เพลงประกอบ" aria-label="เปิดปิดเพลงประกอบ" aria-pressed="true">♪</button>
+        <button class="orb-btn sfx-toggle-btn" id="btn-sound-splash" type="button" title="เสียงและสั่น" aria-label="เปิดปิดเสียงและสั่น" aria-pressed="true">🔊</button>
+        <button class="orb-btn desktop-fs-btn" id="btn-fs-splash" type="button" title="เต็มจอ 1920x1080 (F11)" aria-label="สลับเต็มจอ">⛶</button>
+        <button class="orb-btn" id="btn-splash-settings" type="button" title="ตั้งค่า" aria-label="ตั้งค่า">⚙</button>
+      </div>
+    </div>
+
+    <div class="splash-poster-wrap">
+      <div class="splash-poster-card">
+        <img class="splash-poster-img" src="images/brand/splash-4mode.webp" alt="แก๊งสามช่า ท้าเดา Party Box" draggable="false" />
+        <div class="splash-poster-sheen" aria-hidden="true"></div>
+        <!-- Direct interactive touch zones mapped to the 4 mode tiles + Play button in the artwork -->
+        <div class="splash-hot-modes" aria-label="ทางลัดเข้าเกมด่วน">
+          <button class="splash-hot-tile" id="hot-word" type="button" aria-label="เข้าเกมทายคำ"></button>
+          <button class="splash-hot-tile" id="hot-song" type="button" aria-label="เข้าเกมทายชื่อเพลง"></button>
+          <button class="splash-hot-tile" id="hot-star" type="button" aria-label="เข้าเกมทายหน้าดารา"></button>
+          <button class="splash-hot-tile" id="hot-millionaire" type="button" aria-label="เข้าเกมเศรษฐี"></button>
+        </div>
+        <button class="splash-hot-play" id="hot-play-poster" type="button" aria-label="แตะเริ่มเกม"></button>
+      </div>
+    </div>
+
+    <div class="splash-bottom-stack">
+      <div class="banter-capsule" id="splash-banter-pill" data-speaker="green">
+        <div class="banter-avi"><img id="splash-banter-img" src="images/mascots/green.png" alt="" /></div>
+        <div class="banter-copy">
+          <div class="banter-speaker" id="splash-banter-name">เขียวจอมมั่ว</div>
+          <div class="banter-line" id="splash-dialog" aria-live="polite">มาแล้วเหรอ! วันนี้ใครจะโดนจับโป๊ะก่อนกัน!</div>
+        </div>
+      </div>
+
+      <button id="btn-play-now" class="gbtn gbtn-pink gbtn-lg gbtn-full shimmer" type="button" aria-label="เล่นเลย!" title="เข้าสู่กล่องเกมปาร์ตี้">
+        <span class="play-badge-tri">▶</span>
+        <span>เล่นเลย! (6 เกม)</span>
+      </button>
+
+      <div class="splash-medallion-row">
+        <button class="medallion-btn" id="btn-splash-hazard" type="button">
+          <span class="medallion-orb"><img src="images/ui/icon_game_hazard.webp" alt="วัดดวงงับ" /></span>
+          <span>วัดดวงงับ</span>
+        </button>
+        <button class="medallion-btn" id="btn-splash-party" type="button">
+          <span class="medallion-orb"><img src="images/ui/emblem-classic.webp" alt="" /></span>
+          <span>ศึกคืนนี้</span>
+        </button>
+        <button class="medallion-btn" id="btn-splash-howto" type="button">
+          <span class="medallion-orb">📖</span>
+          <span>วิธีเล่น</span>
+        </button>
+        <button class="medallion-btn" id="btn-splash-studio" type="button">
+          <span class="medallion-orb">✦</span>
+          <span>สร้างหมวด</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 2: 5-GAME PARTY BOX HUB ==================== -->
+<section id="scene-hub" class="scene">
+  <div class="scene-frame has-dock">
+    <header class="lobby-hud-top">
+      <div class="player-tag">
+        <img src="images/brand/app-icon.webp" alt="แก๊งสามช่า" />
+        <span>Party Box v5.4.9</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="orb-btn bgm-toggle-btn" id="btn-bgm-hub" type="button" style="width:40px;height:40px;font-size:1rem;" aria-label="เพลงประกอบ">♪</button>
+        <button class="orb-btn sfx-toggle-btn" id="btn-sound-hub" type="button" style="width:40px;height:40px;font-size:1rem;" aria-label="เสียงและสั่น">🔊</button>
+        <button class="orb-btn desktop-fs-btn" id="btn-fs-hub" type="button" style="width:40px;height:40px;font-size:1rem;" title="เต็มจอ 1920x1080 (F11)" aria-label="สลับเต็มจอ">⛶</button>
+        <button class="orb-btn" id="btn-open-settings-hub" type="button" style="width:40px;height:40px;font-size:1rem;" aria-label="ตั้งค่า">⚙</button>
+      </div>
+    </header>
+
+    <div class="scene-scroll">
+      <!-- Single-Device Party Night Roster Strip (Zero XP/Level!) -->
+      <div class="hub-roster-bar" id="btn-hub-roster" style="cursor:pointer;">
+        <div class="hub-roster-left">
+          <img id="hub-active-avi" src="images/avatars/mascot_green.webp" alt="โปรไฟล์ผู้เล่น" />
+          <div>
+            <b id="hub-active-player">ศึกคืนนี้: ตาของ ทีมเขียวจอมมั่ว</b>
+            <small id="hub-night-meta">ปลดล็อกครบ 100% ทุกเกม • แตะเพื่อตั้งชื่อเพื่อน/ดูถ้วยคืนนี้</small>
+          </div>
+        </div>
+        <span style="font-size:1.15rem;color:#fff69e;font-weight:900;">🏆 ›</span>
+      </div>
+
+      <div class="gold-ribbon-heading">✦ เลือกเกมที่อยากเล่นคืนนี้ ✦</div>
+
+      <div class="hub-games-grid">
+        <button class="hub-game-card hg-word span-2" id="hub-go-word" type="button">
+          <div class="hg-ico has-art"><img src="images/ui/icon_game_word.webp" alt="ทายคำหน้าผาก" /></div>
+          <div style="flex:1;min-width:0;">
+            <div class="hg-title">1. ทายคำหน้าผาก (แนวนอน + Gyro)</div>
+            <div class="hg-sub">14 หมวด 352 คำภาพ 3D แท้ • คำใบ้เด้งเอง 10 วิ • Chaos / Boss x3 / 💣 ระเบิด</div>
+            <span class="hg-tag">แก้บัค Gyro พับจอแล้ว 100%</span>
+          </div>
+        </button>
+
+        <button class="hub-game-card hg-song" id="hub-go-song" type="button">
+          <div class="hg-ico has-art"><img src="images/ui/icon_game_song.webp" alt="ทายชื่อเพลง" /></div>
+          <div>
+            <div class="hg-title">2. ทายชื่อเพลง</div>
+            <div class="hg-sub">แยกไทยสตริง / ลูกทุ่ง + แยกยุคปี • เฉลยท่อนฮุค 7 วิหลังตอบ • ควิซ / ฮัม / MP3</div>
+            <span class="hg-tag">1,322 เพลง • เฉลยฮุค 7 วิ</span>
+          </div>
+        </button>
+
+        <button class="hub-game-card hg-star" id="hub-go-star" type="button">
+          <div class="hg-ico has-art"><img src="images/ui/icon_game_star.webp" alt="ทายหน้าดารา" /></div>
+          <div>
+            <div class="hg-title">3. ทายหน้าดาราจริง</div>
+            <div class="hg-sub">ดารา-นักร้องไทย &amp; ต่างชาติ 300 คน • ตัดระบบคำใบ้ • ยิ่งเปิดเฉลยแต้มยิ่งลดหนัก</div>
+            <span class="hg-tag">300 คน • ไทย+ต่างชาติ</span>
+          </div>
+        </button>
+
+        <button class="hub-game-card hg-millionaire" id="hub-go-millionaire" type="button">
+          <div class="hg-ico has-art"><img src="images/ui/icon_game_millionaire.webp" alt="เกมเศรษฐี" /></div>
+          <div>
+            <div class="hg-title">4. เกมเศรษฐี</div>
+            <div class="hg-sub">ชิง 1,000,000 ฿ • 3 ตัวช่วย (เดอะแก๊งเถียงกัน!) + พิธีกรมาสคอตคอลแลบ</div>
+            <span class="hg-tag">1,000 คำถามคัดสอดคล้อง!</span>
+          </div>
+        </button>
+
+        <button class="hub-game-card hg-hazard" id="hub-go-hazard" type="button">
+          <div class="hg-ico has-art"><img src="images/ui/icon_game_hazard.webp" alt="วัดดวงงับ" /></div>
+          <div>
+            <div class="hg-title">5. วัดดวงจระเข้/ระเบิด</div>
+            <div class="hg-sub">ทีเร็กซ์ • คราเค้น • ระเบิด • ตัดสายชนวน • โจรสลัด</div>
+            <span class="hg-tag">5 ธีม + กิมมิคป่วน!</span>
+          </div>
+        </button>
+
+        <button class="hub-game-card hg-spy span-2" id="hub-go-spy" type="button">
+          <div class="hg-ico has-art"><img src="images/ui/icon_game_spy.webp" alt="จับโป๊ะสายลับ" /></div>
+          <div style="flex:1;min-width:0;">
+            <div class="hg-title">6. จับโป๊ะสายลับ — SPYFALL EDITION! (ส่งวนรอบวง)</div>
+            <div class="hg-sub">3–8 คน • 36 สถานที่ × 8 บทบาท • ตารางขีดฆ่าตัดช้อยส์ • สายลับทายสถานที่พลิกชนะได้!</div>
+            <span class="hg-tag">UPGRADED! Spyfall แท้ + พิธีกรคอลแลบ</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="arcade-card lobby-mascot-strip">
+        <div class="lobby-trio-stage" id="hub-mascot" title="แตะแก๊งสามช่าเพื่อฟังบทพูด">
+          <img src="images/mascots/green.png"  alt="เขียวจอมมั่ว" draggable="false" />
+          <img src="images/mascots/yellow.png" alt="เหลืองสายเดา" draggable="false" />
+          <img src="images/mascots/pink.png"   alt="ชมพูจับโป๊ะ" draggable="false" />
+        </div>
+        <div class="banter-capsule" id="hub-banter-pill" data-speaker="yellow" style="padding:7px 10px;">
+          <div class="banter-avi" style="width:36px;height:36px;"><img id="hub-banter-img" src="images/mascots/yellow.png" alt="" /></div>
+          <div class="banter-copy">
+            <div class="banter-speaker" id="hub-banter-name">เหลืองสายเดา</div>
+            <div class="banter-line" id="hub-mascot-speech">6 เกมพร้อมลุย! ปลดล็อกครบทุกโหมด + ธีมเวทีฟรีทุกฉาก!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 3: WORD DECK LOBBY ==================== -->
+<section id="scene-lobby" class="scene">
+  <div class="scene-frame has-dock">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-lobby-back" type="button" aria-label="กลับหน้าเลือกเกม">←</button>
+      <div class="header-plaque">ทายคำหน้าผาก (14 หมวด • 352 คำ)</div>
+      <button class="orb-btn" id="btn-open-settings" type="button" aria-label="ตั้งค่า">⚙</button>
+    </header>
+
+    <div class="scene-scroll">
+      <div class="mode-trio-grid" role="group" aria-label="เลือกโหมดเกมทายคำ">
+        <button class="mode-cabinet mc-classic selected" data-mode="classic" type="button">
+          <div class="mode-emblem-box"><img src="images/ui/emblem-classic.webp" alt="" /></div>
+          <div class="mode-cabinet-title">คลาสสิก</div>
+          <div class="mode-cabinet-sub">ทายคำสุดฮาในเวลาจำกัด</div>
+          <span class="mode-play-pill">เลือกโหมด</span>
+        </button>
+        <button class="mode-cabinet mc-chaos" data-mode="chaos" type="button">
+          <div class="mode-emblem-box"><img src="images/ui/emblem-chaos.webp" alt="" /></div>
+          <div class="mode-cabinet-title">Chaos</div>
+          <div class="mode-cabinet-sub">สุ่มกิมมิคป่วน + Boss x3</div>
+          <span class="mode-play-pill">เลือกโหมด</span>
+        </button>
+        <button class="mode-cabinet mc-team" data-mode="potato" type="button">
+          <div class="mode-emblem-box"><img src="images/ui/icon_bomb.webp" alt="" /></div>
+          <div class="mode-cabinet-title">ระเบิดส่งต่อ</div>
+          <div class="mode-cabinet-sub">เวลาลับ! ถูกปุ๊บส่งเครื่องต่อ</div>
+          <span class="mode-play-pill">Hot Potato</span>
+        </button>
+      </div>
+
+      <div class="dual-promo-row">
+        <button class="promo-tile pt-pop" id="btn-random-deck" type="button">
+          <b>สุ่มหมวดคำเล่นทันที</b>
+          <small>ระบบจำคำไม่ให้ซ้ำอัตโนมัติ</small>
+          <div class="promo-foot">
+            <span class="promo-num" id="total-words-label">352 คำ</span>
+            <span class="promo-cta">สุ่มเล่น ›</span>
+          </div>
+        </button>
+        <button class="promo-tile pt-custom" id="btn-go-studio" type="button">
+          <b>สร้างหมวดเอง</b>
+          <small>เพิ่มคำและรูปเพื่อนในแก๊ง</small>
+          <div class="promo-foot">
+            <span class="promo-num" id="custom-deck-count-label">0 หมวด</span>
+            <span class="promo-cta">สร้างเลย ›</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="arcade-card lobby-mascot-strip">
+        <div class="lobby-trio-stage" id="lobby-mascot" title="แตะแก๊งสามช่า">
+          <img src="images/mascots/green.png"  alt="เขียวจอมมั่ว" draggable="false" />
+          <img src="images/mascots/yellow.png" alt="เหลืองสายเดา" draggable="false" />
+          <img src="images/mascots/pink.png"   alt="ชมพูจับโป๊ะ" draggable="false" />
+        </div>
+        <div class="banter-capsule" id="lobby-banter-pill" data-speaker="green" style="padding:7px 10px;">
+          <div class="banter-avi" style="width:36px;height:36px;"><img id="lobby-banter-img" src="images/mascots/green.png" alt="" /></div>
+          <div class="banter-copy">
+            <div class="banter-speaker" id="lobby-banter-name">เขียวจอมมั่ว</div>
+            <div class="banter-line" id="mascot-speech">เลือกหมวดมาเลย เดี๋ยวเรามั่วให้ดูเป็นตัวอย่าง!</div>
+          </div>
+        </div>
+      </div>
+
+      <input type="text" id="deck-search" class="arcade-input" placeholder="ค้นหาหมวด เช่น อาหาร, วัยรุ่น, สัตว์, ที่เที่ยว..." aria-label="ค้นหาหมวดคำศัพท์" />
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;">
+        <b style="font-size:0.95rem;color:#fff69e;">สำรับคำศัพท์พร้อมภาพ</b>
+        <span id="deck-count-pill" style="padding:2px 10px;border-radius:999px;background:rgba(255,189,18,0.2);border:1px solid #ffbd12;color:#fff69e;font-size:0.84rem;font-weight:900;">14 หมวด</span>
+      </div>
+      <div class="deck-grid" id="deck-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 4: WORD GAME SETUP ==================== -->
+<section id="scene-setup" class="scene">
+  <div class="scene-frame">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-setup-back" type="button" aria-label="ย้อนกลับ">←</button>
+      <div class="header-plaque">ตั้งค่าเกมทายคำ</div>
+      <button class="orb-btn" id="btn-setup-home" type="button" aria-label="หน้าหลัก">⌂</button>
+    </header>
+
+    <div class="scene-scroll">
+      <div class="setup-cabinet">
+        <div class="setup-deck-hero">
+          <img id="setup-deck-img" src="images/words/thai_foodie_01.webp" alt="" />
+          <div style="flex:1;min-width:0;">
+            <b id="setup-deck-title">สายกิน &amp; คาเฟ่ไทย</b>
+            <small id="setup-deck-sub">28 คำศัพท์พร้อมภาพประกอบ</small>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-block-label">จำนวนรอบ</div>
+          <div class="stepper-bar">
+            <button class="step-orb" id="btn-round-minus" type="button" aria-label="ลดจำนวนรอบ">−</button>
+            <div class="step-readout" id="setup-rounds-val">3 รอบ</div>
+            <button class="step-orb" id="btn-round-plus" type="button" aria-label="เพิ่มจำนวนรอบ">+</button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-block-label">เวลาต่อรอบ (ไม่ใช้ในโหมดระเบิดส่งต่อ)</div>
+          <div class="stepper-bar">
+            <button class="step-orb" id="btn-time-minus" type="button" aria-label="ลดเวลา">−</button>
+            <div class="step-readout" id="setup-time-val">60 วินาที</div>
+            <button class="step-orb" id="btn-time-plus" type="button" aria-label="เพิ่มเวลา">+</button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-block-label">รูปแบบการเล่น</div>
+          <div class="seg-3" id="seg-format">
+            <button class="seg-tab active" data-val="classic" type="button">★<span>คลาสสิก</span></button>
+            <button class="seg-tab" data-val="chaos" type="button">⚡<span>Chaos</span></button>
+            <button class="seg-tab" data-val="potato" type="button">💣<span>ระเบิดส่งต่อ</span></button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-block-label">วิธีควบคุม (จอแนวนอนอัตโนมัติ)</div>
+          <div class="seg-2" id="seg-control">
+            <button class="seg-tab active" data-val="gyro" type="button">เอียงหน้าผาก (Gyro)<small style="font-size:0.78rem;opacity:.85;">ก้ม=ถูก / เงย=ข้าม</small></button>
+            <button class="seg-tab" data-val="touch" type="button">แตะปุ่มบนจอ<small style="font-size:0.78rem;opacity:.85;">กดมือเดียวไม่บังคำ</small></button>
+          </div>
+        </div>
+
+        <div class="setup-switch-row">
+          <div>
+            <b>กิมมิคพิเศษ &amp; Boss Word x3</b>
+            <small>ห้ามพูด, 1 พยางค์, ระเบิด 8 วิ, คำต้องห้าม, Boss x3</small>
+          </div>
+          <button class="arcade-switch on" id="toggle-gimmicks" type="button" role="switch" aria-checked="true"></button>
+        </div>
+
+        <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-start-round" type="button">
+          <span>เริ่มเกม (แนวนอน)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 5: LANDSCAPE WORD GAMEPLAY ARENA ==================== -->
+<section id="scene-game" class="scene">
+  <div class="game-arena">
+    <header class="game-hud-bar">
+      <div class="hud-cluster">
+        <button class="orb-btn" id="btn-pause-game" type="button" aria-label="หยุดเกม">⏸</button>
+        <div class="timer-capsule">
+          <span class="timer-digits" id="hud-timer-num">01:00</span>
+          <div class="timer-bar-bg"><div class="timer-bar-fill" id="hud-timer-fill"></div></div>
+        </div>
+      </div>
+      <div class="hud-cluster">
+        <span class="hud-badge" id="hud-round-label">รอบ 1/3</span>
+        <span class="hud-badge" id="hud-category">หมวดอาหาร</span>
+        <span class="hud-badge" id="hud-word-count">1 / 28</span>
+      </div>
+      <div class="hud-cluster">
+        <div class="hud-score-box">คะแนน: <span id="hud-score">0</span></div>
+        <div class="fever-flame-badge hidden" id="hud-fever">x2 FEVER</div>
+        <button class="orb-btn" id="btn-recalibrate" type="button" title="รีเซ็ตมุมเอียงหน้าผาก" aria-label="รีเซ็ตมุมเอียง">⚖</button>
+      </div>
+    </header>
+
+    <main class="game-center-stage">
+      <aside class="arena-rail">
+        <div class="tube-meter" title="พลัง Fever"><div class="tube-fill" id="fever-meter-fill"></div></div>
+        <div class="rail-caption" id="combo-rail-label">คอมโบ 0</div>
+        <div class="rail-character" id="game-mascot"><img id="game-mascot-img" src="images/mascots/green.png" alt="เขียวจอมมั่ว" draggable="false" /></div>
+      </aside>
+
+      <div class="word-cabinet" id="word-hero-card">
+        <div class="word-card-topbar">
+          <span class="word-card-cat" id="word-card-cat-tag">✦ หมวดคำศัพท์</span>
+          <div class="word-hint-countdown hidden" id="word-hint-countdown" aria-hidden="true">
+            <span id="word-hint-cd-label">💡 คำใบ้ใน 10 วิ</span>
+            <div class="word-hint-cd-track"><div class="word-hint-cd-fill" id="word-hint-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="word-card-body">
+          <div class="word-art-box"><img id="game-word-img" src="images/words/thai_foodie_01.webp" alt="ภาพคำศัพท์" draggable="false" /></div>
+          <div class="word-info-col">
+            <div class="gimmick-tag" id="game-gimmick-banner">BOSS WORD x3</div>
+            <div class="word-main-text" id="game-word-text">หมูกระทะ</div>
+            <div class="taboo-chips" id="game-taboo-chips"></div>
+            <div class="hint-strip hidden" id="game-hint-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="arena-rail arena-rail-right" id="arena-rail-right">
+        <div class="gyro-rail-group">
+          <div class="rail-caption">เงย=ข้าม</div>
+          <div class="tube-meter" style="justify-content:center;" title="ระดับการเอียงหน้าผาก"><div class="tilt-orb-pip" id="live-tilt-pip"></div></div>
+          <div class="rail-caption">ก้ม=ถูก</div>
+        </div>
+        <div class="touch-rail-keys">
+          <span class="key-cap-pill ok">→ / ↓ ถูก</span>
+          <span class="key-cap-pill pass">← / ↑ ข้าม</span>
+          <span class="key-cap-pill esc">Esc พัก</span>
+        </div>
+        <span class="hud-badge" id="hud-player-pill" style="font-size:0.8rem;padding:4px 9px;">โหมดคลาสสิก</span>
+      </aside>
+    </main>
+
+    <footer class="game-controls-bar">
+      <button class="gbtn gbtn-green play-action-btn" id="zone-correct" type="button">
+        <span>✓ ทายถูก</span><span class="play-action-pts" id="correct-pts-label">(+10)</span>
+      </button>
+      <div class="game-banter-wrap" id="game-banter-wrap">
+        <div class="banter-capsule" id="game-banter-pill" data-speaker="green">
+          <div class="banter-avi"><img id="game-banter-img" src="images/mascots/green.png" alt="" /></div>
+          <div class="banter-copy">
+            <div class="banter-speaker" id="game-banter-name">เขียวจอมมั่ว</div>
+            <div class="banter-line" id="game-mascot-bubble" aria-live="polite">คำใหม่มาแล้ว อย่ามัวแต่ยิ้ม!</div>
+          </div>
+        </div>
+      </div>
+      <button class="gbtn gbtn-purple play-action-btn" id="zone-pass" type="button">
+        <span>⏭ ข้าม</span><span class="play-action-pts">(0)</span>
+      </button>
+    </footer>
+
+    <!-- Calibration & Countdown Overlay -->
+    <div class="arena-overlay" id="game-overlay">
+      <div id="overlay-title" style="font-size:clamp(1.1rem,3.4vw,1.55rem);font-weight:900;color:#fff69e;">เตรียมตัวให้พร้อม!</div>
+      <div id="overlay-sub" style="font-size:0.84rem;color:#e6dcff;max-width:520px;">ถือมือถือแนวนอนยกขึ้นระดับหน้าผาก หันจอไปทางเพื่อนให้นิ่ง 1 วินาที</div>
+      <div id="overlay-countdown" class="countdown-num-3d hidden">3</div>
+      <div id="overlay-meter-wrap" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <div class="calib-bar"><div class="calib-sweet-spot"></div><div class="calib-dot" id="tilt-meter-dot"></div></div>
+        <div id="overlay-angle-text" style="font-size:0.82rem;font-weight:800;color:#80ff9f;">กำลังวัดมุมหน้าผากแนวนอน...</div>
+      </div>
+      <div class="banter-capsule" id="overlay-banter-pill" data-speaker="green" style="max-width:460px;width:100%;">
+        <div class="banter-avi"><img id="overlay-banter-img" src="images/mascots/green.png" alt="" /></div>
+        <div class="banter-copy">
+          <div class="banter-speaker" id="overlay-banter-name">เขียวจอมมั่ว</div>
+          <div class="banter-line" id="overlay-banter">สาม! ตั้งท่าให้ดี อย่าเพิ่งแอบดูคำ!</div>
+        </div>
+      </div>
+      <div class="overlay-trio" id="overlay-mascot">
+        <img data-char="green"  src="images/mascots/green.png"  alt="เขียวจอมมั่ว" draggable="false" />
+        <img data-char="yellow" src="images/mascots/yellow.png" alt="เหลืองสายเดา" draggable="false" />
+        <img data-char="pink"   src="images/mascots/pink.png"   alt="ชมพูจับโป๊ะ" draggable="false" />
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button class="gbtn gbtn-gold gbtn-sm" id="btn-force-start" type="button">พร้อมแล้ว! นับถอยหลังเลย ▶</button>
+        <button class="gbtn gbtn-glass gbtn-sm" id="btn-switch-touch-now" type="button">สลับเป็นแตะปุ่ม</button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay (Auto-triggered cleanly on Android minimize!) -->
+    <div class="arena-overlay" id="pause-overlay">
+      <div class="modal-panel">
+        <div style="font-size:1.38rem;font-weight:900;color:#fff69e;">พักเกมชั่วคราว</div>
+        <div style="font-size:0.82rem;color:var(--ink-soft);">เวลาและเซนเซอร์ Gyro ถูกหยุดอย่างปลอดภัย กดเล่นต่อได้ทันที</div>
+        <button class="gbtn gbtn-green gbtn-full" id="btn-resume-game" type="button">▶ เล่นต่อ</button>
+        <button class="gbtn gbtn-blue gbtn-full gbtn-sm" id="btn-pause-recalib" type="button">⚖ รีคาลิเบรตมุมเอียง (Gyro)</button>
+        <button class="gbtn gbtn-purple gbtn-full gbtn-sm" id="btn-pause-control" type="button">สลับโหมด เอียง / แตะปุ่ม</button>
+        <div class="seg-2">
+          <button class="gbtn gbtn-glass gbtn-sm bgm-toggle-btn" id="btn-pause-bgm" type="button">♪ เพลง: เปิด</button>
+          <button class="gbtn gbtn-glass gbtn-sm sfx-toggle-btn" id="btn-pause-sound" type="button">🔊 เสียง: เปิด</button>
+        </div>
+        <button class="gbtn gbtn-danger gbtn-full gbtn-sm" id="btn-quit-game" type="button">จบรอบนี้และสรุปคะแนน</button>
+      </div>
+    </div>
+
+    <!-- Boss Word Overlay -->
+    <div class="arena-overlay" id="boss-overlay">
+      <div class="boss-splash">
+        <img src="images/ui/emblem-crown.webp" alt="Boss Word" />
+        <div class="boss-splash-title">BOSS WORD!</div>
+        <div style="font-size:1rem;font-weight:900;color:#fff69e;">คำพิเศษระดับบอส! ทายถูกได้คะแนน x3 ทันที!</div>
+      </div>
+    </div>
+
+    <div class="flash-curtain" id="flash-overlay">
+      <div class="flash-headline" id="flash-text">ถูกต้อง!</div>
+      <div id="flash-sub" style="font-size:1.2rem;font-weight:900;">+10 คะแนน</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 6: WORD RESULT SUMMARY ==================== -->
+<section id="scene-summary" class="scene">
+  <div class="scene-frame">
+    <div class="scene-scroll">
+      <div class="arcade-card result-hero-card">
+        <img class="result-emblem" src="images/ui/emblem-classic.webp" alt="ถ้วยรางวัล" />
+        <h2 class="result-title-3d" id="sum-title-stamp">จบรอบสุดปัง!</h2>
+        <div class="result-big-num"><span id="sum-score">0</span> <span style="font-size:1.05rem;color:#fff69e;">คะแนน</span></div>
+        <div id="sum-deck-meta" style="font-size:0.78rem;color:var(--ink-soft);font-weight:800;">หมวด: สายกิน &amp; คาเฟ่ไทย</div>
+
+        <div class="result-trio-row">
+          <img src="images/mascots/green.png"  alt="เขียวจอมมั่ว" />
+          <img src="images/mascots/yellow.png" alt="เหลืองสายเดา" />
+          <img src="images/mascots/pink.png"   alt="ชมพูจับโป๊ะ" />
+        </div>
+
+        <div class="banter-capsule hidden" id="sum-timeup-pill" data-speaker="trio" style="margin-bottom:8px;">
+          <div class="banter-avi"><img id="sum-timeup-img" src="images/mascots/trio-icon.png" alt="" /></div>
+          <div class="banter-copy">
+            <div class="banter-speaker" id="sum-timeup-name">ทั้งแก๊งสามช่า</div>
+            <div class="banter-line" id="sum-timeup-banter">หมดเวลา! วางความมั่นใจลงก่อน!</div>
+          </div>
+        </div>
+
+        <div class="banter-capsule" id="sum-banter-pill" data-speaker="yellow">
+          <div class="banter-avi"><img id="sum-banter-img" src="images/mascots/yellow.png" alt="" /></div>
+          <div class="banter-copy">
+            <div class="banter-speaker" id="sum-banter-name">เหลืองสายเดา</div>
+            <div class="banter-line" id="sum-banter">วันนี้สายเดาไม่ธรรมดา รับมงกุฎไปเลย!</div>
+          </div>
+        </div>
+
+        <div class="result-cols">
+          <div class="podium-stack" id="sum-podium-list"></div>
+          <div class="stats-box">
+            <div style="font-size:0.88rem;font-weight:900;color:#fff69e;">สถิติรอบนี้</div>
+            <div class="stat-row"><span>ทายถูก</span><b id="sum-correct">0 คำ</b></div>
+            <div class="stat-row"><span>ข้าม</span><b id="sum-pass">0 ครั้ง</b></div>
+            <div class="stat-row"><span>คอมโบสูงสุด</span><b id="sum-streak">x0</b></div>
+            <div class="stat-row"><span>Boss สำเร็จ</span><b id="sum-boss">0 คำ</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arcade-card" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:0.88rem;color:#fff69e;">สรุปคำศัพท์ (แตะสลับ ถูก/ข้าม)</b>
+          <span style="font-size:0.82rem;color:var(--ink-muted);">แก้คะแนนได้ทันที</span>
+        </div>
+        <div id="sum-recap-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+      </div>
+
+      <button class="gbtn gbtn-blue gbtn-full" id="btn-save-polaroid" type="button">บันทึกการ์ดสรุป 9:16 ลงเครื่อง</button>
+
+      <div class="seg-2">
+        <button class="gbtn gbtn-purple" id="btn-sum-home" type="button">⌂ กลับกล่องเกม</button>
+        <button class="gbtn gbtn-gold shimmer" id="btn-sum-again" type="button">↻ เล่นอีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 7: SONG QUIZ & PARTY HUM (GAME 2) ==================== -->
+<section id="scene-song" class="scene">
+  <div class="scene-frame">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-song-back" type="button" aria-label="กลับหน้ากล่องเกม">←</button>
+      <div class="header-plaque">🎵 ทายชื่อเพลง (แยกไทยสตริง / ลูกทุ่ง + แยกยุค)</div>
+      <button class="orb-btn" id="btn-song-home" type="button" aria-label="หน้าหลัก">⌂</button>
+    </header>
+
+    <div class="scene-scroll">
+      <!-- Song Setup -->
+      <div id="song-setup-pane" class="arcade-card" style="padding:15px;display:flex;flex-direction:column;gap:11px;">
+        <b style="color:#fff69e;font-size:1rem;text-align:center;">เลือกแนวเพลง &amp; ยุคปีที่อยากเล่น</b>
+        <div class="seg-3" id="song-lang-seg">
+          <button class="seg-tab active" data-lang="all" type="button">🎶 รวมทุกแนว<small style="font-size:0.78rem;">1,322 เพลง</small></button>
+          <button class="seg-tab" data-lang="th_string" type="button">🇹🇭 ไทยสตริง<small style="font-size:0.78rem;">884 เพลง • ฮุค 3 วิ</small></button>
+          <button class="seg-tab" data-lang="th_lukthung" type="button">🤠 ลูกทุ่ง/อีสาน<small style="font-size:0.78rem;">138 เพลง • ฮุค 3 วิ</small></button>
+          <button class="seg-tab" data-lang="en" type="button">🌍 เพลงอังกฤษ<small style="font-size:0.78rem;">200 เพลง • ฮุค 3 วิ</small></button>
+          <button class="seg-tab" data-lang="kr" type="button">🇰🇷 เพลงเกาหลี<small style="font-size:0.78rem;">100 เพลง • ฮุค 3 วิ</small></button>
+          <button class="seg-tab" data-lang="local" type="button">🎧 MP3 ในเครื่อง<small id="song-local-count" style="font-size:0.78rem;">0 เพลง</small></button>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-block-label">📅 เลือกยุคปีของเพลง</div>
+          <div class="seg-5" id="song-era-seg">
+            <button class="seg-tab active" data-era="all" type="button">ทุกยุค</button>
+            <button class="seg-tab" data-era="80s-90s" type="button">80s–90s</button>
+            <button class="seg-tab" data-era="2000s" type="button">2000s</button>
+            <button class="seg-tab" data-era="2010s" type="button">2010s</button>
+            <button class="seg-tab" data-era="2020s" type="button">2020s</button>
+          </div>
+        </div>
+
+        <div id="song-pool-preview" class="hud-badge" style="align-self:center;border-color:#38e8ff;color:#e0f2fe;font-size:0.78rem;">🎵 เพลงที่ตรงตัวกรองนี้: 1,322 เพลง (สุ่มไม่ซ้ำ + เฉลยท่อนฮุค 7 วิ)</div>
+
+        <label class="gbtn gbtn-blue gbtn-sm gbtn-full" style="cursor:pointer;">
+          📥 นำเข้าไฟล์เพลง MP3/M4A จากเครื่อง (วิเคราะห์ท่อนฮุคอัตโนมัติ)
+          <input type="file" id="song-mp3-input" accept="audio/*" multiple class="hidden" />
+        </label>
+
+        <div class="seg-2">
+          <button class="gbtn gbtn-gold shimmer" id="btn-song-start-quiz" type="button">🎯 โหมดควิซ 4 ช้อยส์</button>
+          <button class="gbtn gbtn-pink" id="btn-song-start-hum" type="button">🎤 โหมดฮัมเพลงปาร์ตี้</button>
+        </div>
+      </div>
+
+      <!-- Song Quiz Play -->
+      <div id="song-quiz-pane" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="quiz-hud-strip">
+          <span class="hud-badge" id="song-q-progress">เพลงที่ 1 / 10</span>
+          <span class="hud-score-box" id="song-q-score" style="font-size:0.86rem;padding:4px 12px;">คะแนน: 0</span>
+        </div>
+
+        <div class="song-clue-box">
+          <span class="hud-badge" id="song-q-meta" style="align-self:center;">🇹🇭 เพลงไทยสตริง • ป๊อป</span>
+          <span class="hud-badge" id="song-q-audio-status" style="align-self:center;font-size:0.86rem;border-color:#38e8ff;color:#7dd3fc;">🎤 เตรียมเสียงนักร้องท่อนฮุค...</span>
+          <div id="song-q-clue" style="font-weight:800;line-height:1.42;">คำใบ้เพลง</div>
+          <div class="song-artist-pill" id="song-q-artist-hint">ศิลปิน: ??? (เปิดได้ 1 ครั้ง/รอบ)</div>
+        </div>
+
+        <!-- 7-Second Reveal Hook Playback Bar -->
+        <div id="song-reveal-bar" class="song-reveal-bar hidden">
+          <div class="song-reveal-top">
+            <span id="song-reveal-countdown">🎶 เฉลยท่อนฮุค 7 วิ (7s)...</span>
+            <button class="gbtn gbtn-gold gbtn-sm" id="btn-song-next" type="button" style="min-height:34px;padding:4px 14px;">เพลงถัดไป ⏭</button>
+          </div>
+          <div class="song-reveal-track"><div id="song-reveal-fill" class="song-reveal-fill"></div></div>
+        </div>
+
+        <div class="quiz-choices-grid" id="song-choices-grid"></div>
+      </div>
+
+      <!-- Song Party Hum Play -->
+      <div id="song-hum-pane" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="quiz-hud-strip">
+          <span class="hud-badge" id="song-hum-progress">โจทย์ที่ 1 / 10</span>
+          <span class="hud-score-box" id="song-hum-score" style="font-size:0.86rem;padding:4px 12px;">คะแนน: 0</span>
+        </div>
+
+        <div class="hum-secret-card" id="song-hum-card">
+          <span style="font-size:0.78rem;font-weight:900;color:#4c1d95;">คนใบ้ดูจอคนเดียวแล้วฮัมตามกติกาด้านล่าง!</span>
+          <div class="hum-hideable" id="song-hum-title" style="font-size:1.85rem;font-weight:900;color:#120b3b;">ชื่อเพลง</div>
+          <div class="hum-hideable" id="song-hum-artist" style="font-size:0.9rem;font-weight:800;color:#4c1d95;">ศิลปิน</div>
+          <div id="song-hum-rule" style="padding:9px 12px;border-radius:14px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:900;font-size:0.92rem;">กติกาป่วน</div>
+          <div id="song-hum-audio-status" style="font-size:0.86rem;font-weight:800;color:#4c1d95;">กดแอบฟังท่อนฮุคเพื่อจำทำนองก่อนฮัมได้</div>
+          <div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;">
+            <button class="gbtn gbtn-blue gbtn-sm" id="btn-song-hum-hook" type="button">🔊 แอบฟังท่อนฮุค</button>
+            <button class="gbtn gbtn-glass gbtn-sm" id="btn-song-hum-blur" type="button">👁 ซ่อน / แสดงชื่อเพลง</button>
+          </div>
+        </div>
+
+        <div class="seg-2">
+          <button class="gbtn gbtn-green gbtn-lg" id="btn-song-hum-ok" type="button">✓ เพื่อนทายถูก (+20)</button>
+          <button class="gbtn gbtn-purple gbtn-lg" id="btn-song-hum-skip" type="button">⏭ ข้ามเพลงนี้</button>
+        </div>
+      </div>
+
+      <!-- Song Done -->
+      <div id="song-done-pane" class="hidden arcade-card" style="padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:2.4rem;">🎤🏆</div>
+        <b style="font-size:1.35rem;color:#fff69e;">จบรอบทายชื่อเพลง!</b>
+        <div style="font-size:2.8rem;font-weight:900;" id="song-done-score">0</div>
+        <div id="song-done-meta" style="color:var(--ink-soft);font-weight:800;">ทายถูก 0 เพลง</div>
+        <div class="seg-2">
+          <button class="gbtn gbtn-purple" id="btn-song-done-hub" type="button">⌂ กลับกล่องเกม</button>
+          <button class="gbtn gbtn-gold shimmer" id="btn-song-done-again" type="button">↻ เล่นรอบใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 8: REAL STAR FACE GAME (GAME 3) ==================== -->
+<section id="scene-star" class="scene">
+  <div class="scene-frame">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-star-back" type="button" aria-label="กลับหน้ากล่องเกม">←</button>
+      <div class="header-plaque">⭐ ทายหน้าดารา &amp; นักร้อง (300 คน • ไทย + ต่างชาติ)</div>
+      <button class="orb-btn" id="btn-star-home" type="button" aria-label="หน้าหลัก">⌂</button>
+    </header>
+
+    <div class="scene-scroll">
+      <!-- Star Setup -->
+      <div id="star-setup-pane" class="arcade-card" style="padding:15px;display:flex;flex-direction:column;gap:12px;">
+        <div class="setup-emblem-row"><img class="setup-3d-emblem sm" src="images/ui/icon_game_star.webp" alt="ทายหน้าดารา" /><b style="color:#fff69e;font-size:1rem;">เลือกกลุ่มดารา &amp; โหมดเปิดภาพ (วัดสายตาล้วน ไม่มีคำใบ้!)</b></div>
+        <div class="seg-4 star-reg-grid" id="star-reg-seg">
+          <button class="seg-tab active" data-reg="all" type="button">🌟 รวมทั้งหมด<small style="font-size:0.78rem;">300 คน</small></button>
+          <button class="seg-tab" data-reg="actor" type="button">🎬 ดาราไทย<small style="font-size:0.78rem;">100 คน</small></button>
+          <button class="seg-tab" data-reg="singer" type="button">🎤 นักร้องไทย<small style="font-size:0.78rem;">100 คน</small></button>
+          <button class="seg-tab" data-reg="inter" type="button">🌍 ซุปตาร์ต่างชาติ<small style="font-size:0.78rem;">100 คน</small></button>
+        </div>
+
+        <div class="seg-3" id="star-mode-seg">
+          <button class="seg-tab active" data-rmode="tiles" type="button">🧩 เปิดป้าย<small style="font-size:0.78rem;">16 ช่อง (4×4) แลกแต้ม</small></button>
+          <button class="seg-tab" data-rmode="zoom" type="button">🔍 ซูมออก<small style="font-size:0.78rem;">เดาจากตา/จมูก</small></button>
+          <button class="seg-tab" data-rmode="pixel" type="button">🟦 โมเสก<small style="font-size:0.78rem;">ค่อยๆ ชัดขึ้น</small></button>
+        </div>
+
+        <div class="star-status-strip">
+          <span id="star-photo-status-pill" class="hud-badge" style="font-size:0.86rem;">📸 กำลังตรวจคลังภาพดารา...</span>
+          <button class="gbtn gbtn-purple gbtn-sm" id="btn-star-manage-photos" type="button" style="min-height:34px;padding:4px 10px;font-size:0.86rem;">🖼️ จัดการ/เพิ่มรูป</button>
+        </div>
+
+        <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-star-start" type="button">เริ่มทายหน้าดารา ▶</button>
+      </div>
+
+      <!-- Star Play (Hints Completely Removed!) -->
+      <div id="star-play-pane" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="quiz-hud-strip">
+          <span class="hud-badge" id="star-progress">คนที่ 1 / 10</span>
+          <span class="hud-badge" id="star-region-pill">🇹🇭 ดาราไทย</span>
+          <span class="hud-score-box" id="star-score" style="font-size:0.84rem;padding:4px 10px;">คะแนน: 0</span>
+        </div>
+
+        <div class="star-frame-wrap">
+          <canvas id="star-canvas" width="360" height="360"></canvas>
+          <div class="star-tiles-overlay" id="star-tiles-overlay"></div>
+        </div>
+
+        <div class="star-action-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="hud-badge" id="star-pts-pill" style="border-color:#ffbd12;color:#fff69e;">รางวัลข้อนี้: +100</span>
+          <button class="gbtn gbtn-blue gbtn-sm hidden" id="btn-star-step" type="button">🔍 ซูมออกอีกนิด (-38 แต้ม)</button>
+        </div>
+
+        <div id="star-reveal-banner" class="star-reveal-banner hidden"></div>
+        <div class="quiz-choices-grid" id="star-choices-grid"></div>
+      </div>
+
+      <!-- Star Done -->
+      <div id="star-done-pane" class="hidden arcade-card" style="padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:2.4rem;">⭐🎬</div>
+        <b style="font-size:1.35rem;color:#fff69e;">จบรอบทายหน้าดารา!</b>
+        <div style="font-size:2.8rem;font-weight:900;" id="star-done-score">0</div>
+        <div id="star-done-meta" style="color:var(--ink-soft);font-weight:800;">ทายถูก 0 คน</div>
+        <div class="seg-2">
+          <button class="gbtn gbtn-purple" id="btn-star-done-hub" type="button">⌂ กลับกล่องเกม</button>
+          <button class="gbtn gbtn-gold shimmer" id="btn-star-done-again" type="button">↻ เล่นรอบใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 9: MILLIONAIRE 300 QUESTIONS (GAME 4) ==================== -->
+<section id="scene-millionaire" class="scene">
+  <div class="scene-frame">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-mil-back" type="button" aria-label="กลับหน้ากล่องเกม">←</button>
+      <div class="header-plaque">💰 เกมเศรษฐี (1,000 ข้อ)</div>
+      <button class="orb-btn" id="btn-mil-home" type="button" aria-label="หน้าหลัก">⌂</button>
+    </header>
+
+    <div class="scene-scroll">
+      <!-- Millionaire Setup -->
+      <div id="mil-setup-pane" class="arcade-card" style="padding:16px;text-align:center;display:flex;flex-direction:column;gap:12px;">
+        <img class="setup-3d-emblem" src="images/ui/icon_game_millionaire.webp" alt="เกมเศรษฐี" />
+        <b style="font-size:1.25rem;color:#fff69e;">ศึกชิงเงินรางวัล 1,000,000 บาท</b>
+        <div style="font-size:0.84rem;color:var(--ink-soft);line-height:1.45;">
+          คลังคำถามความรู้รอบตัว 4 ตัวเลือกคัดสอดคล้อง <b id="mil-bank-count" style="color:#fff69e;">1,000 คำถาม</b><br/>
+          สุ่มไม่ซ้ำ แข่งวัดกึ๋นตรงๆ (ไม่มีตัวช่วย) พร้อมพิธีกรมาสคอตคอลแลบสด!
+        </div>
+        <div style="text-align:left;display:flex;flex-direction:column;gap:5px;">
+          <label for="mil-cat-select" style="font-size:0.78rem;font-weight:800;color:#fff69e;">📚 เลือกหมวดคำถาม (โหมดรวมหรือเน้นหมวด):</label>
+          <select id="mil-cat-select" class="arcade-input" style="font-size:0.84rem;padding:9px 12px;"></select>
+        </div>
+        <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-mil-classic" type="button">👑 โหมดคลาสสิก 10 ข้อ (ชิงล้าน)</button>
+        <button class="gbtn gbtn-pink gbtn-full" id="btn-mil-hotseat" type="button">🔥 โหมดผลัดกันตอบรอบวง 10 ข้อ (ไม่มีใครตกรอบ!)</button>
+      </div>
+
+      <!-- Millionaire Play (3 Lifelines + Mascot Co-Host Collab Stage at Bottom!) -->
+      <div id="mil-play-pane" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+        <div class="mil-studio-top">
+          <div>
+            <span class="hud-badge" id="mil-step-badge">ข้อ 1 / 10</span>
+            <span class="hud-badge" id="mil-cat-badge" style="margin-left:4px;">ความรู้รอบตัว</span>
+          </div>
+          <div style="text-align:right;">
+            <div class="mil-prize-big" id="mil-prize-now">5,000 ฿</div>
+            <div id="mil-safe-info" style="font-size:0.8rem;color:#cbd5e1;font-weight:700;">เงินการันตี: 0 ฿</div>
+          </div>
+        </div>
+
+        <div id="mil-hotseat-banner" class="hidden" style="padding:7px 12px;border-radius:12px;background:rgba(244,63,94,0.28);border:1.5px solid #ff4f79;font-size:0.82rem;font-weight:900;text-align:center;color:#fff69e;"></div>
+
+        <div class="mil-question-box" id="mil-question-text">กำลังโหลดคำถาม...</div>
+        <div class="mil-helper-box hidden" id="mil-helper-box"></div>
+        <div class="quiz-choices-grid" id="mil-choices-grid"></div>
+        <div class="mil-fact-box hidden" id="mil-fact-box"></div>
+
+        <!-- Bottom Random Mascot Co-Host Collab Stage (Replaces 15-Step Tree & Walk Away!) -->
+        <div id="mil-host-stage" class="mil-host-stage" role="button" tabindex="0" title="แตะให้พิธีกรคอลแลบเถียงกัน!"></div>
+      </div>
+
+      <!-- Millionaire Done -->
+      <div id="mil-done-pane" class="hidden arcade-card" style="padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:2.6rem;">💰🏆</div>
+        <b style="font-size:1.25rem;color:#fff69e;" id="mil-done-title">จบเกมเศรษฐี!</b>
+        <div style="font-size:2.5rem;font-weight:900;color:#80ff9f;" id="mil-done-prize">0 บาท</div>
+        <div id="mil-done-meta" style="color:var(--ink-soft);font-weight:800;">ผ่านได้ 0 ขั้น</div>
+        <div class="seg-2">
+          <button class="gbtn gbtn-purple" id="btn-mil-done-hub" type="button">⌂ กลับกล่องเกม</button>
+          <button class="gbtn gbtn-gold shimmer" id="btn-mil-done-again" type="button">↻ ท้าชิงล้านใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 10: HAZARD ROULETTE / CROCODILE DENTIST (GAME 5) ==================== -->
+<section id="scene-hazard" class="scene">
+  <div class="scene-frame">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-haz-back" type="button" aria-label="กลับหน้ากล่องเกม">←</button>
+      <div class="header-plaque">🦖 วัดดวงจระเข้ &amp; ระเบิด</div>
+      <button class="orb-btn" id="btn-haz-reset" type="button" title="เริ่มกระดานใหม่" aria-label="เริ่มใหม่">↻</button>
+    </header>
+
+    <div class="scene-scroll">
+      <!-- 5 Selectable 3D Themes (Visual Thumbnail Grid — All 5 Themes Always Visible) -->
+      <div class="haz-theme-strip" id="haz-theme-strip" role="tablist" aria-label="เลือกธีมเกมวัดดวง 5 แบบ">
+        <button class="haz-theme-chip active" data-theme="trex" type="button">
+          <img class="haz-chip-thumb" src="images/hazard/trex_idle.webp" alt="ทีเร็กซ์" />
+          <span>🦖 ทีเร็กซ์</span>
+        </button>
+        <button class="haz-theme-chip" data-theme="kraken" type="button">
+          <img class="haz-chip-thumb" src="images/hazard/kraken_idle.webp" alt="คราเค้น" />
+          <span>🐙 คราเค้น</span>
+        </button>
+        <button class="haz-theme-chip" data-theme="bomb" type="button">
+          <img class="haz-chip-thumb" src="images/hazard/bomb_idle.webp" alt="ระเบิด" />
+          <span>💣 ระเบิด</span>
+        </button>
+        <button class="haz-theme-chip" data-theme="wires" type="button">
+          <img class="haz-chip-thumb" src="images/hazard/wires_idle.webp" alt="ตัดสาย" />
+          <span>✂️ ตัดสาย</span>
+        </button>
+        <button class="haz-theme-chip" data-theme="pirate" type="button">
+          <img class="haz-chip-thumb" src="images/hazard/pirate_idle.webp" alt="โจรสลัด" />
+          <span>🏴‍☠️ โจรสลัด</span>
+        </button>
+      </div>
+
+      <!-- Trap Count + Chaos Gimmick Toggle -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:5px;align-items:center;">
+          <span style="font-size:0.86rem;font-weight:800;color:var(--ink-soft);">กับดัก:</span>
+          <button class="haz-trap-chip active" data-traps="1" type="button">1 จุด</button>
+          <button class="haz-trap-chip" data-traps="2" type="button">2 จุด</button>
+          <button class="haz-trap-chip" data-traps="3" type="button">3 จุด (เดือด)</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:0.86rem;font-weight:800;color:#fff69e;">กิมมิคป่วน</span>
+          <button class="arcade-switch on" id="toggle-haz-gimmick" type="button" role="switch" aria-checked="true" style="width:48px;height:26px;"></button>
+        </div>
+      </div>
+
+      <!-- Live Creature / Bomb Arena -->
+      <div class="haz-stage-card" id="haz-stage-card">
+        <div>
+          <b id="haz-title" style="font-size:1.15rem;color:#fff69e;">🦖 ดึงฟันทีเร็กซ์</b>
+          <div id="haz-sub" style="font-size:0.86rem;color:var(--ink-soft);margin-top:2px;">กดฟันทีละซี่ ห้ามโดนซี่ผุ!</div>
+        </div>
+
+        <div id="haz-creature-art"></div>
+
+        <div class="quiz-hud-strip">
+          <span class="hud-badge" id="haz-turn-pill" style="border-color:#ffbd12;color:#fff69e;">ตาของ: ทีมเขียวจอมมั่ว ↻</span>
+          <span class="hud-badge" id="haz-counter-pill">เหลือปลอดภัย 11</span>
+        </div>
+
+        <div class="haz-result-banner hidden" id="haz-result-banner"></div>
+        <div class="haz-slots-grid" id="haz-slots-grid"></div>
+
+        <button class="gbtn gbtn-gold gbtn-full shimmer" id="btn-haz-again" type="button">↻ สุ่มกับดักใหม่ เล่นต่อเลย!</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 11: PARTY NIGHT CUP & PUNISHMENT WHEEL ==================== -->
+
+<!-- =========================================================================
+     SCENE 13: GAME #6 — จับโป๊ะสายลับ (Secret Role Pass-and-Play, 3-8 Players)
+     ========================================================================= -->
+<section id="scene-spy" class="scene">
+  <div class="scene-frame">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-spy-back" type="button" aria-label="กลับหน้ากล่องเกม">←</button>
+      <div class="header-plaque">🕵️ จับโป๊ะสายลับ — SPYFALL (36 สถานที่)</div>
+      <button class="orb-btn" id="btn-spy-home" type="button" aria-label="หน้าหลัก">⌂</button>
+    </header>
+
+    <div class="scene-scroll">
+      <!-- Dual-Mascot Co-Host Collab Strip -->
+      <div id="spy-collab-host" class="spy-collab-host" role="button" tabindex="0" title="แตะให้พิธีกร Spyfall เถียงกัน!"></div>
+
+      <!-- Spyfall Setup Pane -->
+      <div id="spy-setup-pane" class="arcade-card" style="padding:14px;display:flex;flex-direction:column;gap:11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="color:#fff69e;font-size:0.94rem;">ผู้เล่นในวงคืนนี้ (3–8 คน)</b>
+          <button class="gbtn gbtn-blue gbtn-sm" id="btn-spy-edit-roster" type="button" style="min-height:32px;padding:4px 10px;font-size:0.84rem;">✎ แก้รายชื่อ</button>
+        </div>
+        <div id="spy-roster-preview" class="spy-chips-wrap"></div>
+
+        <div class="setup-block">
+          <div class="setup-block-label">จำนวนสายลับในวง</div>
+          <div class="seg-2" id="spy-count-seg">
+            <button class="seg-tab active" data-spies="1" type="button">🕵️ สายลับ 1 คน</button>
+            <button class="seg-tab" data-spies="2" type="button">🕵️‍♂️ สายลับ 2 คน<small style="font-size:0.78rem;">(6+ คน)</small></button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-block-label">⏱️ เวลาถาม-ตอบต่อรอบ (Spyfall)</div>
+          <div class="seg-4" id="spy-time-seg">
+            <button class="seg-tab" data-mins="5" type="button">5 นาที</button>
+            <button class="seg-tab" data-mins="7" type="button">7 นาที</button>
+            <button class="seg-tab active" data-mins="8" type="button">8 นาที</button>
+            <button class="seg-tab" data-mins="10" type="button">10 นาที</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <label for="spy-cat-select" style="font-size:0.78rem;font-weight:800;color:#fff69e;">🗺️ เลือกชุดสถานที่ลับ Spyfall</label>
+          <select id="spy-cat-select" class="arcade-input" style="font-size:0.84rem;padding:9px 12px;"></select>
+        </div>
+
+        <button class="gbtn gbtn-pink gbtn-lg gbtn-full shimmer" id="btn-spy-start" type="button">🕵️ แจกสถานที่ &amp; บทบาท Spyfall ▶</button>
+
+        <section class="spy-online-card" aria-labelledby="spy-online-title">
+          <div class="spy-online-head">
+            <span class="spy-online-icon">📱</span>
+            <div>
+              <b id="spy-online-title">Spyfall Online · เชิญเพื่อนผ่าน QR</b>
+              <small>ผู้เล่นแต่ละคนใช้มือถือของตัวเอง • ระบบล็อกสิทธิ์จาก Host</small>
+            </div>
+          </div>
+          <div class="spy-online-config">
+            <label for="spy-online-max">จำกัดจำนวนผู้เล่น</label>
+            <select id="spy-online-max" class="arcade-input">
+              <option value="3">3 คน</option><option value="4">4 คน</option><option value="5">5 คน</option>
+              <option value="6">6 คน</option><option value="7">7 คน</option><option value="8" selected>8 คน</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;">
+            <span style="font-size:0.84rem;font-weight:800;color:#fff69e;">🎙️ พิธีกรร่วมเล่นในรอบนี้ด้วย</span>
+            <button class="arcade-switch on" id="toggle-spy-host-play" type="button" role="switch" aria-checked="true" style="width:48px;height:26px;"></button>
+          </div>
+          <button class="gbtn gbtn-blue gbtn-lg gbtn-full" id="btn-spy-open-room" type="button">🔗 เปิดห้อง &amp; แสดง QR เชิญผู้เล่น</button>
+          <div class="spy-online-lobby-meta" id="spy-online-lobby-meta">ยังไม่ได้เปิดรับผู้เล่น</div>
+          <div class="spy-online-roster" id="spy-online-roster"><span class="spy-online-empty">รายชื่อผู้เล่นจะปรากฏที่นี่หลังสแกน QR</span></div>
+          <button class="gbtn gbtn-pink gbtn-lg gbtn-full" id="btn-spy-start-online" type="button" disabled>🕵️ เริ่ม Spyfall ออนไลน์ (ต้องมีอย่างน้อย 3 คน)</button>
+          <div class="spy-online-footnote">กติกาออนไลน์: ผู้เล่นแต่ละคนมีสิทธิ์ถาม 1 คำถามและส่งต่อได้ครั้งเดียว จากนั้นทุกคนโหวตบนหน้า Player</div>
+        </section>
+      </div>
+
+      <!-- Spyfall Hold-to-Peek Privacy Curtain Pane -->
+      <div id="spy-peek-pane" class="hidden arcade-card" style="padding:16px;text-align:center;display:flex;flex-direction:column;gap:12px;">
+        <div class="quiz-hud-strip">
+          <span class="hud-badge" id="spy-peek-progress">ส่งเครื่องให้คนที่ 1 / 3</span>
+          <span class="hud-badge" id="spy-peek-cat" style="border-color:#ff5eb8;color:#ff80e5;">Spyfall</span>
+        </div>
+
+        <div class="spy-pass-banner">
+          <img id="spy-peek-avi" src="images/mascots/green.png" alt="" />
+          <div>
+            <small style="color:var(--ink-muted);display:block;font-size:0.84rem;">ส่งเครื่องให้</small>
+            <b id="spy-peek-player" style="font-size:1.25rem;color:#fff69e;">ทีมเขียวจอมมั่ว</b>
+          </div>
+        </div>
+
+        <div class="spy-curtain-stage">
+          <div id="spy-curtain" class="spy-curtain" role="button" tabindex="0" aria-label="กดค้าง 0.8 วินาทีเพื่อดูสถานที่และบทบาท">
+            <svg class="spy-hold-svg" viewBox="0 0 100 100">
+              <circle class="spy-hold-bg" cx="50" cy="50" r="45"></circle>
+              <circle class="spy-hold-fg" id="spy-hold-ring-fg" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+            </svg>
+            <div class="spy-curtain-ico">👁️‍🗨️</div>
+            <div id="spy-hold-label" class="spy-hold-label">กดค้างไว้ 0.8 วิ เพื่อดูสถานที่ &amp; บทบาท</div>
+            <small style="font-size:0.82rem;color:#d8b4fe;">ป้องกันมือเผลอแตะเปิดตอนส่งเครื่องให้เพื่อน</small>
+          </div>
+
+          <div id="spy-secret-card" class="spy-secret-card hidden">
+            <span class="hud-badge" style="border-color:#ffd43b;color:#fff69e;">🔒 การ์ดลับ Spyfall (ห้ามให้ใครเห็น!)</span>
+            <div id="spy-secret-word" class="spy-secret-word">🏥 โรงพยาบาล</div>
+            <div id="spy-secret-role" class="spy-secret-role">🎭 บทบาท: ศัลยแพทย์</div>
+            <div id="spy-secret-note" style="font-size:0.78rem;color:var(--ink-soft);line-height:1.4;">จำสถานที่และบทบาทไว้ให้แม่น!</div>
+          </div>
+        </div>
+
+        <button class="gbtn gbtn-gold gbtn-lg gbtn-full hidden" id="btn-spy-peek-next" type="button">🔒 ซ่อนการ์ด &amp; ส่งให้คนต่อไป ▶</button>
+      </div>
+
+      <!-- Spyfall Live Q&A & Interactive Location Checklist Pane -->
+      <div id="spy-discuss-pane" class="hidden arcade-card" style="padding:14px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+        <div class="quiz-hud-strip">
+          <span class="hud-badge" id="spy-round-pill">🕵️ Spyfall</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="hud-badge spy-timer-pill" id="spy-discuss-timer">8:00</span>
+            <button class="gbtn gbtn-glass gbtn-sm" id="btn-spy-pause" type="button" style="min-height:32px;padding:4px 10px;font-size:0.86rem;">⏸ พักเวลา</button>
+          </div>
+        </div>
+
+        <div id="spy-starter-banner" style="padding:9px 12px;border-radius:14px;background:rgba(255,31,142,0.22);border:1.5px solid #ff5eb8;font-weight:900;font-size:0.84rem;color:#fff;"></div>
+
+        <div class="spy-sample-row">
+          <span id="spy-sample-q" style="flex:1;text-align:left;font-size:0.78rem;color:#fff69e;font-weight:700;">💡 ตัวอย่างคำถาม Spyfall</span>
+          <button class="gbtn gbtn-blue gbtn-sm" id="btn-spy-sample-q" type="button" style="min-height:30px;padding:3px 10px;font-size:0.84rem;">🎲 สุ่มคำถาม</button>
+        </div>
+
+        <div style="text-align:left;">
+          <div style="font-size:0.88rem;font-weight:800;color:#c8b8ff;margin-bottom:6px;">🗺️ ตารางสถานที่ทั้งหมดในชุดนี้ (แตะเพื่อขีดฆ่าตัดช้อยส์ระหว่างสืบสวน):</div>
+          <div id="spy-loc-checklist" class="spy-loc-checklist"></div>
+        </div>
+
+        <div class="seg-2">
+          <button class="gbtn gbtn-pink gbtn-lg shimmer" id="btn-spy-go-vote" type="button">🗳️ โหวตจับสายลับ</button>
+          <button class="gbtn gbtn-gold gbtn-lg" id="btn-spy-go-guess" type="button">🎯 สายลับทายสถานที่!</button>
+        </div>
+      </div>
+
+      <!-- Spyfall Accuse / Vote Pane -->
+      <div id="spy-vote-pane" class="hidden arcade-card" style="padding:15px;text-align:center;display:flex;flex-direction:column;gap:11px;">
+        <b style="font-size:1.15rem;color:#fff69e;">🫵 โหวตชี้ตัวสายลับ!</b>
+        <div style="font-size:0.8rem;color:var(--ink-soft);">ตกลงกันในวงแล้วแตะชื่อผู้ต้องสงสัย (ถ้าโหวตผิดคน สายลับชนะทันที! ถ้าจับถูก สายลับจะได้สิทธิ์ทายสถานที่ 1 ครั้งสุดท้าย!)</div>
+        <div id="spy-vote-grid" class="spy-vote-grid"></div>
+        <button class="gbtn gbtn-glass gbtn-sm" id="btn-spy-vote-back" type="button">← กลับไปถาม-ตอบต่อ</button>
+      </div>
+
+      <!-- Spyfall Spy Location Guess Pane -->
+      <div id="spy-spyguess-pane" class="hidden arcade-card" style="padding:15px;text-align:center;display:flex;flex-direction:column;gap:10px;">
+        <b id="spy-guess-title" style="font-size:1.15rem;color:#ffd43b;">🎯 สายลับเปิดหน้าทายสถานที่!</b>
+        <div id="spy-guess-sub" style="font-size:0.8rem;color:var(--ink-soft);">เลือก 1 สถานที่ที่คิดว่าเป็นคำลับของรอบนี้</div>
+        <div id="spy-guess-grid" class="spy-guess-grid"></div>
+        <button class="gbtn gbtn-glass gbtn-sm" id="btn-spy-guess-cancel" type="button">← ยกเลิก กลับไปคุยต่อ</button>
+      </div>
+
+      <!-- Spyfall Online Host Dashboard -->
+      <div id="spy-online-pane" class="hidden arcade-card spy-online-host-pane">
+        <div class="spy-online-host-top">
+          <span class="hud-badge" id="spy-online-host-phase">🕵️ Spyfall Online</span>
+          <span class="hud-badge" id="spy-online-host-progress">0 / 0 คำถาม</span>
+        </div>
+        <b class="spy-online-host-current" id="spy-online-host-current">รอเริ่มเกมออนไลน์</b>
+        <div id="spy-online-host-status" class="spy-online-host-status">เมื่อผู้เล่นถามครบคนละ 1 คำถาม ระบบจะเปิดหน้าโหวตในมือถือทุกคนโดยอัตโนมัติ</div>
+        <div id="spy-host-play-panel" class="hidden" style="display:flex;flex-direction:column;gap:8px;padding:11px;border-radius:14px;background:rgba(255,212,59,0.1);border:1.5px solid rgba(255,212,59,0.4);">
+          <button class="gbtn gbtn-gold gbtn-sm gbtn-full" id="btn-spy-host-peek" type="button">👁 กดค้างเพื่อแอบดูบทบาทของพิธีกร</button>
+          <div id="spy-host-peek-reveal" class="hidden" style="padding:10px;border-radius:12px;background:rgba(16,7,44,0.92);color:#fff69e;font-weight:900;text-align:center;font-size:0.9rem;"></div>
+          <div id="spy-host-q-box" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+            <input id="spy-host-q-input" class="arcade-input" maxlength="180" placeholder="ถึงตาพิธีกรแล้ว! พิมพ์คำถาม 1 ข้อ..." />
+            <button class="gbtn gbtn-pink gbtn-sm gbtn-full" id="btn-spy-host-q-send" type="button">ส่งคำถาม &amp; ส่งต่อ ▶</button>
+          </div>
+          <div id="spy-host-vote-box" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+            <b style="font-size:0.84rem;color:#fff69e;text-align:center;">🗳️ โหวตในส่วนของพิธีกร:</b>
+            <div id="spy-host-vote-grid" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div>
+          </div>
+        </div>
+        <div id="spy-online-host-feed" class="spy-online-host-feed"></div>
+        <div id="spy-online-host-result" class="spy-online-host-result hidden"></div>
+        <button class="gbtn gbtn-pink gbtn-lg gbtn-full" id="btn-spy-online-force-vote" type="button">🗳️ ปิดช่วงถาม &amp; เปิดโหวตบนมือถือ</button>
+        <button class="gbtn gbtn-gold gbtn-lg gbtn-full hidden" id="btn-spy-online-end-vote" type="button">🏁 ปิดโหวต &amp; ประกาศผลจากคะแนนที่ส่งแล้ว</button>
+        <button class="gbtn gbtn-glass gbtn-sm gbtn-full" id="btn-spy-online-back" type="button">กลับไปหน้าตั้งค่า Spyfall</button>
+      </div>
+
+      <!-- Spyfall Final Victory Pane -->
+      <div id="spy-done-pane" class="hidden arcade-card" style="padding:18px;text-align:center;display:flex;flex-direction:column;gap:11px;">
+        <div style="font-size:2.6rem;">🕵️🏆</div>
+        <b id="spy-done-title" style="font-size:1.2rem;color:#fff69e;">จบเกม Spyfall!</b>
+        <div id="spy-done-meta" style="font-size:0.84rem;color:var(--ink-soft);line-height:1.4;"></div>
+        <div id="spy-done-words" style="padding:10px 12px;border-radius:14px;background:rgba(16,7,44,0.85);border:1.5px solid rgba(255,212,59,0.55);font-size:0.9rem;display:flex;flex-direction:column;gap:4px;"></div>
+        <div id="spy-done-roles" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div class="seg-2">
+          <button class="gbtn gbtn-purple" id="btn-spy-done-hub" type="button">⌂ กลับกล่องเกม</button>
+          <button class="gbtn gbtn-pink shimmer" id="btn-spy-done-again" type="button">↻ เล่น Spyfall รอบใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scene-party" class="scene">
+  <div class="scene-frame has-dock">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-party-back" type="button" aria-label="กลับกล่องเกม">←</button>
+      <div class="header-plaque">🏆 ศึกคืนนี้ &amp; วงล้อลงโทษ</div>
+      <button class="orb-btn" id="btn-reset-teams" type="button" title="รีเซ็ตคะแนนคืนนี้" aria-label="รีเซ็ตคะแนน">↺</button>
+    </header>
+
+    <div class="scene-scroll">
+      <div class="arcade-card" style="padding:13px;display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><b style="font-size:0.94rem;color:#fff69e;display:block;">รายชื่อวงปาร์ตี้คืนนี้ (ใช้ร่วมกันทุกเกม)</b><small style="font-size:0.82rem;color:var(--ink-soft);">แตะรูปวงกลมเพื่อเปลี่ยนเป็นรูปสัตว์ 8 แบบ หรืออัปโหลดรูปเอง!</small></div>
+          <button class="gbtn gbtn-green gbtn-sm" id="btn-add-team" type="button">+ เพิ่มคน/ทีม</button>
+        </div>
+        <div id="team-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="team-turn-banner" style="padding:9px 12px;border-radius:14px;background:rgba(255,189,18,0.16);border:1.5px solid #ffbd12;font-weight:900;text-align:center;color:#fff69e;font-size:0.86rem;">
+          ตาต่อไป: ทีมเขียวจอมมั่ว
+        </div>
+      </div>
+
+      <!-- End-of-Night Fun Awards (Zero XP/Level — pure party fun!) -->
+      <div class="arcade-card" style="padding:12px;">
+        <b style="font-size:0.9rem;color:#fff69e;display:block;margin-bottom:8px;">🏅 ฉายาปาร์ตี้ประจำคืนนี้</b>
+        <div class="award-grid" id="party-awards-grid"></div>
+        <button class="gbtn gbtn-gold gbtn-full shimmer" id="btn-export-party-mag" type="button" style="margin-top:10px;">📸 บันทึกการ์ดสรุปปาร์ตี้ 9:16 (แบบนิตยสารแชร์ลงไลน์)</button>
+      </div>
+
+      <div class="arcade-card wheel-panel">
+        <b style="font-size:1rem;color:#ff99d6;">🎡 วงล้อบทลงโทษทีมแพ้สุดฮา</b>
+        <div style="font-size:1.5rem;margin-bottom:-10px;z-index:3;">▼</div>
+        <canvas id="wheel-canvas" width="244" height="244"></canvas>
+        <div id="wheel-result" style="font-weight:800;font-size:0.88rem;color:#fff69e;min-height:24px;text-align:center;">กดหมุนเพื่อสุ่มบทลงโทษให้คนแพ้!</div>
+        <button class="gbtn gbtn-pink" id="btn-spin-wheel" type="button">หมุนวงล้อลงโทษ!</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SCENE 12: CUSTOM DECK STUDIO ==================== -->
+<section id="scene-studio" class="scene">
+  <div class="scene-frame has-dock">
+    <header class="scene-header">
+      <button class="orb-btn" id="btn-studio-back" type="button" aria-label="กลับกล่องเกม">←</button>
+      <div class="header-plaque">✦ สร้างหมวดคำของแก๊งเรา</div>
+      <button class="orb-btn" id="btn-import-deck" type="button" title="นำเข้าไฟล์ JSON" aria-label="นำเข้าหมวด">📥</button>
+      <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
+    </header>
+
+    <div class="scene-scroll">
+      <div class="arcade-card" style="padding:13px;display:flex;flex-direction:column;gap:9px;">
+        <b id="studio-form-title" style="color:#fff69e;font-size:0.94rem;">สร้างหมวดใหม่</b>
+        <input type="text" id="st-deck-title" class="arcade-input" placeholder="ชื่อหมวด เช่น วีรกรรมแก๊งออฟฟิศ" />
+        <input type="text" id="st-deck-sub" class="arcade-input" placeholder="คำอธิบายสั้นๆ (ไม่ใส่ก็ได้)" />
+
+        <div style="border-top:1px dashed rgba(192,156,255,0.4);padding-top:9px;display:flex;flex-direction:column;gap:8px;">
+          <b style="font-size:0.84rem;">เพิ่มคำศัพท์ &amp; แนบรูปภาพ</b>
+          <input type="text" id="st-word-text" class="arcade-input" placeholder="คำใบ้ เช่น พี่เอกสายชง" />
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+            <input type="text" id="st-word-hint" class="arcade-input" placeholder="คำใบ้ช่วย (ไม่บังคับ)" />
+            <label class="gbtn gbtn-blue gbtn-sm" style="cursor:pointer;">
+              แนบรูป
+              <input type="file" id="st-word-photo" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="st-photo-preview-row" class="hidden" style="display:flex;align-items:center;gap:8px;font-size:0.8rem;">
+            <img id="st-photo-preview" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:2px solid #fff69e;" alt="" />
+            <span>แนบรูปภาพเรียบร้อย</span>
+            <button class="gbtn gbtn-danger gbtn-sm" id="btn-clear-photo" type="button">ลบรูป</button>
+          </div>
+          <button class="gbtn gbtn-green gbtn-sm gbtn-full" id="btn-add-studio-word" type="button">+ เพิ่มคำนี้ลงหมวด</button>
+        </div>
+
+        <div id="st-words-list" style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;"></div>
+
+        <div class="seg-2">
+          <button class="gbtn gbtn-glass gbtn-sm" id="btn-cancel-studio" type="button">ล้างฟอร์ม</button>
+          <button class="gbtn gbtn-gold gbtn-sm" id="btn-save-studio-deck" type="button">บันทึกหมวดนี้</button>
+        </div>
+      </div>
+
+      <div class="arcade-card" style="padding:13px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <b style="font-size:0.9rem;color:#fff69e;">หมวดที่สร้างไว้</b>
+          <span id="studio-storage-badge" class="hud-badge" style="font-size:0.8rem;border-color:#22e574;color:#86efac;">💾 IndexedDB พร้อม (ไม่จำกัดรูป)</span>
+        </div>
+        <div id="custom-decks-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BOTTOM SCULPTED GAME DOCK (ZERO XP!) ==================== -->
+<nav class="arcade-dock hidden" id="floating-dock" aria-label="เมนูหลัก">
+  <button class="dock-tab active" data-nav="hub" type="button"><span class="dt-ico">🎮</span><span>6 เกม</span></button>
+  <button class="dock-tab" data-nav="lobby" type="button"><span class="dt-ico">📱</span><span>ทายคำ</span></button>
+  <button class="dock-tab" data-nav="party" type="button"><span class="dt-ico">🏆</span><span>ศึกคืนนี้</span></button>
+  <button class="dock-tab" data-nav="studio" type="button"><span class="dt-ico">✦</span><span>สร้างหมวด</span></button>
+</nav>
+
+<!-- ==================== SETTINGS & HOW-TO MODAL ==================== -->
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="font-size:1.12rem;color:#fff69e;" id="settings-modal-title">ตั้งค่าเกม &amp; Gyroscope</b>
+      <button class="orb-btn" id="btn-close-settings" type="button" style="width:36px;height:36px;font-size:0.95rem;">✕</button>
+    </div>
+
+    <div id="settings-pane" style="display:flex;flex-direction:column;gap:9px;text-align:left;">
+      <div class="setup-switch-row">
+        <div><b>เพลงประกอบเกมโชว์ (BGM)</b><small>ไฟล์ดนตรีสตูดิโอจริงในแอป เปลี่ยนตามเกมอัตโนมัติ</small></div>
+        <button class="arcade-switch on" id="toggle-bgm-modal" type="button" role="switch" aria-checked="true"></button>
+      </div>
+
+      <section class="party-url-settings" aria-labelledby="party-url-settings-title">
+        <div class="party-url-settings-head">
+          <span class="party-url-settings-icon">▦</span>
+          <div>
+            <b id="party-url-settings-title">ลิงก์หน้า Player สำหรับ QR Code</b>
+            <small>ใส่ URL ของ GitHub Pages เพื่อให้มือถือผู้เล่นสแกน QR แล้วเปิดหน้า Player ได้โดยตรง</small>
+          </div>
+        </div>
+        <label class="party-url-label" for="inp-party-web-base">GitHub Pages URL</label>
+        <input id="inp-party-web-base" class="arcade-input party-url-input" type="url" inputmode="url" autocomplete="url" placeholder="https://username.github.io/project/" />
+        <div class="party-url-hint">ใส่ URL หน้าเว็บหลักหรือโฟลเดอร์โปรเจกต์ เช่น <b>https://username.github.io/project/</b> ระบบจะต่อท้าย <code>player.html</code> และรหัสห้องให้อัตโนมัติ</div>
+        <div class="party-url-actions">
+          <button class="gbtn gbtn-blue gbtn-sm" id="btn-save-party-web-base" type="button">บันทึก URL</button>
+          <button class="gbtn gbtn-glass gbtn-sm" id="btn-clear-party-web-base" type="button">ใช้ URL อัตโนมัติ</button>
+        </div>
+        <div class="party-url-status" id="party-web-base-status" role="status">ยังไม่ได้กำหนด URL — Android จะใช้ลิงก์ในเครือข่ายเดียวกันเป็นค่าเริ่มต้น</div>
+      </section>
+
+      <div class="setup-switch-row">
+        <div><b>เสียงเอฟเฟกต์ &amp; ระบบสั่น (SFX)</b><small>เสียงทายถูก/งับ/ระเบิด/นับถอยหลังและแรงสั่น</small></div>
+        <button class="arcade-switch on" id="toggle-sound-modal" type="button" role="switch" aria-checked="true"></button>
+      </div>
+
+      <div class="setup-switch-row">
+        <div><b>โหมดร้านสว่าง (Bright Cafe Mode)</b><small>เพิ่มความสว่างพื้นหลังสำหรับเล่นกลางแจ้ง/คาเฟ่</small></div>
+        <button class="arcade-switch" id="toggle-cafe-mode" type="button" role="switch" aria-checked="false"></button>
+      </div>
+
+      <div class="setup-block">
+        <div class="setup-block-label">ฉากเวที 3D (ปลดล็อกฟรีทุกธีม 100%)</div>
+        <div class="seg-4" id="seg-stage-theme">
+          <button class="seg-tab active" data-stage="auto" type="button">✨ ออโต้</button>
+          <button class="seg-tab" data-stage="studio" type="button">🎬 สตูดิโอ</button>
+          <button class="seg-tab" data-stage="temple" type="button">🎡 งานวัด</button>
+          <button class="seg-tab" data-stage="retro80s" type="button">🌆 80s</button>
+        </div>
+      </div>
+
+      <div class="setup-switch-row">
+        <div><b>โหมดวงกว้าง ตัวอักษรใหญ่ (Room Mode)</b><small>ขยายขนาดตัวอักษรคำถามและปุ่มให้อ่านชัดทั้งโต๊ะ</small></div>
+        <button class="arcade-switch" id="toggle-room-mode" type="button" role="switch" aria-checked="false"></button>
+      </div>
+
+      <div class="setup-switch-row">
+        <div><b>ลดแอนิเมชัน &amp; แสงไฟ (Reduce Motion)</b><small>ปิดไฟกระพริบและการสั่นหน้าจอเพื่อความสบายตา</small></div>
+        <button class="arcade-switch" id="toggle-reduce-motion" type="button" role="switch" aria-checked="false"></button>
+      </div>
+
+      <div class="setup-block">
+        <div class="setup-block-label">ความไวเซนเซอร์เอียงหน้าผาก (Gyro)</div>
+        <div class="seg-3" id="seg-gyro-sens">
+          <button class="seg-tab" data-val="34" type="button">เอียงลึก<small style="font-size:0.78rem;">34°</small></button>
+          <button class="seg-tab active" data-val="28" type="button">มาตรฐาน<small style="font-size:0.78rem;">28°</small></button>
+          <button class="seg-tab" data-val="22" type="button">ไวพิเศษ<small style="font-size:0.78rem;">22°</small></button>
+        </div>
+      </div>
+
+      <div class="setup-switch-row">
+        <div><b>กลับทิศทางก้ม / เงย (Invert Gyro)</b><small>เปิดใช้หากมือถือรุ่นคุณก้มแล้วขึ้นข้าม</small></div>
+        <button class="arcade-switch" id="toggle-gyro-invert" type="button" role="switch" aria-checked="false"></button>
+      </div>
+
+      <button class="gbtn gbtn-glass gbtn-sm gbtn-full" id="btn-reset-history" type="button">🔄 ล้างประวัติคำที่เล่นไปแล้ว (วนใหม่ทั้งคลัง)</button>
+      <button class="gbtn gbtn-blue gbtn-sm gbtn-full" id="btn-switch-to-howto" type="button">📖 อ่านวิธีเล่นทั้ง 6 เกม</button>
+    </div>
+
+    <div id="howto-pane" class="hidden" style="display:flex;flex-direction:column;gap:8px;text-align:left;font-size:0.83rem;color:var(--ink-soft);line-height:1.48;">
+      <div style="padding:9px 11px;border-radius:14px;background:rgba(255,255,255,0.08);">
+        <b style="color:#fff69e;display:block;">1. ทายคำหน้าผาก (แนวนอน + Gyro)</b>
+        ยกมือถือแนวนอนที่หน้าผาก ก้ม=ถูก / เงย=ข้าม หากพับจอไประหว่างเล่น เกมจะหยุดรออัตโนมัติ กลับมากดเล่นต่อ Gyro ทำงานทันที!
+      </div>
+      <div style="padding:9px 11px;border-radius:14px;background:rgba(14,165,233,0.16);">
+        <b style="color:#7dd3fc;display:block;">2. ทายชื่อเพลง &amp; 3. ทายหน้าดารา</b>
+        เล่นทายเพลง 1,200 เพลง (ไทย-อังกฤษ-เกาหลี ท่อนฮุค 3 วิทั้งหมด หรือเพิ่ม MP3 ในเครื่อง) และทายหน้าดารา-นักร้องไทยและต่างชาติ 300 คน แบบเปิดป้าย 16 ช่อง / ซูมออก / โมเสก
+      </div>
+      <div style="padding:9px 11px;border-radius:14px;background:rgba(245,158,11,0.16);">
+        <b style="color:#fde047;display:block;">4. เกมเศรษฐี 300 คำถาม &amp; 5. วัดดวงงับ/ระเบิด</b>
+        ตอบคำถามชิงล้านหรือเก้าอี้ร้อนรอบวง และเกมวัดดวง 5 ธีม (ทีเร็กซ์/คราเค้น/ระเบิด/ตัดสาย/โจรสลัด) พร้อมกิมมิคเกราะทอง/เบิ้ลตา/สลับทิศ!
+      </div>
+      <div style="padding:9px 11px;border-radius:14px;background:rgba(236,72,153,0.18);">
+        <b style="color:#f9a8d4;display:block;">6. จับโป๊ะสายลับ (Secret Role • 3–8 คน)</b>
+        ส่งมือถือวนรอบวง กดค้างม่านม่วง 0.8 วิเพื่อแอบดูคำลับ ผลัดกันใบ้คนละประโยคแล้วโหวตจับสายลับให้ได้!
+      </div>
+      <button class="gbtn gbtn-purple gbtn-sm gbtn-full" id="btn-switch-to-settings" type="button">⚙ กลับไปหน้าตั้งค่า</button>
+    </div>
+  </div>
+</div>
+
+<!-- Star & Friend Photo Manager Modal (v5.1.0 — IndexedDB Vault) -->
+<div class="modal-backdrop" id="star-manager-modal" role="dialog" aria-modal="true" aria-label="จัดการรูปดาราและรูปเพื่อน">
+  <div class="modal-panel star-mgr-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <b style="color:#fff69e;font-size:1.02rem;">🖼️ จัดการรูปดารา / เพิ่มรูปเพื่อน</b>
+      <button class="orb-btn" id="btn-close-star-mgr" type="button" style="width:36px;height:36px;font-size:1rem;" aria-label="ปิด">✕</button>
+    </div>
+    <div id="star-mgr-summary" style="font-size:0.88rem;color:var(--ink-soft);">พร้อมในเครื่อง 0/300 คน</div>
+    <input type="text" id="star-mgr-search" class="arcade-input" placeholder="ค้นหาชื่อดารา-นักร้อง เช่น ณเดชน์, ลิซ่า, Tom Cruise, Taylor Swift, กงยู..." />
+    <div class="star-mgr-filters" id="star-mgr-filters">
+      <button class="star-mgr-chip active" data-filter="all" type="button">ทั้งหมด (300)</button>
+      <button class="star-mgr-chip" data-filter="actor" type="button">🎬 ดาราไทย (100)</button>
+      <button class="star-mgr-chip" data-filter="singer" type="button">🎤 นักร้องไทย (100)</button>
+      <button class="star-mgr-chip" data-filter="inter" type="button">🌍 ต่างชาติ (100)</button>
+      <button class="star-mgr-chip" data-filter="missing" type="button">ยังไม่มีภาพ</button>
+      <button class="star-mgr-chip" data-filter="custom" type="button">รูปที่เพิ่มเอง</button>
+    </div>
+    <input type="file" id="star-mgr-file" accept="image/*" class="hidden" />
+    <div id="star-mgr-list" class="star-mgr-list"></div>
+  </div>
+</div>
+
+<!-- Party Roster Avatar Picker Modal (v5.1.4 — 8 Cute Animals + Zoomed Mascots + Custom Photo Upload) -->
+<div class="modal-backdrop" id="avatar-picker-modal" role="dialog" aria-modal="true" aria-label="เปลี่ยนรูปโปรไฟล์ทีม">
+  <div class="modal-panel avatar-picker-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <b style="color:#fff69e;font-size:1.02rem;">🐾 เปลี่ยนรูปโปรไฟล์ทีม / ผู้เล่น</b>
+      <button class="orb-btn" id="btn-close-avatar-picker" type="button" style="width:36px;height:36px;font-size:1rem;" aria-label="ปิด">✕</button>
+    </div>
+
+    <div class="avatar-picker-hero">
+      <img id="avatar-picker-preview-img" src="images/avatars/mascot_green.webp" alt="ตัวอย่างโปรไฟล์" />
+      <div style="flex:1;min-width:0;">
+        <b id="avatar-picker-player-name" style="font-size:0.96rem;color:#fff69e;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ทีมเขียวจอมมั่ว</b>
+        <small style="font-size:0.84rem;color:var(--ink-soft);">เลือกรูปสัตว์สุดคิวท์ด้านล่าง หรืออัปโหลดรูปจากมือถือได้เลย</small>
+      </div>
+    </div>
+
+    <button class="gbtn gbtn-blue gbtn-full" id="btn-party-avatar-upload" type="button">📷 อัปโหลดรูปโปรไฟล์จากเครื่อง</button>
+    <input type="file" id="party-avatar-file" accept="image/*" class="hidden" />
+
+    <div class="avatar-picker-section-title">🐾 เลือกรูปสัตว์ปาร์ตี้ (8 แบบ)</div>
+    <div id="avatar-picker-animals" class="avatar-grid-4"></div>
+
+    <div class="avatar-picker-section-title">🎭 มาสคอตแก๊งสามช่า (ซูมหน้าชัด)</div>
+    <div id="avatar-picker-mascots" class="avatar-grid-3"></div>
+  </div>
+</div>
+
+
+
+
+<!-- Modular Game Engine Boot Sequence (v5.1 Final Party Box — 6 Games) -->
+<script src="js/data/decks.js"></script>
+<script src="js/data/banter.js"></script>
+<script src="js/data/songs.js"></script>
+<script src="js/data/song-hooks-manifest.js"></script>
+<script src="js/data/stars.js"></script>
+<script src="js/data/star-manifest.js"></script>
+<script src="js/data/millionaire.js"></script>
+<script src="js/data/spy_pairs.js"></script>
+<script src="js/core/EventBus.js"></script>
+<script src="js/core/MediaDB.js"></script>
+<script src="js/core/HistoryTracker.js"></script>
+<script src="js/core/AssetLoader.js"></script>
+<script src="js/core/Store.js"></script>
+<script src="js/core/SceneManager.js"></script>
+<script src="js/engine/AudioEngine.js"></script>
+<script src="js/engine/VfxEngine.js"></script>
+<script src="js/engine/MascotDirector.js"></script>
+<script src="js/engine/TiltController.js"></script>
+<script src="js/engine/RoundEngine.js"></script>
+<script src="js/engine/SongEngine.js"></script>
+<script src="js/engine/StarEngine.js"></script>
+<script src="js/engine/MillionaireEngine.js"></script>
+<script src="js/engine/HazardEngine.js"></script>
+<script src="js/engine/SpyEngine.js"></script>
+<script src="js/engine/PartyMagazineExporter.js"></script>
+<script src="js/core/HostGate.js"></script>
+<script src="js/main.js"></script>
+<script src="js/party/QrGen.js"></script>
+<script src="js/party/PartyScoring.js"></script>
+<script src="js/party/PartyTransport.js"></script>
+<script src="js/party/PartyHostOverlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0D0724" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="googlebot" content="noindex, nofollow" />
+<script src="js/core/site-config.js"></script>
+<title>หน้าจอควบคุมพิธีกร — แก๊งสามช่า ท้าเดา</title>
+<link rel="icon" type="image/webp" href="images/brand/app-icon.webp" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/components.css" />
+<link rel="stylesheet" href="css/player.css" />
+<style>
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mc-stat { padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.08); text-align: center; }
+  .mc-stat b { display: block; font-size: 1.3rem; color: #fff69e; }
+  .mc-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px; background: rgba(255,255,255,0.07); font-size: 0.86rem; }
+  .mc-row .pts { margin-left: auto; font-weight: 900; color: #80ff9f; }
+</style>
+</head>
+<body>
+<div class="player-bg" aria-hidden="true"></div>
+<div class="player-shell" style="max-width:560px;">
+  <div class="p-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <b style="font-size:1.1rem;color:#fff69e;">🎙️ รีโมตพิธีกร (แยกหน้าจอ)</b>
+      <span class="p-score-pill" id="mc-room-badge">ห้อง ----</span>
+    </div>
+    <div class="p-conn-bar warn" id="mc-status">กำลังเชื่อมต่อจอใหญ่...</div>
+
+    <div class="mc-grid">
+      <div class="mc-stat">ผู้เข้าร่วม<b id="mc-players">0 คน</b></div>
+      <div class="mc-stat">ตอบข้อนี้แล้ว<b id="mc-answered">0 / 0</b></div>
+    </div>
+
+    <div style="font-size:0.86rem;color:#c4b5fd;text-align:center;" id="mc-round-info">พร้อมเริ่มเกม</div>
+
+    <button class="gbtn gbtn-gold gbtn-full" id="mc-start-show" type="button">🎬 เริ่มโหมดแข่งงานเลี้ยง 15 ข้อ</button>
+    <div class="mc-grid">
+      <button class="gbtn gbtn-blue" id="mc-toggle-qr" type="button">📱 เปิด/ปิด QR ใหญ่</button>
+      <button class="gbtn gbtn-green" id="mc-reveal" type="button">✨ เฉลยคำตอบ</button>
+      <button class="gbtn gbtn-purple" id="mc-pause" type="button">⏸ หยุด/เดินเวลา</button>
+      <button class="gbtn gbtn-gold" id="mc-next" type="button">▶ ข้อถัดไป</button>
+      <button class="gbtn gbtn-pink" id="mc-mult" type="button">⚡ สลับคูณ x1.5</button>
+      <button class="gbtn gbtn-gold" id="mc-awards" type="button">🏆 ประกาศรางวัล</button>
+    </div>
+
+    <div style="font-weight:800;color:#fff69e;font-size:0.9rem;margin-top:4px;">อันดับคะแนนสด (Top 10)</div>
+    <div id="mc-board" style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script src="js/party/PartyTransport.js"></script>
+<script>
+(function () {
+  if (window.GSC_SITE_CLOSED) return;
+  const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+  const queryParams = new URLSearchParams(window.location.search || '');
+  const code = (hashParams.get('room') || queryParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  const token = String(hashParams.get('token') || queryParams.get('token') || '').trim();
+  const mcId = 'mc_' + Math.random().toString(36).slice(2, 8);
+  let lockUntil = 0;
+  let authorized = false;
+
+  const BTN_IDS = ['mc-start-show', 'mc-toggle-qr', 'mc-reveal', 'mc-pause', 'mc-next', 'mc-mult', 'mc-awards'];
+  const setControlsEnabled = (enabled) => {
+    BTN_IDS.forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = !enabled;
+    });
+  };
+  setControlsEnabled(false);
+
+  document.getElementById('mc-room-badge').textContent = 'ห้อง ' + (code || '----');
+  const statusEl = document.getElementById('mc-status');
+
+  if (!code || !token) {
+    statusEl.textContent = 'ไม่มีสิทธิ์ควบคุม: กรุณาเปิดหน้าจอนี้จากปุ่ม "เปิดจอพิธีกรแยก" บนจอหลัก';
+    statusEl.className = 'p-conn-bar warn';
+    return;
+  }
+
+  const renderBoardSafe = (list) => {
+    const wrap = document.getElementById('mc-board');
+    wrap.innerHTML = '';
+    if (!Array.isArray(list) || !list.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'text-align:center;color:#c4b5fd;padding:12px;';
+      empty.textContent = 'ยังไม่มีผู้เล่นในห้อง';
+      wrap.appendChild(empty);
+      return;
+    }
+    list.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'mc-row';
+
+      const b = document.createElement('b');
+      b.textContent = `#${i + 1}`;
+
+      const name = document.createElement('span');
+      name.textContent = String(r.name || '');
+
+      const pts = document.createElement('span');
+      pts.className = 'pts';
+      pts.textContent = Number(r.score || 0).toLocaleString();
+
+      row.appendChild(b);
+      row.appendChild(name);
+      row.appendChild(pts);
+      wrap.appendChild(row);
+    });
+  };
+
+  const client = GSC.PartyTransport.createClient(code, mcId, {
+    onStatus: (st, detail) => {
+      if (st === 'connected') {
+        statusEl.textContent = 'กำลังยืนยันสิทธิ์พิธีกร...';
+        statusEl.className = 'p-conn-bar warn';
+        client.send({ type: 'mc_sync_req', token });
+      } else {
+        authorized = false;
+        setControlsEnabled(false);
+        statusEl.textContent = detail || 'รอเชื่อมต่อหน้าจอหลัก...';
+        statusEl.className = 'p-conn-bar warn';
+      }
+    },
+    onOpen: () => client.send({ type: 'mc_sync_req', token }),
+    onHostLost: () => {
+      authorized = false;
+      setControlsEnabled(false);
+      statusEl.textContent = 'ขาดการเชื่อมต่อกับหน้าจอหลัก กำลังรอสัญญาณกลับ...';
+      statusEl.className = 'p-conn-bar warn';
+    },
+    onMessage: (msg) => {
+      if (!msg || !msg.type) return;
+      if (msg.type === 'mc_error') {
+        authorized = false;
+        setControlsEnabled(false);
+        statusEl.textContent = msg.message || 'ไม่มีสิทธิ์ควบคุมหน้าจอพิธีกร';
+        statusEl.className = 'p-conn-bar warn';
+        return;
+      }
+      if (msg.type === 'host_closed' || msg.type === 'room_closed') {
+        authorized = false;
+        setControlsEnabled(false);
+        statusEl.textContent = msg.message || 'หน้าจอหลักปิดห้องแล้ว';
+        statusEl.className = 'p-conn-bar warn';
+        return;
+      }
+      if (msg.type === 'host_ready' || msg.type === 'host_heartbeat') {
+        authorized = true;
+        setControlsEnabled(true);
+        statusEl.textContent = `เชื่อมต่อจอหลักห้อง ${code} พร้อมควบคุมแล้ว`;
+        statusEl.className = 'p-conn-bar ok';
+        return;
+      }
+      if (msg.type === 'mc_state') {
+        authorized = true;
+        setControlsEnabled(true);
+        statusEl.textContent = `เชื่อมต่อจอหลักห้อง ${code} พร้อมควบคุมแล้ว`;
+        statusEl.className = 'p-conn-bar ok';
+        document.getElementById('mc-players').textContent = msg.playerCount + ' คน';
+        document.getElementById('mc-answered').textContent = msg.answeredCount + ' / ' + msg.playerCount;
+        document.getElementById('mc-round-info').textContent = msg.roundTitle + (msg.finalMultiplier ? ' • ⚡ คูณ 1.5 เท่า' : '');
+        const list = msg.rankingMode === 'table' ? msg.tableLeaderboard : msg.leaderboard;
+        renderBoardSafe(list);
+      }
+    }
+  });
+
+  const sendCmd = (action) => {
+    if (!authorized) return;
+    const now = Date.now();
+    if (now < lockUntil) return;
+    lockUntil = now + 650;
+    client.send({
+      type: 'mc_cmd',
+      token,
+      action,
+      cmdId: `cmd_${now}_${Math.random().toString(36).slice(2, 6)}`
+    });
+  };
+
+  document.getElementById('mc-start-show').onclick = () => sendCmd('start_show');
+  document.getElementById('mc-toggle-qr').onclick = () => sendCmd('toggle_qr');
+  document.getElementById('mc-reveal').onclick = () => sendCmd('reveal');
+  document.getElementById('mc-pause').onclick = () => sendCmd('toggle_pause');
+  document.getElementById('mc-next').onclick = () => sendCmd('next_q');
+  document.getElementById('mc-mult').onclick = () => sendCmd('toggle_mult');
+  document.getElementById('mc-awards').onclick = () => sendCmd('open_awards');
+  setTimeout(() => client.send({ type: 'mc_sync_req', token }), 450);
+})();
+</script>
+</body>
+</html>

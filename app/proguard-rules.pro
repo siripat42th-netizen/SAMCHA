@@ -1,0 +1,1 @@
+-keepclassmembers class com.gangsamcha.thaadao.MainActivity$AndroidBridge { *; }

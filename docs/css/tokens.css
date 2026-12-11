@@ -1,0 +1,104 @@
+@font-face { font-family: 'GSCCuteLocal'; src: url('../fonts/Mali-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCCuteLocal'; src: url('../fonts/Mali-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCCuteLocal'; src: url('../fonts/Mali-Bold.ttf') format('truetype'); font-weight: 700 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCDisplayLocal'; src: url('../fonts/Mitr-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCDisplayLocal'; src: url('../fonts/Mitr-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCDisplayLocal'; src: url('../fonts/Mitr-Bold.ttf') format('truetype'); font-weight: 700 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCGameThai'; src: url('../fonts/NotoLoopedThai-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCGameThai'; src: url('../fonts/NotoLoopedThai-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCGameThai'; src: url('../fonts/NotoLoopedThai-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCGameThai'; src: url('../fonts/NotoLoopedThai-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCGameThai'; src: url('../fonts/NotoLoopedThai-Extrabold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'GSCGameThai'; src: url('../fonts/NotoLoopedThai-Black.ttf') format('truetype'); font-weight: 900; font-style: normal; font-display: swap; }
+:root {
+  --bg-void: #070314; --bg-deep: #11062b; --bg-stage: #1d0b4a;
+  --glass-dark: rgba(16, 7, 42, 0.86); --glass-mid: rgba(34, 15, 78, 0.84); --glass-border: rgba(192, 156, 255, 0.48); --glass-rim: rgba(255, 255, 255, 0.28);
+  --ink-white: #ffffff; --ink-soft: #e2d8ff; --ink-muted: #a998db; --ink-dark: #160a38;
+  --gold-hi: #fff69e; --gold-mid: #ffbd12; --gold-lo: #d96400; --gold-edge: #7a2e00;
+  --pink-hi: #ff80e5; --pink-mid: #ff1f8e; --pink-lo: #b50862; --pink-edge: #6b0338;
+  --green-hi: #80ff9f; --green-mid: #16d654; --green-lo: #088c34; --green-edge: #03541d;
+  --purple-hi: #d180ff; --purple-mid: #8522eb; --purple-lo: #4c0d9e; --purple-edge: #28045e;
+  --blue-hi: #6ee0ff; --blue-mid: #197dff; --blue-lo: #0a3eb0; --blue-edge: #052066;
+  --danger-hi: #ff859d; --danger-mid: #e81948; --danger-lo: #960a2e; --danger-edge: #590419;
+  --cyan: #38e8ff; --char-green: #22e574; --char-yellow: #ffd43b; --char-pink: #ff5eb8;
+  --font-main: 'GSCCuteLocal', 'Mali', 'GSCDisplayLocal', 'Mitr', 'GSCGameThai', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-display: 'GSCDisplayLocal', 'Mitr', 'GSCCuteLocal', 'Mali', 'GSCGameThai', system-ui, sans-serif;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1); --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+input, textarea { user-select: text; -webkit-user-select: text; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg-void); color: var(--ink-white); font-family: var(--font-main); overflow: hidden; -webkit-font-smoothing: antialiased; }
+.hidden { display: none !important; }
+body[data-theme="millionaire"] .stage-layer { filter: hue-rotate(-36deg) saturate(1.18) brightness(0.84); }
+body[data-theme="hazard"] .stage-layer      { filter: hue-rotate(48deg) saturate(1.35) brightness(0.88); }
+body[data-theme="concert"] .stage-layer     { filter: hue-rotate(-14deg) saturate(1.28) brightness(0.95); }
+body[data-theme="spotlight"] .stage-layer   { filter: saturate(1.22) brightness(0.96); }
+body.vfx-danger .stage-layer                { filter: hue-rotate(85deg) saturate(1.7) brightness(0.76); }
+body.cafe-mode .stage-layer                 { filter: brightness(1.32) saturate(0.95) contrast(1.05); }
+body.cafe-mode .stage-vignette              { background: rgba(12, 6, 36, 0.25); }
+@keyframes shakeLight { 0%,100%{transform:translate3d(0,0,0);} 20%{transform:translate3d(-6px,3px,0);} 40%{transform:translate3d(6px,-3px,0);} 60%{transform:translate3d(-4px,2px,0);} 80%{transform:translate3d(4px,-2px,0);} }
+@keyframes shakeHeavy { 0%,100%{transform:translate3d(0,0,0);} 12%{transform:translate3d(-12px,6px,0) rotate(-0.8deg);} 25%{transform:translate3d(12px,-7px,0) rotate(0.8deg);} 40%{transform:translate3d(-10px,-5px,0);} 55%{transform:translate3d(10px,6px,0);} 72%{transform:translate3d(-6px,3px,0);} 88%{transform:translate3d(5px,-3px,0);} }
+body.screen-shake { animation: shakeLight 0.3s ease; }
+body.screen-shake-heavy { animation: shakeHeavy 0.48s ease; }
+.float-score-pop { position: fixed; left: 50%; top: 44%; transform: translate(-50%,-50%); z-index: 250; font-size: 2.3rem; font-weight: 900; pointer-events: none; text-shadow: 0 4px 0 rgba(0,0,0,0.65), 0 0 22px rgba(255,212,59,0.85); animation: floatUpPop 0.92s cubic-bezier(0.18,0.89,0.32,1.28) forwards; }
+@keyframes floatUpPop { 0%{opacity:0;transform:translate(-50%,-20%) scale(0.5);} 25%{opacity:1;transform:translate(-50%,-65%) scale(1.16);} 100%{opacity:0;transform:translate(-50%,-185%) scale(0.95);} }
+
+/* === v5.0.0 STAGE THEMES, SPRING PHYSICS, ROOM MODE & REDUCE MOTION === */
+body[data-theme="spy"] .stage-layer { filter: hue-rotate(18deg) saturate(1.26) brightness(0.86); }
+body[data-stage="temple"] .stage-layer { background-image: url('../images/stage/stage-temple-portrait.webp') !important; }
+body[data-stage="retro80s"] .stage-layer { background-image: url('../images/stage/stage-retro80s-portrait.webp') !important; }
+body.is-landscape-scene[data-stage="temple"] .stage-layer { background-image: url('../images/stage/stage-temple-landscape.webp') !important; }
+body.is-landscape-scene[data-stage="retro80s"] .stage-layer { background-image: url('../images/stage/stage-retro80s-landscape.webp') !important; }
+body.vfx-climax .stage-layer { filter: saturate(1.5) contrast(1.08) brightness(0.92); }
+
+/* Spring Scene Wipe & Staggered Card Pop */
+.scene.active .scene-frame { animation: sceneSpringIn 0.34s var(--ease-out) both; }
+@keyframes sceneSpringIn {
+  0%   { opacity: 0; transform: translateY(14px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.stagger-pop { animation: staggerCardPop 0.36s var(--spring) both; animation-delay: calc(var(--stagger-i, 0) * 48ms); }
+@keyframes staggerCardPop {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Room Mode (Extra Large Readable Typography for Wide Party Tables) */
+body.room-mode { font-size: 18px; }
+body.room-mode .mil-question-box { font-size: 1.24rem !important; line-height: 1.48; }
+body.room-mode .mil-choice-btn,
+body.room-mode .quiz-choice-btn { font-size: 1.06rem; min-height: 58px; padding: 12px 16px; }
+body.room-mode .hg-title { font-size: 1.12rem; }
+body.room-mode .spy-secret-word { font-size: 2.2rem !important; }
+body.room-mode #game-word-text { font-size: clamp(2.4rem, 7.6vw, 4.4rem) !important; }
+
+/* Strict Reduce Motion Compliance */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* === v5.4.0 CUTE THAI TYPOGRAPHY & READABILITY POLISH === */
+body, button, input, select, textarea {
+  font-family: var(--font-main);
+  letter-spacing: 0 !important;
+  text-rendering: optimizeLegibility;
+}
+.header-plaque, .gold-ribbon-heading, .hg-title, .mode-cabinet-title,
+.gbtn, .word-main-text, .timer-digits, .mil-prize-pill, .spy-secret-word,
+.float-score-pop, #overlay-countdown, #overlay-title {
+  font-family: var(--font-display);
+}
+.word-main-text, .mil-question-box, .quiz-choice-btn, .mil-choice-btn,
+.hg-title, .hg-sub, .deck-name, .deck-sub, .banter-line, .collab-line {
+  line-height: 1.4;
+}
+.header-plaque, .gold-ribbon-heading, .hg-title, .deck-name, .spy-secret-word,
+.word-main-text, .gbtn, .seg-tab, .mil-choice-btn, .quiz-choice-btn {
+  padding-top: max(4px, 0.15em);
+  padding-bottom: max(4px, 0.15em);
+}
