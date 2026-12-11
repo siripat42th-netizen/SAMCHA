@@ -6,7 +6,7 @@
   'use strict';
 
   var CONFIG = {
-    webEnabled: true,
+    webEnabled: false,
     closedTitle: 'ปิดให้บริการชั่วคราว',
     closedMessage: 'หน้าเว็บนี้ปิดให้บริการชั่วคราว กรุณาลองใหม่อีกครั้งภายหลัง'
   };
