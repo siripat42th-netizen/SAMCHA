@@ -57,9 +57,10 @@ GSC.MillionaireEngine = {
     });
   },
 
-  start(mode = 'classic') {
+  start(mode = 'classic', isPreview = false) {
     this._initPartySync();
     this._clearTimers();
+    this.isPreview = !!isPreview;
     this.mode = mode; this.step = 0; this.locked = false;
     this.correctCount = 0; this.earnedPrize = 0; this.hostChoiceIdx = -1;
     this.lifelines = { f50: false, gang: false, swap: false }; this._finished = false;
@@ -113,21 +114,21 @@ GSC.MillionaireEngine = {
   },
 
   loadQuestion() {
-    const total = this.LADDER.length;
+    const total = this.isPreview ? 1 : this.LADDER.length;
     if (this.step >= total) return this.finish(true, this.earnedPrize);
     const q = this.pickQuestionForStep(this.step); this.currentQ = q; this.locked = false;
     this.hostChoiceIdx = -1;
     this.eliminatedSet = new Set();
-    GSC.HistoryTracker.markPlayed('mil_global', q.id);
+    if (!this.isPreview) GSC.HistoryTracker.markPlayed('mil_global', q.id);
 
-    const isClimax = this.step >= total - 2;
+    const isClimax = !this.isPreview && this.step >= total - 2;
     document.body.classList.toggle('vfx-climax', isClimax);
     if (GSC.VfxEngine && GSC.VfxEngine.setClimax) GSC.VfxEngine.setClimax(isClimax);
 
-    document.getElementById('mil-step-badge').textContent = `ข้อ ${this.step + 1} / ${total}`;
+    document.getElementById('mil-step-badge').textContent = this.isPreview ? '🧪 ทดลอง • ข้อ 1 / 1' : `ข้อ ${this.step + 1} / ${total}`;
     document.getElementById('mil-cat-badge').textContent = q.cat;
-    document.getElementById('mil-prize-now').textContent = `${this.LADDER[this.step].toLocaleString()} ฿`;
-    document.getElementById('mil-safe-info').textContent = `สะสมถูก: ${this.correctCount} ข้อ (${this.earnedPrize.toLocaleString()} ฿)`;
+    document.getElementById('mil-prize-now').textContent = this.isPreview ? '🧪 โหมดทดลอง' : `${this.LADDER[this.step].toLocaleString()} ฿`;
+    document.getElementById('mil-safe-info').textContent = this.isPreview ? 'ทดลองตอบ 1 ข้อ (ไม่เก็บคะแนน)' : `สะสมถูก: ${this.correctCount} ข้อ (${this.earnedPrize.toLocaleString()} ฿)`;
 
     const hs = document.getElementById('mil-hotseat-banner');
     if (this.mode === 'hotseat' && this.hotseatSurvivors.length) {
@@ -161,11 +162,12 @@ GSC.MillionaireEngine = {
       GSC.EventBus.emit('party:question', {
         gameType: 'millionaire',
         category: q.cat,
-        title: `เกมเศรษฐี ข้อ ${this.step + 1}/${total}`,
+        title: this.isPreview ? '🧪 ทดลองเกมเศรษฐี (1 ข้อ)' : `เกมเศรษฐี ข้อ ${this.step + 1}/${total}`,
         prompt: q.q,
         choices: q.o,
         correctIdx: q.a,
-        durationSec: 15
+        durationSec: 15,
+        isPreview: !!this.isPreview
       });
     }
     // Fallback timer ONLY if PartyHostOverlay is somehow unavailable
@@ -269,14 +271,20 @@ GSC.MillionaireEngine = {
     GSC.AudioEngine.playFinish();
     if (prize >= 10000) GSC.VfxEngine.burst(80);
     this.showPanel('done');
-    const total = this.LADDER.length;
-    document.getElementById('mil-done-title').textContent = prize >= 1000000
-      ? '👑 มหาเศรษฐี 1,000,000 บาท!'
-      : `🏆 จบครบทั้ง ${total} ข้อแล้ว!`;
-    document.getElementById('mil-done-prize').textContent = `${Number(prize || 0).toLocaleString()} บาท`;
-    document.getElementById('mil-done-meta').textContent = `เล่นครบ ${this.step} จาก ${total} ข้อ • พิธีกรตอบถูก ${this.correctCount} ข้อ (ไม่มีใครตกรอบ!)`;
-    if (GSC.App && GSC.App.recordPartyPoints) {
-      GSC.App.recordPartyPoints('เกมเศรษฐี', Math.round((prize || 0)/1000) + this.correctCount*15, this.correctCount, prize || 0);
+    const total = this.isPreview ? 1 : this.LADDER.length;
+    if (this.isPreview) {
+      document.getElementById('mil-done-title').textContent = '🧪 จบการทดลอง 1 ข้อแล้ว!';
+      document.getElementById('mil-done-prize').textContent = 'ไม่เก็บคะแนน';
+      document.getElementById('mil-done-meta').textContent = 'โหมดทดลอง 1 ข้อเสร็จเรียบร้อย • กดปุ่มด้านล่างเพื่อกลับไปเริ่มแข่งจริง 10 ข้อได้เลย!';
+    } else {
+      document.getElementById('mil-done-title').textContent = prize >= 1000000
+        ? '👑 มหาเศรษฐี 1,000,000 บาท!'
+        : `🏆 จบครบทั้ง ${total} ข้อแล้ว!`;
+      document.getElementById('mil-done-prize').textContent = `${Number(prize || 0).toLocaleString()} บาท`;
+      document.getElementById('mil-done-meta').textContent = `เล่นครบ ${this.step} จาก ${total} ข้อ • พิธีกรตอบถูก ${this.correctCount} ข้อ (ไม่มีใครตกรอบ!)`;
+      if (GSC.App && GSC.App.recordPartyPoints) {
+        GSC.App.recordPartyPoints('เกมเศรษฐี', Math.round((prize || 0)/1000) + this.correctCount*15, this.correctCount, prize || 0);
+      }
     }
     if (GSC.PartyScoring) GSC.PartyScoring.endMillionaireClimb();
   },

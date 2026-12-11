@@ -15,7 +15,7 @@ GSC.HazardEngine = {
   scannedSlots: new Set(), shieldedSlots: new Set(),
   turnDir: 1, turnIdx: 0, doubleRemaining: 0, shieldHolder: null, safeStreak: 0, gameOver: false,
   _tensionTimer: null, _preloaded: false, _lastTrapsKey: '',
-  isActive: false, roundId: '', onlinePlayerIds: [],
+  isActive: false, isPreview: false, roundId: '', onlinePlayerIds: [],
   lastEventMsg: '', lastVictimName: '', lastPunish: '', clearedWin: false,
 
   preloadArt() {
@@ -71,6 +71,7 @@ GSC.HazardEngine = {
     const remSafe = Math.max(0, (cfg.slots - this.traps.size) - this.pressed.size);
     return {
       roundId: this.roundId,
+      isPreview: !!this.isPreview,
       themeId: this.themeId,
       title: cfg.title,
       sub: cfg.sub,
@@ -152,10 +153,11 @@ GSC.HazardEngine = {
   stopTensionLoop() {
     if (this._tensionTimer) { clearInterval(this._tensionTimer); this._tensionTimer = null; }
   },
-  startRound() {
+  startRound(isPreview = false) {
     const cfg = this.THEMES[this.themeId];
     this.stopTensionLoop();
     this.isActive = true;
+    this.isPreview = !!isPreview;
     this.roundId = `haz_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     this.traps = new Set(); this.pressed = new Set(); this.specials = {};
     this.scannedSlots = new Set(); this.shieldedSlots = new Set();
@@ -185,12 +187,12 @@ GSC.HazardEngine = {
   updateStatus() {
     const cfg = this.THEMES[this.themeId], cur = this.getCurrentPlayer();
     const remSafe = Math.max(0, (cfg.slots - this.traps.size) - this.pressed.size);
-    const titleEl = document.getElementById('haz-title'); if (titleEl) titleEl.textContent = `${cfg.icon} ${cfg.title}`;
-    const subEl = document.getElementById('haz-sub'); if (subEl) subEl.textContent = cfg.sub;
+    const titleEl = document.getElementById('haz-title'); if (titleEl) titleEl.textContent = `${this.isPreview ? '🧪 ทดลอง • ' : ''}${cfg.icon} ${cfg.title}`;
+    const subEl = document.getElementById('haz-sub'); if (subEl) subEl.textContent = this.isPreview ? '🧪 โหมดทดลองกด (ไม่เก็บคะแนน / ไม่นับสถิติโดนงับ)' : cfg.sub;
     const dirIcon = this.turnDir === 1 ? '↻' : '↺';
     const extra = this.doubleRemaining > 0 ? ' (กดเบิ้ลอีกที!)' : (this.shieldHolder === cur.name ? ' 🛡️ เกราะทอง!' : '');
     const onlineTag = cur.isOnline ? ' 📱' : '';
-    const turnPill = document.getElementById('haz-turn-pill'); if (turnPill) turnPill.textContent = `ตาของ: ${cur.name}${onlineTag} ${dirIcon}${extra}`;
+    const turnPill = document.getElementById('haz-turn-pill'); if (turnPill) turnPill.textContent = `${this.isPreview ? '🧪 ทดลอง • ' : ''}ตาของ: ${cur.name}${onlineTag} ${dirIcon}${extra}`;
     const countPill = document.getElementById('haz-counter-pill'); if (countPill) countPill.textContent = `เหลือปลอดภัย ${remSafe} • กับดัก ${this.traps.size}`;
     this.updateTension(remSafe);
   },
@@ -285,16 +287,17 @@ GSC.HazardEngine = {
       this.renderCreatureArt(true); GSC.AudioEngine.playWav(cfg.boomSfx, 0.95); GSC.NativeBridge.vibrate('bomb');
       GSC.VfxEngine.shake(true); GSC.VfxEngine.pulseRing('#e81948'); if (GSC.MascotDirector) GSC.MascotDirector.react('shock', 'green');
       document.querySelectorAll('#haz-slots-grid .haz-slot').forEach(b => { b.disabled = true; if (this.traps.has(parseInt(b.dataset.idx,10))) b.classList.add('is-trap'); });
-      const punish = GSC.HistoryTracker.pickUnseen('punishments_global', GSC.PUNISHMENTS, x => x, 1)[0] || GSC.PUNISHMENTS[0]; GSC.HistoryTracker.markPlayed('punishments_global', punish);
+      const punish = this.isPreview ? 'ไม่มี (โหมดทดลอง)' : (GSC.HistoryTracker.pickUnseen('punishments_global', GSC.PUNISHMENTS, x => x, 1)[0] || GSC.PUNISHMENTS[0]);
+      if (!this.isPreview) GSC.HistoryTracker.markPlayed('punishments_global', punish);
       this.lastVictimName = cur.name;
       this.lastPunish = punish;
-      this.lastEventMsg = `${cfg.boomTitle} ผู้โชคร้าย: ${cur.name}`;
+      this.lastEventMsg = `${this.isPreview ? '🧪 [ทดลอง] ' : ''}${cfg.boomTitle} ผู้โชคร้าย: ${cur.name}`;
       const banner = document.getElementById('haz-result-banner');
       if (banner) {
-        banner.innerHTML = `<div class="haz-boom-title">${cfg.boomTitle}</div><div class="haz-boom-victim">ผู้โชคร้าย: <b>${cur.name}</b> (รอดไป ${this.safeStreak} ตา)</div><div class="haz-punish-chip">🎯 บทลงโทษ: ${punish}</div>`;
+        banner.innerHTML = `<div class="haz-boom-title">${this.isPreview ? '🧪 [ทดลอง] ' : ''}${cfg.boomTitle}</div><div class="haz-boom-victim">ผู้โชคร้าย: <b>${cur.name}</b> (รอดไป ${this.safeStreak} ตา)</div><div class="haz-punish-chip">${this.isPreview ? '🧪 โหมดทดลอง — ไม่เก็บคะแนน / ไม่นับสถิติ' : `🎯 บทลงโทษ: ${punish}`}</div>`;
         banner.classList.remove('hidden');
       }
-      if (GSC.App && GSC.App.recordHazardResult) GSC.App.recordHazardResult(cur.name, this.safeStreak);
+      if (!this.isPreview && GSC.App && GSC.App.recordHazardResult) GSC.App.recordHazardResult(cur.name, this.safeStreak);
       this.broadcastOnlineState();
       return;
     }
@@ -331,10 +334,10 @@ GSC.HazardEngine = {
       this.lastEventMsg = `🎉 เคลียร์ครบทุกช่อง! รอดครบ ${safeTotal} ช่องรวด!`;
       const banner = document.getElementById('haz-result-banner');
       if (banner) {
-        banner.innerHTML = `<div class="haz-boom-title" style="color:#80ff9f;">🎉 เคลียร์ครบทุกช่อง! ดวงแข็งทั้งวง!</div><div class="haz-boom-victim">รอดครบ ${safeTotal} ช่องรวด รับโบนัส +50 แต้ม!</div>`;
+        banner.innerHTML = `<div class="haz-boom-title" style="color:#80ff9f;">${this.isPreview ? '🧪 [ทดลอง] ' : ''}🎉 เคลียร์ครบทุกช่อง! ดวงแข็งทั้งวง!</div><div class="haz-boom-victim">${this.isPreview ? 'จบโหมดทดลองแล้ว (ไม่เก็บคะแนน)' : `รอดครบ ${safeTotal} ช่องรวด รับโบนัส +50 แต้ม!`}</div>`;
         banner.classList.remove('hidden');
       }
-      if (GSC.App && GSC.App.recordPartyPoints) GSC.App.recordPartyPoints('วัดดวงจระเข้/ระเบิด', 50, safeTotal);
+      if (!this.isPreview && GSC.App && GSC.App.recordPartyPoints) GSC.App.recordPartyPoints('วัดดวงจระเข้/ระเบิด', 50, safeTotal);
       this.broadcastOnlineState();
       return;
     }

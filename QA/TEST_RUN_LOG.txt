@@ -1,0 +1,40 @@
+========================================================================
+GANG SAM CHA THAA DAO v5.4.9 — VERIFICATION & TEST RUN LOG
+Date: 2026-12-11
+Environment: Python 3 sandbox (no node, no javac/gradle, no physical devices)
+========================================================================
+
+[1] BASELINE SHA-256 VERIFICATION
+Command: hashlib.sha256(open('Gang_Sam_Cha_Thaa_Dao_Android_APK_GitHub_PARTY_v5.4.9_ALL_FIXED_v8.zip','rb').read()).hexdigest()
+Result:  6eb9dcdb820f8f993f84f3b3e26504ba483481bb1a44a200149847668b401e92
+Status:  PASS (Exact match with handoff baseline)
+
+[2] DIRECTORY PARITY CHECK (docs/ vs app/src/main/assets/www/)
+Command: Python recursive byte-by-byte comparison across all files
+Result:  487/487 mirrored files match byte-for-byte (plus docs/.nojekyll)
+Status:  PASS
+
+[3] LOCAL ASSET & CSS FONT INTEGRITY CHECK
+Command: Python regex scan of all url(...) in CSS and src/href in HTML
+Result:  All @font-face rules in tokens.css resolve to bundled NotoLoopedThai-*.ttf; 0 missing local assets; 0 duplicate HTML IDs
+Status:  PASS
+
+[4] WEBVIEW SECURITY & TOKEN HARDENING STATIC AUDIT
+Command: Python inspection of MainActivity.kt, AndroidManifest.xml, backup_rules.xml, data_extraction_rules.xml, WebSwitch.js, HostGate.js
+Result:  shouldOverrideUrlLoading allowlist present; AndroidBridge origin check present; allowFileAccess=false; allowBackup=false; no localStorage.setItem in WebSwitch.js
+Status:  PASS
+
+[5] JS SYNTAX BRACKET/PAREN/BRACE BALANCE DELTA AUDIT
+Command: Python bracket/paren/brace balance comparison against v8 baseline
+Result:  0 net imbalance across all modified JS/KT files
+Status:  PASS
+
+[6] PENDING CI & DEVICE COMMANDS (TO RUN ON GITHUB ACTIONS / LOCAL DEV)
+- node tests/test_asset_integrity.cjs
+- node tests/test_spy_online.cjs
+- node tests/test_party_url.cjs
+- node tests/test_millionaire_party.cjs
+- node tests/test_webview_security.cjs
+- gradle assembleDebug --no-daemon
+Status:  NOT VERIFIED IN SANDBOX (Node/Gradle not installed in container)
+========================================================================

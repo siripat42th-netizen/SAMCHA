@@ -1,44 +1,26 @@
-# รายงานแก้ไขและทดสอบ — แก๊งสามช่า ท้าเดา v5.4.9
+# รายงานแก้ไขและทดสอบ — แก๊งสามช่า ท้าเดา v5.4.9 (Hardened & QA Closure)
 
-## 1) เกมเศรษฐี: แก้กรณีเฉลยอัตโนมัติแล้วพิธีกรแพ้
-- เปลี่ยนการตัดสินโหมดแข่งขันให้ยึดรายชื่อผู้เล่นของการไต่เงินล้านรอบปัจจุบัน ไม่ใช้ข้อมูลผู้เล่นเก่าที่ค้างในตารางคะแนน
-- ผู้เล่นที่เข้าห้องระหว่างการไต่เงินล้านจะถูกเพิ่มเข้า roster ของรอบปัจจุบัน และถูกนับในการตัดสินรอบนั้น
-- เมื่อยังมีผู้เข้าแข่งขันอย่างน้อยหนึ่งคนรอด พิธีกรจะไม่แพ้จากการไม่ได้กดคำตอบเองหรือจากการเฉลยอัตโนมัติ
-- หากผู้เข้าแข่งขันทุกคนตกรอบจริง หน้าจอจะแสดงว่า “ผู้เข้าแข่งขันตกรอบหมดแล้ว” และระบุว่าพิธีกรเป็นผู้ดำเนินเกม
+## 1) เกมเศรษฐี (10 ข้อ, 15 วินาที, ไม่มีระบบตกรอบ)
+- ปรับบันไดเงินรางวัลและจำนวนคำถามเป็น **10 ข้อ** (`MillionaireEngine.LADDER` 10 ขั้น, `TOTAL_QUESTIONS = 10`) และเวลาตอบข้อละ **15 วินาที**
+- ตัดระบบตกรอบ (`elimination`) ออกทั้งหมดทั้งใน `PartyScoring.js`, `MillionaireEngine.js` และ `PlayerApp.js` (`PartyScoring.isEliminated()` คืนค่า `false` เสมอ) เพื่อให้ผู้เล่นทุกคนเล่นต่อได้ครบทุกข้อ
+- พิธีกรสามารถกดเลือกคำตอบร่วมเล่นได้ในทุกเกม โดยระบบจะล็อกคำตอบพิธีกรไว้เงียบ ๆ (`hostChoiceIdx`) และ **ไม่เฉลยก่อนเวลาหมดเด็ดขาด** (`PartyHostOverlay.isRoundTimeRemaining()` บล็อกการเฉลยก่อนเวลาทั้งปุ่มกดและ auto-reveal)
+- เพิ่ม regression test ใน `tests/test_millionaire_party.cjs` ตรวจรอบคำถาม การตอบของพิธีกรและผู้เล่น การป้องกันเฉลยก่อนเวลา การป้องกันบวกคะแนนซ้ำ และการล้าง timer/state ใน `cleanup()`
 
 ## 2) QR ผู้เล่นบน Android Host และ URL ตั้งค่าได้
-- เพิ่มการ์ดตั้งค่า URL แบบแยกส่วน มีช่อง URL, คำอธิบายตัวอย่าง, ปุ่มบันทึก, ปุ่มกลับไปใช้ URL อัตโนมัติ และสถานะบันทึก/แจ้ง URL ผิดรูปแบบ
-- URL ที่บันทึกจะถูกเก็บใน SettingsStore และใช้เป็นฐานของ QR Player รวมถึงลิงก์ MC โดยเติมชื่อหน้าและรหัสห้องให้อัตโนมัติ
-- รองรับ URL GitHub Pages แบบ project site เช่น `https://username.github.io/repository/` รวมถึงกรณีวาง URL ที่ลงท้าย `player.html` หรือ `index.html`
-- เมื่อไม่กำหนด URL จะยังใช้ Android local HTTP server เช่น `http://<LAN-IP>:8787/player.html?room=<รหัสห้อง>` เป็น fallback
-- ซิงก์ไฟล์เว็บทั้งหมดใน `docs/` ให้ตรงกับ `app/src/main/assets/www/` เพื่อให้ QR ที่ใช้ GitHub Pages เปิดหน้า Player รุ่นเดียวกับ APK; คง `.nojekyll` ไว้
+- คงการ์ดตั้งค่า URL ในหน้า Settings (`#inp-party-web-base`, `#btn-save-party-web-base`, `#btn-clear-party-web-base`, `#party-web-base-status`)
+- รองรับ URL GitHub Pages แบบ project site และใช้ Android LAN HTTP server (`http://<LAN-IP>:8787/player.html?room=<รหัสห้อง>`) เป็น fallback เมื่อไม่ได้กำหนด URL
 
-## 3) Spyfall Online — ระบบเชิญผู้เล่นและโหวตผ่าน Player URL
-- เพิ่มการตั้งจำนวนผู้เล่นสูงสุด 3–8 คน พร้อม roster ที่ Host เห็นรายชื่อและจำนวนคนที่เข้าห้องแบบ real-time
-- ปฏิเสธผู้เล่นใหม่เมื่อห้องเต็ม และปิดการรับผู้เล่นใหม่หลังเริ่มรอบ; อนุญาตผู้เล่นเดิม reconnect ได้ในช่วง lobby และดึงผู้เล่นที่เชื่อมต่อห้องอยู่แล้วเข้าสู่ lobby ใหม่โดยไม่ต้องสแกนซ้ำ
-- กำหนดให้มีผู้เล่นออนไลน์อย่างน้อย 3 คนก่อนเริ่ม
-- สุ่มสถานที่และบทบาทให้ผู้เล่น โดยส่ง role card แยกตามผู้รับ ไม่ใส่ข้อมูลสายลับใน public state
-- ผู้เล่นแต่ละคนถามได้หนึ่งคำถามต่อรอบ และส่งต่อคิวได้ผ่านการส่งคำถามเพียงครั้งเดียว; Host เป็นผู้ตรวจสิทธิ์ คิว และการส่งซ้ำ
-- เมื่อถามครบทุกคน ระบบเปลี่ยนเป็นช่วงโหวตและเปิดหน้าลงคะแนนในหน้า Player URL โดยอัตโนมัติ
-- ผู้เล่นโหวตได้หนึ่งครั้ง ห้ามโหวตตัวเอง และ public state เปิดเผยเพียงจำนวนผู้โหวต/รายชื่อคนที่ส่งแล้ว ไม่เปิดเป้าหมายคะแนนระหว่างโหวต
-- Host สามารถบังคับเปิดโหวตก่อนครบทุกคน และปิดโหวตก่อนเวลาเพื่อสรุปคะแนนที่มีได้ โดยป้องกันการประกาศผลเมื่อยังไม่มีผู้โหวตเลย
-- หลังประกาศผลจึงแสดงบทบาทและสถานที่ลับให้ทุกคนเห็น; เมื่อ Host ออกจากโหมดออนไลน์ ระบบแจ้งปิดหน้าสปายและล้างบทบาทเก่าในมือถือ เพื่อไม่ให้ข้อมูลรอบก่อนค้างเมื่อเริ่มรอบใหม่
+## 3) Spyfall Online, จระเข้ (Hazard Online), ทายเพลง และโหมดทดลอง (Preview)
+- **Spyfall Online:** ดึงผู้เล่นที่เชื่อมต่อห้องอยู่เข้า lobby อัตโนมัติ, รองรับพิธีกรร่วมเล่น (`toggle-spy-host-play`), แยกส่ง `spy_private` เฉพาะเจ้าของบทบาท ไม่เปิดเผย `isSpy` ใน `publicState`, บังคับคิวถาม 1 ข้อและโหวต 1 ครั้ง
+- **วัดดวงงับ (Hazard Online):** ซิงก์กระดาน รูปภาพ และคิวตาเล่นไปยัง `player.html` (`hazard_state` / `hazard_press`) โดยรวมพิธีกรในรอบหมุนคิว
+- **ทายเพลง:** ส่งท่อนฮุค 3 วิ และท่อนเฉลย 7 วิ ไปเล่นบนเครื่องผู้เล่น (`song_audio`) พร้อมปุ่มปิด/เปิดเสียงฝั่งพิธีกรที่ล็อกสิทธิ์ไม่ให้ผู้เล่นเปิดเสียงเองเมื่อพิธีกรสั่งปิด (`player_audio_policy`)
+- **โหมดทดลอง (Preview):** เพิ่มปุ่มทดลอง 1 ข้อ/1 คำ/1 รูป/1 เพลง/1 รอบ ในทุกเกมและโหมดงานเลี้ยง โดยตั้งค่า `isPreview: true` เพื่อไม่บันทึกคะแนนหรือสถิติ
 
-## 4) Regression tests ที่เพิ่ม
-- `tests/test_spy_online.cjs`: ตรวจจำนวนผู้เล่นและการ reconnect, การส่ง role card เฉพาะเจ้าของ, การไม่เปิดเผยบทบาทใน public state, การบังคับคิว, ถามซ้ำไม่ได้, เปิดโหวตอัตโนมัติ, โหวตซ้ำ/โหวตตัวเองไม่ได้, ปิดโหวตแบบมีคะแนน และห้ามปิดโหวตแบบไม่มีคะแนน
-- `tests/test_party_url.cjs`: ตรวจการ normalize URL, การสร้าง Player/MC URL จาก GitHub Pages, Android LAN fallback, browser folder fallback และมีช่องตั้งค่า URL ในหน้า Settings
-- เพิ่มขั้นตอนรัน regression tests ใน GitHub Actions ก่อน build APK
+## 4) Security Hardening (Sprint 0) และ Asset Integrity (Sprint 1)
+- **WebView & Bridge (`MainActivity.kt`):** เพิ่ม allowlist ใน `shouldOverrideUrlLoading()` อนุญาตเฉพาะ `https://appassets.androidplatform.net/assets/www/...` ใน WebView; เปิดลิงก์ `http(s)` ภายนอกด้วย browser ภายนอก; บล็อก `javascript:`, `file:`, `data:`, `content:` navigation; ลบ `AndroidBridge` ทันทีหากออกจาก trusted origin และตรวจ `verifyCallerOnTrustedOrigin()` ทุกเมธอดของ `AndroidBridge`; ปิด `allowFileAccess`, `allowFileAccessFromFileURLs`, `allowUniversalAccessFromFileURLs`
+- **Backup & Token (`AndroidManifest.xml` & `WebSwitch.js`):** ตั้ง `android:allowBackup="false"` พร้อม `backup_rules.xml` และ `data_extraction_rules.xml` ยกเว้น `gsc_native_secure_prefs_v1.xml`; ใน Android APK เก็บ Fine-Grained PAT ใน Native SharedPreferences โดยไม่ส่งค่ากลับเข้า page JS; ในเว็บเบราว์เซอร์เก็บใน `sessionStorage` เท่านั้นและล้าง `localStorage` เดิมอัตโนมัติ
+- **Fonts & Parity (`tokens.css` & CI):** ปรับ `@font-face` ใน `tokens.css` ให้ชี้ไปยังไฟล์ `NotoLoopedThai-*.ttf` ที่มีอยู่จริงใน `docs/fonts/` และ `app/src/main/assets/www/fonts/` ครบ 100% ลดปัญหา local font 404 เมื่อออฟไลน์ และเพิ่ม parity check ใน `.github/workflows/build-apk.yml`
 
-## 5) ผลการตรวจในสภาพแวดล้อมนี้
-- `node --check` ผ่านสำหรับไฟล์ JavaScript ทั้งหมดใน `app/src/main/assets/www/js/`
-- Regression tests ทั้งสองไฟล์ผ่าน
-- HTML ตรวจพบ ID ซ้ำเป็นศูนย์ใน `index.html` และ `player.html`
-- ตรวจการอ้างอิงไฟล์ CSS/JS ภายในเว็บแล้วไม่พบ local assets ที่หายไป
-- ตรวจว่าไฟล์เว็บใน `docs/` และ `app/src/main/assets/www/` ตรงกันหลังซิงก์ (ยกเว้น `.nojekyll` ที่มีเฉพาะใน `docs/`)
-- ไม่สามารถ build APK หรือทดสอบ QR ผ่านมือถือจริงได้ในสภาพแวดล้อมนี้ เพราะไม่มี Android SDK/Gradle และอุปกรณ์ Android; ต้องใช้ GitHub Actions เพื่อ build APK และทดสอบการเชื่อมต่อจริงหลังเผยแพร่ GitHub Pages
-
-## 6) ข้อจำกัดการใช้งานออนไลน์
-- GitHub Pages เป็นผู้เสิร์ฟหน้า Player เท่านั้น; การส่งคำถาม/คะแนนยังผ่าน PeerJS/WebRTC และ STUN ภายนอก จึงต้องมีอินเทอร์เน็ต
-- ถ้าตั้ง GitHub Pages URL ผู้เล่นไม่จำเป็นต้องอยู่ Wi-Fi เดียวกับ Host แต่เครือข่าย/เบราว์เซอร์ยังต้องอนุญาต PeerJS/WebRTC
-- ถ้าไม่ตั้ง GitHub Pages URL และใช้ Android LAN fallback ผู้เล่นต้องอยู่เครือข่ายเดียวกับ Host และเครือข่ายต้องไม่เปิด Client Isolation
-- ZIP นี้เป็นซอร์สโปรเจกต์ ไม่ใช่ APK ที่ build แล้ว
+## 5) ข้อจำกัดของสภาพแวดล้อมการตรวจนี้
+- สภาพแวดล้อมนี้ไม่มี `node`, Android SDK/Gradle หรืออุปกรณ์มือถือจริง จึงรันการตรวจสอบเชิงโครงสร้าง, parity, syntax balance, security rules และ asset integrity ผ่าน Python และเตรียมชุดทดสอบ Node (`tests/*.cjs`) ให้ GitHub Actions รันอัตโนมัติก่อน `gradle assembleDebug`
+- **ยังไม่มีไฟล์ APK ที่คอมไพล์แล้วใน ZIP นี้** ต้องกด push ขึ้น GitHub เพื่อรัน workflow **Build Android APK (Gang Sam Cha v5.4.9)**

@@ -127,6 +127,7 @@ GSC.PartyScoring = {
       participantIds: Array.isArray(rawRound.participantIds)
         ? [...new Set(rawRound.participantIds.filter(pid => this.isValidPlayerId(pid)))]
         : [],
+      isPreview: !!rawRound.isPreview,
       _revealSummary: (status === 'revealed' && rawRound._revealSummary) ? rawRound._revealSummary : null
     };
   },
@@ -285,7 +286,7 @@ GSC.PartyScoring = {
     return changed;
   },
 
-  startRound({ gameType, title, prompt, choices, correctIdx, durationSec, category, multiplierOverride, imgUrl, revealMode }) {
+  startRound({ gameType, title, prompt, choices, correctIdx, durationSec, category, multiplierOverride, imgUrl, revealMode, isPreview = false }) {
     if (!Array.isArray(choices) || choices.length < 2) {
       console.warn('[PartyScoring] Invalid choices array for startRound');
       return null;
@@ -322,6 +323,7 @@ GSC.PartyScoring = {
       pausedAt: null,
       multiplier: mult,
       status: 'open',
+      isPreview: !!isPreview,
       answers: {},
       // Timeline of "if you answer right now, this is what it's worth" snapshots, pushed by
       // recordRevealProgress() for games with a graduated live reveal (e.g. Star's mosaic/
@@ -547,23 +549,41 @@ GSC.PartyScoring = {
     const perPlayer = {};
     const choiceCounts = new Array(r.choices.length).fill(0);
 
+    const isPreviewRound = !!r.isPreview;
     Object.values(this.state.players).forEach(p => {
       const ans = r.answers[p.id];
       if (!ans) {
-        p.streak = 0;
+        if (!isPreviewRound) p.streak = 0;
         perPlayer[p.id] = {
           answered: false,
           isCorrect: false,
+          isPreview: isPreviewRound,
           choiceIdx: -1,
           points: 0,
           breakdown: { total: 0, base: 0, speed: 0, streakBonus: 0, multiplier: r.multiplier },
-          streak: 0,
+          streak: isPreviewRound ? (p.streak || 0) : 0,
           totalScore: p.score
         };
         return;
       }
       if (ans.choiceIdx >= 0 && ans.choiceIdx < choiceCounts.length) choiceCounts[ans.choiceIdx]++;
       const isCorrect = ans.choiceIdx === r.correctIdx;
+
+      if (isPreviewRound) {
+        perPlayer[p.id] = {
+          answered: true,
+          isCorrect,
+          isPreview: true,
+          choiceIdx: ans.choiceIdx,
+          elapsedMs: ans.elapsedMs,
+          points: 0,
+          breakdown: { total: 0, base: 0, speed: 0, streakBonus: 0, multiplier: 1 },
+          streak: p.streak || 0,
+          totalScore: p.score
+        };
+        return;
+      }
+
       p.answeredCount = (p.answeredCount || 0) + 1;
 
       if (isCorrect) {
@@ -576,9 +596,6 @@ GSC.PartyScoring = {
         p.streak = 0;
       }
 
-      // Games with a live reveal timeline (Star) score from the snapshot captured at the
-      // moment this player answered, instead of the generic time-based formula - the more
-      // of the mosaic/zoom was already revealed when they answered, the less it's worth.
       const breakdown = (ans.pointsAtAnswer !== null && ans.pointsAtAnswer !== undefined)
         ? (() => {
             const mult = Number(r.multiplier) === 1.5 ? 1.5 : 1;
@@ -590,6 +607,7 @@ GSC.PartyScoring = {
       perPlayer[p.id] = {
         answered: true,
         isCorrect,
+        isPreview: false,
         choiceIdx: ans.choiceIdx,
         elapsedMs: ans.elapsedMs,
         points: breakdown.total,
@@ -611,6 +629,7 @@ GSC.PartyScoring = {
     const survivorTotal = Object.keys(perPlayer).length;
     const summary = {
       allPlayersEliminated,
+      isPreview: isPreviewRound,
       correctTotal,
       survivorTotal,
       roundId: r.id,
@@ -624,14 +643,16 @@ GSC.PartyScoring = {
       tableLeaderboard: this.getTableLeaderboard().slice(0, 10)
     };
     r._revealSummary = summary;
-    this.state.roundHistory.push({
-      id: r.id,
-      gameType: r.gameType,
-      prompt: r.prompt,
-      correctIdx: r.correctIdx,
-      answeredTotal: summary.answeredTotal,
-      at: Date.now()
-    });
+    if (!isPreviewRound) {
+      this.state.roundHistory.push({
+        id: r.id,
+        gameType: r.gameType,
+        prompt: r.prompt,
+        correctIdx: r.correctIdx,
+        answeredTotal: summary.answeredTotal,
+        at: Date.now()
+      });
+    }
     this.save();
     return summary;
   },

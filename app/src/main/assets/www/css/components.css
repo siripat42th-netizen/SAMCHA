@@ -517,3 +517,46 @@ body.vfx-boss .stage-layer {
 .party-url-status { padding:8px 10px; border-radius:11px; background:rgba(4,14,34,.56); border:1px solid rgba(255,255,255,.09); color:#cbd5e1; font-size:.7rem; line-height:1.4; }
 .party-url-status.ok { color:#98ffbf; border-color:rgba(22,214,84,.34); background:rgba(22,214,84,.08); }
 .party-url-status.error { color:#ffb6c4; border-color:rgba(255,95,130,.38); background:rgba(255,31,94,.08); }
+
+
+/* Website ON/OFF Switch Card (APK & GitHub Pages) */
+.web-switch-card {
+  display: flex; flex-direction: column; gap: 9px; padding: 14px;
+  border-radius: 18px; border: 1.5px solid rgba(255, 212, 59, 0.45);
+  background: linear-gradient(145deg, rgba(66, 22, 108, 0.62), rgba(18, 8, 46, 0.88));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+.web-switch-head { display: flex; align-items: center; gap: 10px; }
+.web-switch-head > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.web-switch-head b { color: #fff69e; font-size: 0.92rem; }
+.web-switch-head small { color: #d6ccf5; font-size: 0.72rem; line-height: 1.38; }
+.web-switch-icon {
+  width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 12px;
+  font-size: 1.25rem; background: linear-gradient(145deg, #ffe066, #ff922b); color: #2b0f00;
+  box-shadow: 0 5px 16px rgba(255, 189, 18, 0.28);
+}
+.web-switch-status-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.web-switch-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 900; color: #e2d8ff;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.web-switch-badge.on { color: #98ffbf; background: rgba(22, 214, 84, 0.18); border-color: rgba(128, 255, 159, 0.5); }
+.web-switch-badge.off { color: #ffb6c4; background: rgba(232, 25, 72, 0.22); border-color: rgba(255, 133, 157, 0.55); }
+.web-switch-badge.loading { color: #fff69e; background: rgba(255, 189, 18, 0.18); border-color: rgba(255, 212, 59, 0.45); }
+.web-switch-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.web-switch-key-box {
+  margin-top: 2px; padding: 9px 10px; border-radius: 13px;
+  background: rgba(8, 3, 24, 0.55); border: 1px solid rgba(192, 156, 255, 0.24);
+}
+.web-switch-key-box summary {
+  cursor: pointer; font-size: 0.76rem; font-weight: 800; color: #c4b5fd; list-style: none;
+}
+.web-switch-key-box summary::-webkit-details-marker { display: none; }
+.web-switch-key-body { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.web-switch-key-input-row { display: flex; gap: 6px; align-items: center; }
+.web-switch-key-input-row input { flex: 1; min-width: 0; font-size: 0.84rem; }
+.web-switch-shortcut-btn.is-web-on { box-shadow: 0 0 0 2px rgba(128, 255, 159, 0.55); }
+.web-switch-shortcut-btn.is-web-off { box-shadow: 0 0 0 2px rgba(255, 95, 130, 0.8); background: rgba(232, 25, 72, 0.35) !important; }

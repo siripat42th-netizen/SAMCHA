@@ -171,9 +171,10 @@ GSC.SongEngine = {
     });
   },
 
-  start(lang, playMode, era) {
+  start(lang, playMode, era, isPreview = false) {
     this._initPartySync();
     this.cleanup();
+    this.isPreview = !!isPreview;
     this.lang = lang || this.lang || 'all';
     this.era = era || this.era || 'all';
     this.playMode = playMode || this.playMode || 'quiz';
@@ -213,6 +214,7 @@ GSC.SongEngine = {
       }
     });
 
+    if (this.isPreview && this.queue.length > 1) this.queue = this.queue.slice(0, 1);
     this.totalRounds = this.queue.length;
     GSC.AudioEngine.playFever();
     if (this.playMode === 'hum') { this.showPanel('hum'); this.renderHum(); } else { this.showPanel('quiz'); this.renderQuiz(); }
@@ -390,13 +392,13 @@ GSC.SongEngine = {
     if (this._nextTimer) { clearTimeout(this._nextTimer); this._nextTimer = null; }
     if (this.idx >= this.queue.length) return this.finish();
     const s = this.queue[this.idx];
-    GSC.HistoryTracker.markPlayed(s.lang === 'local' ? 'songs_local' : 'songs_global', s.id);
+    if (!this.isPreview) GSC.HistoryTracker.markPlayed(s.lang === 'local' ? 'songs_local' : 'songs_global', s.id);
     const clipSec = this.getHookSec(s);
     this.locked = false;
     this.hostChoiceIdx = -1;
     this.usedHelpThisQ = false;
-    document.getElementById('song-q-progress').textContent = `เพลงที่ ${this.idx + 1} / ${this.totalRounds}`;
-    document.getElementById('song-q-score').textContent = `คะแนน: ${this.score}`;
+    document.getElementById('song-q-progress').textContent = this.isPreview ? '🧪 ทดลอง • เพลงที่ 1 / 1' : `เพลงที่ ${this.idx + 1} / ${this.totalRounds}`;
+    document.getElementById('song-q-score').textContent = this.isPreview ? '🧪 ไม่เก็บคะแนน' : `คะแนน: ${this.score}`;
     const catLabels = {
       th_string: '🇹🇭 เพลงไทยสตริง (ฮุค 3 วิ)',
       th_lukthung: '🤠 ลูกทุ่ง/อีสาน/เพื่อชีวิต (ฮุค 3 วิ)',
@@ -417,11 +419,12 @@ GSC.SongEngine = {
       GSC.EventBus.emit('party:question', {
         gameType: 'song',
         category: langTag,
-        title: `ทายชื่อเพลง เพลงที่ ${this.idx + 1}/${this.totalRounds}`,
+        title: this.isPreview ? '🧪 ทดลองทายชื่อเพลง (1 เพลง)' : `ทายชื่อเพลง เพลงที่ ${this.idx + 1}/${this.totalRounds}`,
         prompt: s.clue || 'ฟังท่อนฮุคจากจอใหญ่แล้วทายชื่อเพลง!',
         choices: s.choices,
         correctIdx: s.answerIdx,
-        durationSec: 15
+        durationSec: 15,
+        isPreview: !!this.isPreview
       });
     }
     const grid = document.getElementById('song-choices-grid'), labels = ['A','B','C','D'];
@@ -529,7 +532,7 @@ GSC.SongEngine = {
       GSC.AudioEngine.playCorrect(2); GSC.VfxEngine.burst(22);
       if (GSC.MascotDirector) GSC.MascotDirector.react('cheer', 'yellow');
     }
-    document.getElementById('song-q-score').textContent = `คะแนน: ${this.score}`;
+    document.getElementById('song-q-score').textContent = this.isPreview ? '🧪 ไม่เก็บคะแนน' : `คะแนน: ${this.score}`;
     const artEl = document.getElementById('song-q-artist-hint');
     artEl.textContent = `✅ เฉลย: ${s.title} — ${s.artist} (ยุค ${s.era})`;
     artEl.classList.add('revealed');
@@ -583,7 +586,7 @@ GSC.SongEngine = {
     GSC.AudioEngine.stopLocalTrack();
     GSC.AudioEngine.stopRemotePreview();
     const s = this.queue[this.idx];
-    GSC.HistoryTracker.markPlayed(s.lang === 'local' ? 'songs_local' : 'songs_global', s.id);
+    if (!this.isPreview) GSC.HistoryTracker.markPlayed(s.lang === 'local' ? 'songs_local' : 'songs_global', s.id);
     const clipSec = this.getHookSec(s);
     document.getElementById('song-hum-progress').textContent = `โจทย์ที่ ${this.idx + 1} / ${this.totalRounds}`;
     document.getElementById('song-hum-score').textContent = `คะแนน: ${this.score}`;
@@ -609,9 +612,14 @@ GSC.SongEngine = {
   finish() {
     this.cleanup();
     GSC.AudioEngine.playFinish(); GSC.VfxEngine.burst(65); this.showPanel('done');
-    document.getElementById('song-done-score').textContent = String(this.score);
-    document.getElementById('song-done-meta').textContent = `ทายถูก ${this.correctCount} จาก ${this.totalRounds} เพลง`;
-    if (GSC.App && GSC.App.recordPartyPoints) GSC.App.recordPartyPoints('ทายชื่อเพลง', this.score, this.correctCount);
+    if (this.isPreview) {
+      document.getElementById('song-done-score').textContent = '🧪 ทดลอง';
+      document.getElementById('song-done-meta').textContent = 'จบการทดลอง 1 เพลง (ไม่เก็บคะแนน) • พร้อมเล่นจริงกดปุ่มด้านล่างได้เลย!';
+    } else {
+      document.getElementById('song-done-score').textContent = String(this.score);
+      document.getElementById('song-done-meta').textContent = `ทายถูก ${this.correctCount} จาก ${this.totalRounds} เพลง`;
+      if (GSC.App && GSC.App.recordPartyPoints) GSC.App.recordPartyPoints('ทายชื่อเพลง', this.score, this.correctCount);
+    }
   },
 
   cleanup() {

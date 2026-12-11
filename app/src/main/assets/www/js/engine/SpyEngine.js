@@ -28,6 +28,7 @@ GSC.SpyEngine = {
   onlinePlayerIds: [],
   onlineRound: null,
   hostJoinsOnline: false,
+  isPreview: false,
 
   openSetup() {
     GSC.SceneManager.go('spy');
@@ -137,7 +138,8 @@ GSC.SpyEngine = {
     this.selectedPack = pack || 'all';
   },
 
-  start() {
+  start(isPreview = false) {
+    this.isPreview = !!isPreview;
     // If 3+ players are already connected online via QR, launch Spyfall Online directly so
     // every player gets their private role/location card on their own phone!
     const overlay = GSC.PartyHostOverlay;
@@ -161,7 +163,7 @@ GSC.SpyEngine = {
     this.activePool = this.getPackLocations(this.selectedPack);
     if (!this.activePool.length) this.activePool = GSC.SPYFALL_LOCATIONS || [];
     const loc = GSC.HistoryTracker.pickUnseen('spyfall_loc', this.activePool, l => l.id, 1)[0] || this.activePool[0];
-    GSC.HistoryTracker.markPlayed('spyfall_loc', loc.id);
+    if (!this.isPreview) GSC.HistoryTracker.markPlayed('spyfall_loc', loc.id);
 
     this.location = loc;
     this.crossedLocations = new Set();
@@ -482,7 +484,11 @@ GSC.SpyEngine = {
       return `<div class="spy-role-row ${cls}"><span>${p.name}</span><b>${tag}</b></div>`;
     }).join('');
 
-    if (GSC.App && GSC.App.recordPartyPoints) {
+    if (this.isPreview) {
+      titleEl.textContent = `🧪 จบทดลอง (ไม่เก็บคะแนน) • ${titleEl.textContent}`;
+      metaEl.textContent = `${reasonText} • โหมดทดลองไม่บันทึกแต้มเข้าศึกคืนนี้`;
+    }
+    if (!this.isPreview && GSC.App && GSC.App.recordPartyPoints) {
       const bonus = winner === 'civilian' ? 80 : 100;
       const party = GSC.App.party;
       if (party && Array.isArray(party.players)) {
@@ -649,6 +655,7 @@ GSC.SpyEngine = {
     } : null;
     return {
       roundId: r.id,
+      isPreview: !!r.isPreview,
       phase: r.phase,
       maxPlayers: this.onlineMaxPlayers,
       participants: (r.players || this.onlinePlayerIds.map(pid => GSC.PartyScoring.state.players[pid]).filter(Boolean)).map(p => ({
@@ -691,7 +698,8 @@ GSC.SpyEngine = {
     this.updateOnlineLobbyUI();
   },
 
-  startOnline() {
+  startOnline(isPreview = false) {
+    this.isPreview = !!isPreview;
     if (!this.onlineInviteActive || !GSC.PartyHostOverlay || !GSC.PartyHostOverlay.transport) {
       GSC.UI.toast('เปิดห้องและเชิญผู้เล่นก่อนเริ่มเกม'); return false;
     }
@@ -707,13 +715,20 @@ GSC.SpyEngine = {
       ? [{ id: 'host_player', name: '🎙️ พิธีกร', avatar: 'images/avatars/mascot_yellow.webp', online: true }, ...remoteParticipants]
       : remoteParticipants
     ).slice(0, this.onlineMaxPlayers);
-    if (participants.length < 3) {
+    if (this.isPreview) {
+      if (participants.length < 2) {
+        participants.push({ id: 'preview_bot_1', name: '🤖 บอททดลอง', avatar: 'images/avatars/mascot_green.webp', online: true });
+      }
+      if (participants.length < 3) {
+        participants.push({ id: 'preview_bot_2', name: '🤖 บอททดลอง 2', avatar: 'images/avatars/mascot_pink.webp', online: true });
+      }
+    } else if (participants.length < 3) {
       GSC.UI.toast('ต้องมีผู้เล่นออนไลน์อย่างน้อย 3 คนก่อนเริ่ม'); return false;
     }
     this.activePool = this.getPackLocations(this.selectedPack);
     if (!this.activePool.length) this.activePool = GSC.SPYFALL_LOCATIONS || [];
     const loc = GSC.HistoryTracker.pickUnseen('spyfall_loc', this.activePool, l => l.id, 1)[0] || this.activePool[0];
-    GSC.HistoryTracker.markPlayed('spyfall_loc', loc.id);
+    if (!this.isPreview) GSC.HistoryTracker.markPlayed('spyfall_loc', loc.id);
     this.location = loc;
     const shuffledIndices = participants.map((_, i) => i).sort(() => Math.random() - 0.5);
     const onlineSpyCount = Math.min(this.spyCount, participants.length >= 6 ? 2 : 1);
@@ -730,9 +745,11 @@ GSC.SpyEngine = {
     });
     const first = players[Math.floor(Math.random() * players.length)];
     this.players = players;
+    const humanFirst = this.isPreview ? (players.find(p => !String(p.id).startsWith('preview_bot_')) || first) : first;
     this.onlineRound = {
       id: `spy_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
-      phase: 'questions', players, currentTurnId: first.id,
+      isPreview: !!this.isPreview,
+      phase: 'questions', players, currentTurnId: humanFirst.id,
       history: [], askedIds: [], votes: {}, result: null
     };
     this._caughtSpyName = null;
@@ -741,7 +758,7 @@ GSC.SpyEngine = {
     this.broadcastOnlineState();
     const overlay = GSC.PartyHostOverlay;
     players.forEach(p => {
-      if (p.id === 'host_player') return;
+      if (p.id === 'host_player' || String(p.id).startsWith('preview_bot_')) return;
       const privateCard = this.getOnlinePrivateCard(p.id);
       if (overlay.transport && privateCard) {
         overlay.transport.sendTo(p.id, {
@@ -766,7 +783,8 @@ GSC.SpyEngine = {
     const force = document.getElementById('btn-spy-online-force-vote');
     const endVote = document.getElementById('btn-spy-online-end-vote');
     const asked = r.askedIds ? r.askedIds.length : 0;
-    if (phase) phase.textContent = r.phase === 'questions' ? '🗣️ ช่วงถามคำถาม' : (r.phase === 'vote' ? '🗳️ ช่วงลงคะแนน' : '🏁 สรุปผล');
+    const phTxt = r.phase === 'questions' ? '🗣️ ช่วงถามคำถาม' : (r.phase === 'vote' ? '🗳️ ช่วงลงคะแนน' : '🏁 สรุปผล');
+    if (phase) phase.textContent = r.isPreview ? `🧪 ทดลอง • ${phTxt}` : phTxt;
     if (progress) progress.textContent = r.phase === 'questions' ? `${asked} / ${r.players.length} คำถาม` : `${r.votes ? Object.keys(r.votes).length : 0} / ${r.players.length} โหวต`;
     if (current) {
       const p = r.players.find(x => x.id === r.currentTurnId);
@@ -910,7 +928,7 @@ GSC.SpyEngine = {
     r.askedIds.push(pid);
     r.history.push({ playerId: pid, playerName: player.name, question, order: r.history.length + 1 });
     reply({ type: 'spy_action_ack', action: 'question', accepted: true, message: 'ส่งคำถามแล้ว ระบบส่งต่อให้คนถัดไป' });
-    const next = r.players.find(p => !r.askedIds.includes(p.id));
+    const next = r.players.find(p => !r.askedIds.includes(p.id) && !String(p.id).startsWith('preview_bot_'));
     r.currentTurnId = next ? next.id : null;
     if (!next) r.phase = 'vote';
     this.broadcastOnlineState();
@@ -941,7 +959,8 @@ GSC.SpyEngine = {
     if (r.votes[pid]) return reject('คุณส่งคะแนนโหวตไปแล้ว เปลี่ยนไม่ได้');
     r.votes[pid] = targetId;
     reply({ type: 'spy_action_ack', action: 'vote', accepted: true, message: 'บันทึกคะแนนโหวตแล้ว' });
-    if (Object.keys(r.votes).length >= r.players.length) this.finishOnlineVote();
+    const humanVoters = r.players.filter(p => !String(p.id).startsWith('preview_bot_')).length;
+    if (Object.keys(r.votes).length >= Math.max(1, humanVoters)) this.finishOnlineVote(true);
     else this.broadcastOnlineState();
   },
 
@@ -981,6 +1000,22 @@ GSC.SpyEngine = {
     GSC.AudioEngine.playFinish();
     if (winner === 'civilian') GSC.VfxEngine.burst(60); else GSC.VfxEngine.shake(true);
     return true;
+  },
+
+  startPreview() {
+    const overlay = GSC.PartyHostOverlay;
+    const S = GSC.PartyScoring;
+    const online = (overlay && overlay.transport && S && S.state && S.state.players)
+      ? Object.values(S.state.players).filter(p => p && p.online && p.id && p.id !== 'host_player')
+      : [];
+    if (online.length >= 1) {
+      this.onlineMaxPlayers = 8;
+      this.onlineInviteActive = true;
+      this.onlinePlayerIds = online.slice(0, this.onlineMaxPlayers).map(p => String(p.id));
+      this.onlineRound = { phase: 'lobby', id: `spy_prev_${Date.now().toString(36)}` };
+      return this.startOnline(true);
+    }
+    return this.start(true);
   },
 
   cleanup() {

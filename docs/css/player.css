@@ -615,3 +615,52 @@ html, body {
   box-shadow: 0 0 8px var(--wire-c, #fff);
   flex-shrink: 0;
 }
+
+
+/* Player Topbar & Host-Enforced Mute Button */
+.p-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.p-top-mute-btn {
+  min-width: 36px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(110, 224, 255, 0.5);
+  background: rgba(25, 125, 255, 0.22);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.p-top-mute-btn:active:not(:disabled) { transform: scale(0.95); }
+.p-top-mute-btn.is-muted {
+  background: rgba(255, 189, 18, 0.2);
+  border-color: rgba(255, 212, 59, 0.55);
+  color: #fff69e;
+}
+.p-top-mute-btn.host-locked,
+.p-song-btn.host-locked {
+  background: rgba(232, 25, 72, 0.26) !important;
+  border-color: rgba(255, 133, 157, 0.65) !important;
+  color: #ffb6c4 !important;
+  cursor: not-allowed !important;
+  opacity: 0.85;
+}
+.p-song-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.p-song-audio-bar.host-muted {
+  background: rgba(232, 25, 72, 0.18);
+  border-color: rgba(255, 133, 157, 0.55);
+  color: #ffc2cf;
+}

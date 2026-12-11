@@ -252,6 +252,7 @@ html.host-locked #host-gate-overlay {
         <button class="orb-btn bgm-toggle-btn" id="btn-bgm-splash" type="button" title="เพลงประกอบ" aria-label="เปิดปิดเพลงประกอบ" aria-pressed="true">♪</button>
         <button class="orb-btn sfx-toggle-btn" id="btn-sound-splash" type="button" title="เสียงและสั่น" aria-label="เปิดปิดเสียงและสั่น" aria-pressed="true">🔊</button>
         <button class="orb-btn desktop-fs-btn" id="btn-fs-splash" type="button" title="เต็มจอ 1920x1080 (F11)" aria-label="สลับเต็มจอ">⛶</button>
+        <button class="orb-btn web-switch-shortcut-btn" id="btn-web-switch-splash" type="button" title="สวิตช์เปิด-ปิดเว็บ" aria-label="สวิตช์เปิดปิดเว็บ">🌐</button>
         <button class="orb-btn" id="btn-splash-settings" type="button" title="ตั้งค่า" aria-label="ตั้งค่า">⚙</button>
       </div>
     </div>
@@ -319,6 +320,7 @@ html.host-locked #host-gate-overlay {
         <button class="orb-btn bgm-toggle-btn" id="btn-bgm-hub" type="button" style="width:40px;height:40px;font-size:1rem;" aria-label="เพลงประกอบ">♪</button>
         <button class="orb-btn sfx-toggle-btn" id="btn-sound-hub" type="button" style="width:40px;height:40px;font-size:1rem;" aria-label="เสียงและสั่น">🔊</button>
         <button class="orb-btn desktop-fs-btn" id="btn-fs-hub" type="button" style="width:40px;height:40px;font-size:1rem;" title="เต็มจอ 1920x1080 (F11)" aria-label="สลับเต็มจอ">⛶</button>
+        <button class="orb-btn web-switch-shortcut-btn" id="btn-web-switch-hub" type="button" style="width:40px;height:40px;font-size:1rem;" title="สวิตช์เปิด-ปิดเว็บ" aria-label="สวิตช์เปิดปิดเว็บ">🌐</button>
         <button class="orb-btn" id="btn-open-settings-hub" type="button" style="width:40px;height:40px;font-size:1rem;" aria-label="ตั้งค่า">⚙</button>
       </div>
     </header>
@@ -553,6 +555,7 @@ html.host-locked #host-gate-overlay {
         <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-start-round" type="button">
           <span>เริ่มเกม (แนวนอน)</span>
         </button>
+        <button class="gbtn gbtn-glass gbtn-full" id="btn-word-preview" type="button">🧪 ทดลองเล่น 1 คำ (ไม่เก็บคะแนน)</button>
       </div>
     </div>
   </div>
@@ -801,16 +804,26 @@ html.host-locked #host-gate-overlay {
           <input type="file" id="song-mp3-input" accept="audio/*" multiple class="hidden" />
         </label>
 
+        <div class="setup-switch-row">
+          <div>
+            <b>🔊 ส่งเสียงเพลงไปเครื่องผู้เล่น</b>
+            <small>หากปิดไว้ เครื่องผู้เล่นจะถูกปิดเสียงและเปิดเองไม่ได้</small>
+          </div>
+          <button class="arcade-switch on" id="toggle-song-player-audio" type="button" role="switch" aria-checked="true"></button>
+        </div>
+
         <div class="seg-2">
           <button class="gbtn gbtn-gold shimmer" id="btn-song-start-quiz" type="button">🎯 โหมดควิซ 4 ช้อยส์</button>
           <button class="gbtn gbtn-pink" id="btn-song-start-hum" type="button">🎤 โหมดฮัมเพลงปาร์ตี้</button>
         </div>
+        <button class="gbtn gbtn-glass gbtn-full" id="btn-song-preview" type="button">🧪 ทดลอง 1 เพลง (ไม่เก็บคะแนน)</button>
       </div>
 
       <!-- Song Quiz Play -->
       <div id="song-quiz-pane" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
         <div class="quiz-hud-strip">
           <span class="hud-badge" id="song-q-progress">เพลงที่ 1 / 10</span>
+          <button class="gbtn gbtn-blue gbtn-sm" id="btn-song-player-mute" type="button" style="min-height:32px;padding:4px 11px;font-size:0.78rem;">🔊 เสียงผู้เล่น: เปิด</button>
           <span class="hud-score-box" id="song-q-score" style="font-size:0.86rem;padding:4px 12px;">คะแนน: 0</span>
         </div>
 
@@ -905,6 +918,7 @@ html.host-locked #host-gate-overlay {
         </div>
 
         <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-star-start" type="button">เริ่มทายหน้าดารา ▶</button>
+        <button class="gbtn gbtn-glass gbtn-full" id="btn-star-preview" type="button">🧪 ทดลอง 1 รูป (ไม่เก็บคะแนน)</button>
       </div>
 
       <!-- Star Play (Hints Completely Removed!) -->
@@ -968,6 +982,7 @@ html.host-locked #host-gate-overlay {
         </div>
         <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-mil-classic" type="button">👑 โหมดคลาสสิก 10 ข้อ (ชิงล้าน)</button>
         <button class="gbtn gbtn-pink gbtn-full" id="btn-mil-hotseat" type="button">🔥 โหมดผลัดกันตอบรอบวง 10 ข้อ (ไม่มีใครตกรอบ!)</button>
+        <button class="gbtn gbtn-glass gbtn-full" id="btn-mil-preview" type="button">🧪 ทดลอง 1 ข้อ (ไม่เก็บคะแนน)</button>
       </div>
 
       <!-- Millionaire Play (3 Lifelines + Mascot Co-Host Collab Stage at Bottom!) -->
@@ -1074,7 +1089,10 @@ html.host-locked #host-gate-overlay {
         <div class="haz-result-banner hidden" id="haz-result-banner"></div>
         <div class="haz-slots-grid" id="haz-slots-grid"></div>
 
-        <button class="gbtn gbtn-gold gbtn-full shimmer" id="btn-haz-again" type="button">↻ สุ่มกับดักใหม่ เล่นต่อเลย!</button>
+        <div class="seg-2">
+          <button class="gbtn gbtn-glass" id="btn-haz-preview" type="button">🧪 ทดลองกด (ไม่เก็บคะแนน)</button>
+          <button class="gbtn gbtn-gold shimmer" id="btn-haz-again" type="button">↻ เล่นจริง (สุ่มใหม่)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1129,6 +1147,7 @@ html.host-locked #host-gate-overlay {
         </div>
 
         <button class="gbtn gbtn-pink gbtn-lg gbtn-full shimmer" id="btn-spy-start" type="button">🕵️ แจกสถานที่ &amp; บทบาท Spyfall ▶</button>
+        <button class="gbtn gbtn-glass gbtn-full" id="btn-spy-preview" type="button">🧪 ทดลอง 1 รอบ (ไม่เก็บคะแนน)</button>
 
         <section class="spy-online-card" aria-labelledby="spy-online-title">
           <div class="spy-online-head">
@@ -1389,6 +1408,39 @@ html.host-locked #host-gate-overlay {
     </div>
 
     <div id="settings-pane" style="display:flex;flex-direction:column;gap:9px;text-align:left;">
+      <section class="web-switch-card" id="web-switch-card" aria-labelledby="web-switch-title">
+        <div class="web-switch-head">
+          <span class="web-switch-icon">🌐</span>
+          <div>
+            <b id="web-switch-title">สวิตช์เปิด-ปิดเว็บไซต์ (GitHub Pages)</b>
+            <small>กดปิดเว็บชั่วคราวได้ทันทีทั้งจากมือถือ (APK) และบนหน้าเว็บ (ไม่กระทบแอป APK)</small>
+          </div>
+        </div>
+        <div class="web-switch-status-row">
+          <span class="web-switch-badge" id="web-switch-badge">⏳ กำลังเช็กสถานะ...</span>
+          <button class="gbtn gbtn-glass gbtn-sm" id="btn-web-switch-refresh" type="button" style="min-height:30px;padding:4px 10px;font-size:0.74rem;">↻ เช็กสถานะ</button>
+        </div>
+        <div class="web-switch-actions">
+          <button class="gbtn gbtn-green gbtn-sm" id="btn-web-enable" type="button">🟢 เปิดเว็บ</button>
+          <button class="gbtn gbtn-danger gbtn-sm" id="btn-web-disable" type="button">🔴 ปิดเว็บชั่วคราว</button>
+        </div>
+        <div class="party-url-status" id="web-switch-status" role="status">กำลังเชื่อมต่อตรวจสอบสถานะเว็บ...</div>
+        <details class="web-switch-key-box" id="web-switch-key-details">
+          <summary id="web-switch-key-summary">🔑 ใส่รหัสกุญแจ GitHub เพื่อใช้งานปุ่ม (ตั้งครั้งเดียว)</summary>
+          <div class="web-switch-key-body">
+            <div class="web-switch-key-input-row">
+              <input id="inp-gh-web-token" class="arcade-input" type="password" autocomplete="off" placeholder="วางรหัสกุญแจจาก GitHub ที่นี่..." />
+              <button class="orb-btn" id="btn-gh-token-eye" type="button" style="width:36px;height:36px;font-size:0.95rem;" aria-label="แสดงรหัสกุญแจ">👁</button>
+            </div>
+            <div class="party-url-actions">
+              <button class="gbtn gbtn-blue gbtn-sm" id="btn-save-gh-token" type="button">บันทึกรหัสกุญแจ</button>
+              <button class="gbtn gbtn-glass gbtn-sm" id="btn-clear-gh-token" type="button">ลบรหัสออก</button>
+            </div>
+            <div class="party-url-hint" id="web-switch-key-hint">บนเว็บเบราว์เซอร์ รหัสกุญแจจะเก็บชั่วคราวเฉพาะเซสชันนี้เท่านั้น แนะนำใช้ Fine-grained PAT เฉพาะโปรเจกต์ SAMCHA</div>
+          </div>
+        </details>
+      </section>
+
       <div class="setup-switch-row">
         <div><b>เพลงประกอบเกมโชว์ (BGM)</b><small>ไฟล์ดนตรีสตูดิโอจริงในแอป เปลี่ยนตามเกมอัตโนมัติ</small></div>
         <button class="arcade-switch on" id="toggle-bgm-modal" type="button" role="switch" aria-checked="true"></button>
@@ -1561,6 +1613,7 @@ html.host-locked #host-gate-overlay {
 <script src="js/engine/SpyEngine.js"></script>
 <script src="js/engine/PartyMagazineExporter.js"></script>
 <script src="js/core/HostGate.js"></script>
+<script src="js/core/WebSwitch.js"></script>
 <script src="js/main.js"></script>
 <script src="js/party/QrGen.js"></script>
 <script src="js/party/PartyScoring.js"></script>

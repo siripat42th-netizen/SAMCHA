@@ -41,18 +41,21 @@ GSC.RoundEngine = {
     return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   },
   start(opts) {
-    const { deck, durationSec, mode, controlMode, gimmicksEnabled, roundLabel, playerLabel, isRematch, onFinish } = opts;
+    const { deck, durationSec, mode, controlMode, gimmicksEnabled, roundLabel, playerLabel, isRematch, isPreview = false, onFinish } = opts;
     GSC.AudioEngine.unlockAndStartBgm();
     GSC.AssetLoader.preloadDeck(deck);
-    const queue = GSC.HistoryTracker.orderSmart('words_global', deck.words, w => `${deck.id}::${w.text}`);
-    const isHotPotato = mode === 'potato';
+    const fullQueue = GSC.HistoryTracker.orderSmart('words_global', deck.words, w => `${deck.id}::${w.text}`);
+    const queue = isPreview ? fullQueue.slice(0, 1) : fullQueue;
+    const isHotPotato = !isPreview && mode === 'potato';
+    const effDurationSec = isPreview ? 30 : durationSec;
     const secretFuseMs = isHotPotato ? (14 + Math.floor(Math.random() * 14)) * 1000 : null;
 
     this.session = {
       deck, queue, idx: 0, phase: 'calibrate',
-      remainingMs: isHotPotato ? secretFuseMs : durationSec * 1000,
-      totalMs: isHotPotato ? secretFuseMs : durationSec * 1000,
-      isHotPotato, mode, controlMode, gimmicksEnabled, wordElapsedMs: 0, hintShownForWord: false,
+      remainingMs: isHotPotato ? secretFuseMs : effDurationSec * 1000,
+      totalMs: isHotPotato ? secretFuseMs : effDurationSec * 1000,
+      isPreview: !!isPreview,
+      isHotPotato, mode: isPreview ? 'classic' : mode, controlMode, gimmicksEnabled: isPreview ? false : gimmicksEnabled, wordElapsedMs: 0, hintShownForWord: false,
       score: 0, streak: 0, maxStreak: 0, bossCleared: 0, isFever: false, isBoss: false,
       activeGimmick: 'NONE', bombRemainingMs: null, records: [], timerId: null, lastTickAt: 0, flashLock: false, onFinish
     };
@@ -66,8 +69,8 @@ GSC.RoundEngine = {
     document.getElementById('boss-overlay').classList.remove('show');
     document.getElementById('flash-overlay').classList.remove('show');
 
-    document.getElementById('hud-score').textContent = '0';
-    document.getElementById('hud-round-label').textContent = isHotPotato ? '🔥 ระเบิดส่งต่อ!' : roundLabel;
+    document.getElementById('hud-score').textContent = isPreview ? 'ทดลอง' : '0';
+    document.getElementById('hud-round-label').textContent = isPreview ? '🧪 ทดลอง 1 คำ (ไม่เก็บคะแนน)' : (isHotPotato ? '🔥 ระเบิดส่งต่อ!' : roundLabel);
     document.getElementById('hud-category').textContent = deck.title;
     const cardCat = document.getElementById('word-card-cat-tag');
     if (cardCat) cardCat.textContent = `✦ ${deck.title}`;
@@ -75,7 +78,7 @@ GSC.RoundEngine = {
     if (arenaEl) arenaEl.classList.toggle('is-touch-mode', controlMode !== 'gyro');
     document.getElementById('hud-word-count').textContent = `1 / ${queue.length}`;
     document.getElementById('hud-fever').classList.add('hidden');
-    document.getElementById('hud-timer-num').textContent = isHotPotato ? '💣 ??' : this.formatClock(durationSec * 1000);
+    document.getElementById('hud-timer-num').textContent = isHotPotato ? '💣 ??' : this.formatClock(effDurationSec * 1000);
     document.getElementById('hud-timer-num').classList.remove('urgent');
     document.getElementById('hud-timer-fill').style.width = '100%';
     document.getElementById('hud-timer-fill').classList.remove('urgent');
@@ -238,7 +241,7 @@ GSC.RoundEngine = {
     const s = this.session; if (!s) return;
     if (s.idx >= s.queue.length) s.idx = 0;
     const word = s.queue[s.idx];
-    GSC.HistoryTracker.markPlayed('words_global', `${s.deck.id}::${word.text}`);
+    if (!s.isPreview) GSC.HistoryTracker.markPlayed('words_global', `${s.deck.id}::${word.text}`);
     document.getElementById('hud-word-count').textContent = `${s.idx + 1} / ${s.queue.length}`;
     const gimmick = this.pickGimmick(word, s.records.length);
     s.activeGimmick = gimmick; s.isBoss = gimmick === 'BOSS'; s.bombRemainingMs = gimmick === 'BOMB' ? 8000 : null;
@@ -251,7 +254,7 @@ GSC.RoundEngine = {
     }
     document.body.classList.toggle('vfx-boss', s.isBoss);
     document.getElementById('word-hero-card').classList.toggle('boss-mode', s.isBoss);
-    document.getElementById('correct-pts-label').textContent = `(+${s.isBoss ? 30 : (s.isFever ? 20 : 10)})`;
+    document.getElementById('correct-pts-label').textContent = s.isPreview ? '(ทดลอง)' : `(+${s.isBoss ? 30 : (s.isFever ? 20 : 10)})`;
     const imgEl = document.getElementById('game-word-img');
     imgEl.src = GSC.DeckStore.resolveImage(word.customImg || word.img, 'images/ui/icon_star.webp'); imgEl.alt = word.text;
     imgEl.style.animation = 'none'; void imgEl.offsetWidth; imgEl.style.animation = 'artPop 0.24s var(--spring)';
@@ -305,18 +308,28 @@ GSC.RoundEngine = {
       GSC.AudioEngine.playPass(); GSC.NativeBridge.vibrate('pass'); GSC.VfxEngine.pulseRing('#a855f7');
     }
     s.records.push({ word, gimmick: s.activeGimmick, isCorrect, points: pts, basePoints: isCorrect ? pts : (s.isBoss ? 30 : (s.isFever ? 20 : 10)) }); s.idx++;
-    document.getElementById('hud-score').textContent = s.score;
-    const fEl = document.getElementById('hud-fever'); fEl.classList.toggle('hidden', !s.isFever);
+    document.getElementById('hud-score').textContent = s.isPreview ? 'ทดลอง' : s.score;
+    const fEl = document.getElementById('hud-fever'); fEl.classList.toggle('hidden', !s.isFever || s.isPreview);
     fEl.textContent = s.streak >= 5 ? `x2 SUPER (${s.streak})` : 'x2 FEVER';
-    document.body.classList.toggle('vfx-fever', s.isFever);
+    document.body.classList.toggle('vfx-fever', s.isFever && !s.isPreview);
     document.getElementById('fever-meter-fill').style.height = `${Math.min(100, 12 + s.streak * 28)}%`;
-    document.getElementById('combo-rail-label').textContent = `คอมโบ ${s.streak}`;
+    document.getElementById('combo-rail-label').textContent = s.isPreview ? '🧪 ทดลอง' : `คอมโบ ${s.streak}`;
     const flash = document.getElementById('flash-overlay');
     flash.className = `flash-curtain show ${!isCorrect ? 'pass' : (s.isBoss ? 'boss-correct' : 'correct')}`;
-    document.getElementById('flash-text').textContent = !isCorrect ? 'ข้ามคำนี้' : (s.isHotPotato ? 'ถูก! รีบส่งเครื่องต่อ!' : (s.isBoss ? 'BOSS เคลียร์! x3' : (s.isFever ? 'FEVER ถูกต้อง!' : 'ถูกต้อง!')));
-    document.getElementById('flash-sub').textContent = isCorrect ? `+${pts} คะแนน (คอมโบ x${s.streak})` : 'ลุยต่อคำถัดไป!';
+    document.getElementById('flash-text').textContent = !isCorrect ? 'ข้ามคำนี้' : (s.isPreview ? '🧪 ถูกต้อง! (ทดลอง)' : (s.isHotPotato ? 'ถูก! รีบส่งเครื่องต่อ!' : (s.isBoss ? 'BOSS เคลียร์! x3' : (s.isFever ? 'FEVER ถูกต้อง!' : 'ถูกต้อง!'))));
+    document.getElementById('flash-sub').textContent = s.isPreview ? 'จบคำทดลองแล้ว (ไม่เก็บคะแนน)' : (isCorrect ? `+${pts} คะแนน (คอมโบ x${s.streak})` : 'ลุยต่อคำถัดไป!');
     GSC.MascotDirector.showGameBanter(isCorrect ? (s.isFever ? 'fever' : 'correct') : 'pass', 2200);
-    setTimeout(() => { flash.classList.remove('show'); if (this.session && this.session.phase === 'playing') { this.session.flashLock = false; this.renderCard(); } }, 460);
+    setTimeout(() => {
+      flash.classList.remove('show');
+      if (this.session && this.session.phase === 'playing') {
+        this.session.flashLock = false;
+        if (this.session.isPreview) {
+          this.finish(false, false);
+        } else {
+          this.renderCard();
+        }
+      }
+    }, 520);
   },
   explodeBomb() {
     const s = this.session; if (!s || s.flashLock) return;
@@ -334,7 +347,7 @@ GSC.RoundEngine = {
     clearInterval(s.timerId); if (s.cdTimer) clearTimeout(s.cdTimer); GSC.MascotDirector.clearGameBanter(); GSC.TiltController.stop();
     document.body.classList.remove('vfx-fever', 'vfx-boss', 'vfx-danger'); s.phase = 'finished';
     const cb = s.onFinish;
-    const result = { aborted, potatoExploded, deckTitle: s.deck.title, records: s.records, score: s.score, maxStreak: s.maxStreak, bossCleared: s.bossCleared, correctCount: s.records.filter(r => r.isCorrect).length, passCount: s.records.filter(r => !r.isCorrect).length, timeUp: !aborted };
+    const result = { aborted, isPreview: !!s.isPreview, potatoExploded, deckTitle: s.deck.title, records: s.records, score: s.isPreview ? 0 : s.score, maxStreak: s.maxStreak, bossCleared: s.bossCleared, correctCount: s.records.filter(r => r.isCorrect).length, passCount: s.records.filter(r => !r.isCorrect).length, timeUp: !aborted };
     this.session = null; if (cb) cb(result);
   }
 };

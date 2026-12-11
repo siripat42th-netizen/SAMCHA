@@ -1,5 +1,11 @@
 /* ============================================================================
    HOSTGATE.JS — Web Host Password Gate (Bypassed automatically inside Android APK)
+   SECURITY BOUNDARY NOTE:
+   - This client-side SHA-256 PIN gate + lockout is a UX deterrence gate only for
+     static GitHub Pages hosting. Because static files have no backend, determined
+     users with DevTools/View Source can bypass client-side checks.
+   - For strict cryptographic authorization, place the host page behind server-side
+     access control (e.g., Cloudflare Access / Workers).
    ============================================================================ */
 (function () {
   'use strict';
@@ -162,6 +168,7 @@
   let lockUntil = initState.lockUntil;
   let cooldownTimer = null;
   let guardObserver = null;
+  let uiBound = false;
 
   function flushCallbacks() {
     while (callbacks.length) {
@@ -217,6 +224,11 @@
     const eyeBtn = document.getElementById('host-gate-eye');
 
     if (!overlay || !form || !input) return;
+    if (uiBound) {
+      if (Date.now() >= lockUntil) setTimeout(() => { try { input.focus(); } catch (_) {} }, 60);
+      return;
+    }
+    uiBound = true;
 
     const showErr = (msg, shouldShake) => {
       if (errEl) {
@@ -337,10 +349,12 @@
     isAndroidApk,
     isUnlocked() { return unlocked; },
     verifyPin,
+    openFromClosedSite() {
+      setupGateUI();
+    },
     whenUnlocked(fn) {
-      if (window.GSC_SITE_CLOSED) return;
       if (typeof fn !== 'function') return;
-      if (unlocked) {
+      if (unlocked && !window.GSC_SITE_CLOSED) {
         fn();
       } else {
         callbacks.push(fn);

@@ -1,9 +1,14 @@
 /* Dual-Channel Real-Time Transport: PeerJS WebRTC + BroadcastChannel with Deduplication & Heartbeat */
 window.GSC = window.GSC || {};
 GSC.PartyTransport = (function () {
-  const PEER_CDNS = [
-    'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
-    'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+  const PEERJS_VERSION = '1.5.4';
+  // Optional SRI hash (sha384-...) when verified against exact peerjs@1.5.4 artifact;
+  // local js/vendor/peerjs.min.js is attempted first if bundled offline.
+  const PEERJS_SRI = '';
+  const PEER_SOURCES = [
+    { url: 'js/vendor/peerjs.min.js', local: true },
+    { url: `https://unpkg.com/peerjs@${PEERJS_VERSION}/dist/peerjs.min.js`, integrity: PEERJS_SRI },
+    { url: `https://cdn.jsdelivr.net/npm/peerjs@${PEERJS_VERSION}/dist/peerjs.min.js`, integrity: PEERJS_SRI }
   ];
   let _peerLoadPromise = null;
 
@@ -13,11 +18,17 @@ GSC.PartyTransport = (function () {
     _peerLoadPromise = new Promise((resolve) => {
       let idx = 0;
       const tryNext = () => {
-        if (idx >= PEER_CDNS.length) return resolve(false);
+        if (idx >= PEER_SOURCES.length) return resolve(false);
+        const entry = PEER_SOURCES[idx++];
         const s = document.createElement('script');
-        s.src = PEER_CDNS[idx++];
+        s.src = entry.url;
+        if (!entry.local) {
+          s.crossOrigin = 'anonymous';
+          s.referrerPolicy = 'no-referrer';
+          if (entry.integrity) s.integrity = entry.integrity;
+        }
         s.async = true;
-        const guard = setTimeout(() => { s.onload = s.onerror = null; tryNext(); }, 5500);
+        const guard = setTimeout(() => { s.onload = s.onerror = null; tryNext(); }, entry.local ? 1500 : 5500);
         s.onload = () => { clearTimeout(guard); resolve(typeof window.Peer !== 'undefined'); };
         s.onerror = () => { clearTimeout(guard); tryNext(); };
         document.head.appendChild(s);

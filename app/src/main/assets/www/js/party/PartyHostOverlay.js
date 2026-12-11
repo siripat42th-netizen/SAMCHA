@@ -3,6 +3,8 @@ window.GSC = window.GSC || {};
 GSC.PartyHostOverlay = {
   SHOW_STORAGE_KEY: 'gang_sam_cha_party_show_v2',
   SESSION_STORAGE_KEY: 'gang_sam_cha_host_session_v2',
+  PLAYER_AUDIO_MUTE_KEY: 'gang_sam_cha_host_player_audio_muted_v1',
+  playerAudioMuted: false,
   ALLOWED_PLAYER_MSGS: ['hello', 'handshake_req', 'join', 'answer', 'heartbeat', 'bye', 'ping', 'spy_question', 'spy_vote', 'hazard_press'],
   ALLOWED_MC_MSGS: ['mc_auth', 'mc_sync_req', 'mc_cmd'],
   ALLOWED_MC_ACTIONS: ['toggle_qr', 'start_show', 'next_q', 'toggle_pause', 'reveal', 'toggle_mult', 'open_awards', 'close_modals', 'reset_scores'],
@@ -41,8 +43,14 @@ GSC.PartyHostOverlay = {
     this.initHostSessionCredentials(false);
     GSC.PartyScoring.init(this.roomCode);
 
+    try {
+      this.playerAudioMuted = localStorage.getItem(this.PLAYER_AUDIO_MUTE_KEY) === '1';
+    } catch (_) {
+      this.playerAudioMuted = false;
+    }
     this.injectUI();
     this.bindEvents();
+    this.syncPlayerAudioMuteUI();
     this.connectHost(this.roomCode);
     this.restoreSavedState();
     this.renderBoard();
@@ -98,14 +106,22 @@ GSC.PartyHostOverlay = {
       GSC.EventBus.on('party:songAudio', (payload) => {
         if (this.showActive || !payload) return;
         this._lastSongAudio = { ...payload, at: Date.now() };
-        if (this.transport) {
+        if (!this.transport) return;
+        if (this.playerAudioMuted) {
           this.transport.broadcast({
-            type: 'song_audio',
+            type: 'player_audio_policy',
             roomCode: this.roomCode,
             hostSessionId: this.hostSessionId,
-            ...payload
+            muted: true
           });
+          return;
         }
+        this.transport.broadcast({
+          type: 'song_audio',
+          roomCode: this.roomCode,
+          hostSessionId: this.hostSessionId,
+          ...payload
+        });
       });
       GSC.EventBus.on('party:songAudioStop', () => {
         this._lastSongAudio = null;
@@ -366,6 +382,7 @@ GSC.PartyHostOverlay = {
       serverNow: Date.now(),
       rankingMode: S.state.rankingMode,
       finalMultiplier: S.state.finalMultiplier,
+      playerAudioMuted: !!this.playerAudioMuted,
       roundStatus: r ? r.status : 'idle'
     };
   },
@@ -500,7 +517,7 @@ GSC.PartyHostOverlay = {
       const r = S.state.currentRound;
       const spySnapshot = (spyEngine && spyEngine.onlineInviteActive) ? spyEngine.getOnlineJoinSnapshot(player.id) : null;
       const hazardSnapshot = (hazEngine && hazEngine.isActive) ? hazEngine.getOnlinePublicState() : null;
-      const activeSongAudio = (r && r.gameType === 'song' && r.status === 'open' && this._lastSongAudio && this._lastSongAudio.roundId === r.id)
+      const activeSongAudio = (!this.playerAudioMuted && r && r.gameType === 'song' && r.status === 'open' && this._lastSongAudio && this._lastSongAudio.roundId === r.id)
         ? this._lastSongAudio
         : null;
       reply({
@@ -510,6 +527,7 @@ GSC.PartyHostOverlay = {
         player,
         rank: rank || board.length,
         totalPlayers: board.length,
+        playerAudioMuted: !!this.playerAudioMuted,
         activeRound: (r && (r.status === 'open' || r.status === 'paused')) ? this.publicRoundPayload(r, player.id) : null,
         spySnapshot,
         hazardSnapshot,
@@ -586,6 +604,7 @@ GSC.PartyHostOverlay = {
         openedTiles: Array.isArray(r.revealState.openedTiles) ? [...r.revealState.openedTiles] : [],
         revealStep: r.revealState.revealStep
       } : null,
+      isPreview: !!r.isPreview,
       durationMs: r.durationMs,
       remainingMs: remainMs,
       status: r.status,
@@ -692,6 +711,8 @@ GSC.PartyHostOverlay = {
 
         <div class="gpd-controls">
           <button class="gpd-btn gold" id="gpd-btn-show" type="button">🎬 เริ่มแข่งงานเลี้ยง 15 ข้อ</button>
+          <button class="gpd-btn" id="gpd-btn-show-preview" type="button">🧪 ทดลองงานเลี้ยง 1 ข้อ (ไม่เก็บคะแนน)</button>
+          <button class="gpd-btn blue" id="gpd-btn-player-mute" type="button">🔊 เสียงเครื่องผู้เล่น: เปิดอยู่</button>
           <div class="gpd-btn-grid">
             <button class="gpd-btn blue" id="gpd-btn-qr" type="button">📱 เปิด QR ใหญ่</button>
             <button class="gpd-btn green" id="gpd-btn-reveal" type="button">✨ เฉลยข้อนี้</button>
@@ -811,6 +832,13 @@ GSC.PartyHostOverlay = {
     };
 
     document.getElementById('gpd-btn-show').onclick = () => { if (this.guardClick()) this.startPartyShow(); };
+    document.getElementById('gpd-btn-show-preview').onclick = () => { if (this.guardClick()) this.startPartyShowPreview(); };
+    const pmBtn = document.getElementById('gpd-btn-player-mute');
+    if (pmBtn) pmBtn.onclick = () => { if (this.guardClick()) this.togglePlayerAudioMute(); };
+    const songPmBtn = document.getElementById('btn-song-player-mute');
+    if (songPmBtn) songPmBtn.onclick = () => { if (this.guardClick()) this.togglePlayerAudioMute(); };
+    const songSetupSwitch = document.getElementById('toggle-song-player-audio');
+    if (songSetupSwitch) songSetupSwitch.onclick = () => { if (this.guardClick()) this.togglePlayerAudioMute(); };
     document.getElementById('gpd-btn-reveal').onclick = () => { if (this.guardClick()) this.revealLiveQuestion(); };
     document.getElementById('gpd-btn-pause').onclick = () => { if (this.guardClick()) this.togglePauseRound(); };
     document.getElementById('gpd-btn-mult').onclick = () => { if (this.guardClick()) this.toggleFinalMultiplier(); };
@@ -935,6 +963,70 @@ GSC.PartyHostOverlay = {
     if (GSC.UI) GSC.UI.toast(`เปิดห้องใหม่รหัส ${newCode} เรียบร้อย!`);
   },
 
+  syncPlayerAudioMuteUI() {
+    const muted = !!this.playerAudioMuted;
+    const drawerBtn = document.getElementById('gpd-btn-player-mute');
+    if (drawerBtn) {
+      drawerBtn.textContent = muted ? '🔇 เสียงเครื่องผู้เล่น: ปิดอยู่ (ผู้เล่นเปิดไม่ได้)' : '🔊 เสียงเครื่องผู้เล่น: เปิดอยู่';
+      drawerBtn.classList.toggle('danger', muted);
+      drawerBtn.classList.toggle('blue', !muted);
+    }
+    const songBtn = document.getElementById('btn-song-player-mute');
+    if (songBtn) {
+      songBtn.textContent = muted ? '🔇 ปิดเสียงผู้เล่นอยู่' : '🔊 เสียงผู้เล่น: เปิด';
+      songBtn.classList.toggle('gbtn-danger', muted);
+      songBtn.classList.toggle('gbtn-blue', !muted);
+    }
+    const sw = document.getElementById('toggle-song-player-audio');
+    if (sw) {
+      sw.classList.toggle('on', !muted);
+      sw.setAttribute('aria-checked', String(!muted));
+    }
+  },
+
+  setPlayerAudioMuted(muted) {
+    this.playerAudioMuted = !!muted;
+    try {
+      localStorage.setItem(this.PLAYER_AUDIO_MUTE_KEY, this.playerAudioMuted ? '1' : '0');
+    } catch (_) {}
+    this.syncPlayerAudioMuteUI();
+    if (this.transport) {
+      this.transport.broadcast({
+        type: 'player_audio_policy',
+        roomCode: this.roomCode,
+        hostSessionId: this.hostSessionId,
+        muted: this.playerAudioMuted
+      });
+      if (this.playerAudioMuted) {
+        this.transport.broadcast({
+          type: 'song_audio_stop',
+          roomCode: this.roomCode,
+          hostSessionId: this.hostSessionId
+        });
+      } else if (this._lastSongAudio && (Date.now() - (this._lastSongAudio.at || 0)) < 15000) {
+        const r = GSC.PartyScoring && GSC.PartyScoring.state.currentRound;
+        if (r && r.gameType === 'song' && this._lastSongAudio.roundId === r.id) {
+          this.transport.broadcast({
+            type: 'song_audio',
+            roomCode: this.roomCode,
+            hostSessionId: this.hostSessionId,
+            ...this._lastSongAudio
+          });
+        }
+      }
+    }
+    if (GSC.AudioEngine) GSC.AudioEngine.playTap();
+    if (GSC.UI) {
+      GSC.UI.toast(this.playerAudioMuted
+        ? '🔇 ปิดเสียงเครื่องผู้เล่นทุกคนแล้ว (ผู้เล่นจะเปิดเองไม่ได้)'
+        : '🔊 เปิดอนุญาตเสียงเครื่องผู้เล่นแล้ว');
+    }
+  },
+
+  togglePlayerAudioMute() {
+    this.setPlayerAudioMuted(!this.playerAudioMuted);
+  },
+
   toggleFinalMultiplier() {
     GSC.PartyScoring.state.finalMultiplier = !GSC.PartyScoring.state.finalMultiplier;
     GSC.PartyScoring.save();
@@ -959,7 +1051,8 @@ GSC.PartyHostOverlay = {
       durationSec: payload.durationSec || 20,
       multiplierOverride: payload.multiplierOverride || null,
       imgUrl: payload.imgUrl || null,
-      revealMode: payload.revealMode || null
+      revealMode: payload.revealMode || null,
+      isPreview: !!payload.isPreview
     });
     if (!r) return null;
     if (this.transport) {
@@ -1145,6 +1238,7 @@ GSC.PartyHostOverlay = {
             roomCode: this.roomCode,
             hostSessionId: this.hostSessionId,
             roundId: summary.roundId,
+            isPreview: !!summary.isPreview,
             correctIdx: summary.correctIdx,
             correctText: summary.correctText,
             me: summary.perPlayer[pid],
@@ -1237,6 +1331,21 @@ GSC.PartyHostOverlay = {
     this.nextShowQuestion();
   },
 
+  startPartyShowPreview() {
+    const sample = this.buildPartyShowQueue().slice(0, 1);
+    if (!sample.length) return;
+    sample[0].isPreview = true;
+    sample[0].phase = '🧪 ทดลอง 1 ข้อ (ไม่เก็บคะแนน)';
+    sample[0].title = '🧪 ทดลองตอบคำถาม 1 ข้อ (ไม่เก็บคะแนน)';
+    sample[0].durationSec = 12;
+    this.showQueue = sample;
+    this.showIdx = -1;
+    this.showActive = true;
+    this.saveShowState();
+    document.getElementById('gsc-show-modal').classList.add('open');
+    this.nextShowQuestion();
+  },
+
   stopPartyShow() {
     this.showActive = false;
     this.showIdx = -1;
@@ -1291,8 +1400,13 @@ GSC.PartyHostOverlay = {
   async nextShowQuestion() {
     if (!this.showActive) return;
     if (this.showIdx + 1 >= this.showQueue.length) {
+      const wasPreview = this.showQueue.length === 1 && !!this.showQueue[0].isPreview;
       this.stopPartyShow();
-      this.openAwardsModal();
+      if (wasPreview) {
+        if (GSC.UI) GSC.UI.toast('🧪 จบข้อทดลองแล้ว (ไม่เก็บคะแนน) พร้อมเริ่มแข่งจริงได้เลย!');
+      } else {
+        this.openAwardsModal();
+      }
       return;
     }
     this.showIdx++;
@@ -1354,7 +1468,8 @@ GSC.PartyHostOverlay = {
       choices: q.choices,
       correctIdx: q.correctIdx,
       durationSec: q.durationSec,
-      multiplierOverride: q.multiplier
+      multiplierOverride: q.multiplier,
+      isPreview: !!q.isPreview
     });
     this.updateShowCounter();
   },

@@ -1,5 +1,14 @@
 # แก๊งสามช่า ท้าเดา v5.4.9 — ชุดสร้างไฟล์ APK และ GitHub Pages
 
+
+## Push โปรเจกต์ขึ้น GitHub (ปรับปรุงแล้ว)
+1. แตก ZIP ลงโฟลเดอร์ก่อน และเปิด `push_to_github.bat` จากโฟลเดอร์หลักที่มี `build.gradle.kts` และ `app/`
+2. สคริปต์จะตรวจ Repository, ดึงประวัติจาก GitHub, stage และ commit ไฟล์ แล้ว Push ไป branch `main` โดยไม่ใช้ force-push
+3. หาก GitHub ปฏิเสธไฟล์ `.github/workflows/build-apk.yml` ให้ดู `push_log.txt` และอ่าน `PUSH_FIX_GUIDE_TH.md` เรื่องสิทธิ์ `workflow` / `Workflows`
+4. เมื่อสคริปต์แจ้ง `SUCCESS - GitHub accepted the push` ให้เปิดแท็บ Actions เพื่อตรวจผล Build อีกครั้ง
+
+หมายเหตุ: สคริปต์ไม่สามารถเพิ่มสิทธิ์ให้ token หรือยืนยันตัวตนแทนเจ้าของบัญชี GitHub ได้ และจะไม่เขียนทับประวัติที่ local/remote แยกทางกันโดยอัตโนมัติ
+
 ## วิธีสร้าง APK
 1. สร้าง Repository ใหม่บน GitHub
 2. แตก ZIP นี้แล้วอัปโหลดไฟล์และโฟลเดอร์ทั้งหมด รวม `.github`

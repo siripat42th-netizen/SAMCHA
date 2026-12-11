@@ -56,9 +56,10 @@ GSC.StarEngine = {
       if (el) el.classList.toggle('hidden', panel !== p);
     });
   },
-  start(region, revealMode) {
+  start(region, revealMode, isPreview = false) {
     this._initPartySync();
     this.cleanup();
+    this.isPreview = !!isPreview;
     this.region = region || this.region; this.revealMode = revealMode || this.revealMode;
     this.idx = 0; this.score = 0; this.correctCount = 0; this.locked = false; this._finished = false;
     const pool = (GSC.STARS || []).filter(s => this.region === 'all' || s.region === this.region);
@@ -67,7 +68,7 @@ GSC.StarEngine = {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       ordered.sort((a, b) => (this.hasLocalPhoto(b) ? 1 : 0) - (this.hasLocalPhoto(a) ? 1 : 0));
     }
-    this.totalRounds = Math.min(10, ordered.length);
+    this.totalRounds = this.isPreview ? Math.min(1, ordered.length) : Math.min(10, ordered.length);
     this.queue = ordered.slice(0, this.totalRounds);
     this.reservePool = ordered.slice(this.totalRounds);
     GSC.AudioEngine.playFever();
@@ -401,8 +402,8 @@ GSC.StarEngine = {
     const _c = [5, 6, 9, 10][Math.floor(Math.random() * 4)];
     this.locked = false; this.hostChoiceIdx = -1; this.hostChoiceId = null; this.hostPickPts = 0; this.openedTiles = new Set([_c]); this.revealStep = 1; this.currentImg = null;
 
-    document.getElementById('star-progress').textContent = `คนที่ ${this.idx + 1} / ${this.totalRounds}`;
-    document.getElementById('star-score').textContent = `คะแนน: ${this.score}`;
+    document.getElementById('star-progress').textContent = this.isPreview ? '🧪 ทดลอง • รูปที่ 1 / 1' : `คนที่ ${this.idx + 1} / ${this.totalRounds}`;
+    document.getElementById('star-score').textContent = this.isPreview ? '🧪 ไม่เก็บคะแนน' : `คะแนน: ${this.score}`;
     document.getElementById('star-region-pill').textContent = star.region === 'inter' ? (star.kind === 'singer' ? '🌍 นักร้องต่างชาติ' : '🌍 ดาราต่างชาติ') : (star.region === 'singer' ? '🎤 นักร้องไทย' : '🎬 ดาราไทย');
     this.updatePtsPill();
 
@@ -436,7 +437,7 @@ GSC.StarEngine = {
       return;
     }
 
-    GSC.HistoryTracker.markPlayed('stars_global', star.id);
+    if (!this.isPreview) GSC.HistoryTracker.markPlayed('stars_global', star.id);
     this.currentImg = img;
     this.drawCanvas(false);
     // Broadcast to phones only once the face photo actually resolved. Emitting this earlier
@@ -448,11 +449,12 @@ GSC.StarEngine = {
       GSC.EventBus.emit('party:question', {
         gameType: 'star',
         category: star.region === 'inter' ? 'ซุปตาร์ต่างชาติ' : (star.region === 'singer' ? 'นักร้องไทย' : 'ดาราไทย'),
-        title: `ทายหน้าดารา คนที่ ${this.idx + 1}/${this.totalRounds}`,
+        title: this.isPreview ? '🧪 ทดลองทายหน้าดารา (1 รูป)' : `ทายหน้าดารา คนที่ ${this.idx + 1}/${this.totalRounds}`,
         prompt: 'ดูภาพบนจอใหญ่แล้วทายว่านี่คือใคร?',
         choices: choices.map(c => c.name),
         correctIdx,
         durationSec: 12,
+        isPreview: !!this.isPreview,
         imgUrl: (GSC.NativeBridge && GSC.NativeBridge.toShareableImageUrl) ? GSC.NativeBridge.toShareableImageUrl(img.src) : img.src,
         // Tells each phone which of the 3 reveal styles to mirror (tile-opening/mosaic/
         // zoom-out) - see broadcastRevealProgress() below for the matching live data.
@@ -616,7 +618,7 @@ GSC.StarEngine = {
       GSC.AudioEngine.playCorrect(2); GSC.VfxEngine.burst(24);
       if (GSC.MascotDirector) GSC.MascotDirector.react('cheer', 'yellow');
     }
-    document.getElementById('star-score').textContent = `คะแนน: ${this.score}`;
+    document.getElementById('star-score').textContent = this.isPreview ? '🧪 ไม่เก็บคะแนน' : `คะแนน: ${this.score}`;
     const revBox = document.getElementById('star-reveal-banner');
     if (revBox) {
       const prefix = hostPicked ? (ok ? '✅ พิธีกรตอบถูก!' : '❌ พิธีกรพลาดไปนิด!') : '✨ เฉลย!';
@@ -629,9 +631,14 @@ GSC.StarEngine = {
     if (this._finished) return;
     this._finished = true;
     GSC.AudioEngine.playFinish(); GSC.VfxEngine.burst(70); this.showPanel('done');
-    document.getElementById('star-done-score').textContent = String(this.score);
-    document.getElementById('star-done-meta').textContent = `ทายถูก ${this.correctCount} จาก ${this.totalRounds} คน`;
-    if (GSC.App && GSC.App.recordPartyPoints) GSC.App.recordPartyPoints('ทายหน้าดารา-นักร้อง', this.score, this.correctCount);
+    if (this.isPreview) {
+      document.getElementById('star-done-score').textContent = '🧪 ทดลอง';
+      document.getElementById('star-done-meta').textContent = 'จบการทดลอง 1 รูป (ไม่เก็บคะแนน) • พร้อมเล่นจริงกดปุ่มด้านล่างได้เลย!';
+    } else {
+      document.getElementById('star-done-score').textContent = String(this.score);
+      document.getElementById('star-done-meta').textContent = `ทายถูก ${this.correctCount} จาก ${this.totalRounds} คน`;
+      if (GSC.App && GSC.App.recordPartyPoints) GSC.App.recordPartyPoints('ทายหน้าดารา-นักร้อง', this.score, this.correctCount);
+    }
   },
   cleanup() { this._imgToken++; this._finished = false; if (this._nextTimer) { clearTimeout(this._nextTimer); this._nextTimer = null; } if (this._autoRevealTimer) { clearInterval(this._autoRevealTimer); this._autoRevealTimer = null; } }
 };

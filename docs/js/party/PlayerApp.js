@@ -66,7 +66,16 @@
     currentRevealPct: 0,
     spy: { publicState: null, privateCard: null, pendingAction: false, actionNote: '', submittedRoundId: '', votedRoundId: '' },
     hazard: { state: null, pending: false },
-    songAudio: { muted: false, lastPayload: null, el: null, ctx: null, stopTimer: null, loadGuard: null, unlocked: false }
+    songAudio: {
+      userMuted: (() => { try { return localStorage.getItem('gsc_player_user_muted_v1') === '1'; } catch (_) { return false; } })(),
+      hostMuted: false,
+      lastPayload: null,
+      el: null,
+      ctx: null,
+      stopTimer: null,
+      loadGuard: null,
+      unlocked: false
+    }
   };
   let client = null;
 
@@ -144,19 +153,22 @@
       if (!a.src) a.src = silentWav;
       a.muted = true;
       const p = a.play();
+      const effectiveMuted = !!(state.songAudio.hostMuted || state.songAudio.userMuted);
       if (p && typeof p.then === 'function') {
         p.then(() => {
           a.pause();
-          a.muted = !!state.songAudio.muted;
+          a.muted = effectiveMuted;
         }).catch(() => {
-          a.muted = !!state.songAudio.muted;
+          a.muted = effectiveMuted;
         });
       } else {
         a.pause();
-        a.muted = !!state.songAudio.muted;
+        a.muted = effectiveMuted;
       }
     } catch (_) {}
   };
+
+  const isEffectiveMuted = () => !!(state.songAudio.hostMuted || state.songAudio.userMuted);
 
   const stopSongAudio = () => {
     const sa = state.songAudio;
@@ -175,20 +187,109 @@
     }
   };
 
+  const syncMuteButtonsUI = () => {
+    const hostMuted = !!state.songAudio.hostMuted;
+    const userMuted = !!state.songAudio.userMuted;
+    const topBtn = $('btn-p-top-mute');
+    if (topBtn) {
+      topBtn.disabled = hostMuted;
+      topBtn.classList.toggle('host-locked', hostMuted);
+      topBtn.classList.toggle('is-muted', !hostMuted && userMuted);
+      topBtn.textContent = hostMuted ? '🔇 ล็อก' : (userMuted ? '🔇 ปิดเสียง' : '🔊');
+      topBtn.title = hostMuted ? 'พิธีกรปิดเสียงเครื่องผู้เล่นอยู่' : (userMuted ? 'ปิดเสียงอยู่ แตะเพื่อเปิด' : 'เปิดเสียงอยู่ แตะเพื่อปิด');
+    }
+    ['btn-p-song-mute', 'btn-p-res-mute'].forEach(id => {
+      const b = $(id);
+      if (!b) return;
+      b.disabled = hostMuted;
+      b.classList.toggle('host-locked', hostMuted);
+      b.textContent = hostMuted ? '🔇🔒' : (userMuted ? '🔇' : '🔊');
+      b.title = hostMuted ? 'พิธีกรปิดเสียงอยู่' : (userMuted ? 'แตะเพื่อเปิดเสียง' : 'แตะเพื่อปิดเสียง');
+    });
+    ['btn-p-song-play', 'btn-p-res-play'].forEach(id => {
+      const b = $(id);
+      if (!b) return;
+      b.disabled = hostMuted;
+    });
+    ['p-song-audio-bar', 'p-res-audio-bar'].forEach(id => {
+      const bar = $(id);
+      if (bar) bar.classList.toggle('host-muted', hostMuted);
+    });
+  };
+
   const setSongAudioUi = (text, needsTap = false, isReveal = false) => {
     const bar = isReveal ? $('p-res-audio-bar') : $('p-song-audio-bar');
     const stEl = isReveal ? $('p-res-audio-status') : $('p-song-audio-status');
-    const muteBtn = $('btn-p-song-mute');
     if (bar) {
       bar.classList.remove('hidden');
-      bar.classList.toggle('needs-tap', !!needsTap);
+      bar.classList.toggle('needs-tap', !!needsTap && !state.songAudio.hostMuted);
+      bar.classList.toggle('host-muted', !!state.songAudio.hostMuted);
     }
     if (stEl) stEl.textContent = text;
-    if (muteBtn) muteBtn.textContent = state.songAudio.muted ? '🔇' : '🔊';
+    syncMuteButtonsUI();
+  };
+
+  const applyHostAudioPolicy = (muted) => {
+    const nextMuted = !!muted;
+    const prevMuted = !!state.songAudio.hostMuted;
+    state.songAudio.hostMuted = nextMuted;
+    if (nextMuted) {
+      stopSongAudio();
+      state.songAudio.lastPayload = null;
+      const playBar = $('p-song-audio-bar');
+      const resBar = $('p-res-audio-bar');
+      if (playBar && !playBar.classList.contains('hidden')) {
+        setSongAudioUi('🔇 พิธีกรปิดเสียงเครื่องผู้เล่นอยู่ (เปิดเองไม่ได้)', false, false);
+      }
+      if (resBar && !resBar.classList.contains('hidden')) {
+        setSongAudioUi('🔇 พิธีกรปิดเสียงเครื่องผู้เล่นอยู่ (เปิดเองไม่ได้)', false, true);
+      }
+    } else if (prevMuted) {
+      const playBar = $('p-song-audio-bar');
+      const resBar = $('p-res-audio-bar');
+      const msg = state.songAudio.userMuted
+        ? '🔇 คุณปิดเสียงไว้ (แตะ 🔊 เพื่อเปิด)'
+        : '🔊 พิธีกรเปิดเสียงแล้ว รอเพลงท่อนถัดไป...';
+      if (playBar && !playBar.classList.contains('hidden')) setSongAudioUi(msg, false, false);
+      if (resBar && !resBar.classList.contains('hidden')) setSongAudioUi(msg, false, true);
+    }
+    syncMuteButtonsUI();
+  };
+
+  const toggleUserMute = () => {
+    // STRICT RULE: if Host muted players, player CANNOT unmute!
+    if (state.songAudio.hostMuted) {
+      syncMuteButtonsUI();
+      return;
+    }
+    state.songAudio.userMuted = !state.songAudio.userMuted;
+    try {
+      localStorage.setItem('gsc_player_user_muted_v1', state.songAudio.userMuted ? '1' : '0');
+    } catch (_) {}
+    if (state.songAudio.userMuted) {
+      stopSongAudio();
+      const isResVisible = $('scr-result') && !$('scr-result').classList.contains('hidden');
+      const playBar = $('p-song-audio-bar');
+      const resBar = $('p-res-audio-bar');
+      if (playBar && !playBar.classList.contains('hidden')) {
+        setSongAudioUi('🔇 ปิดเสียงบนมือถือแล้ว (แตะ 🔊 เพื่อเปิด)', false, false);
+      }
+      if (isResVisible && resBar && !resBar.classList.contains('hidden')) {
+        setSongAudioUi('🔇 ปิดเสียงบนมือถือแล้ว (แตะ 🔊 เพื่อเปิด)', false, true);
+      }
+    } else {
+      unlockPlayerAudio();
+      const playBar = $('p-song-audio-bar');
+      const resBar = $('p-res-audio-bar');
+      if (state.songAudio.lastPayload && ((playBar && !playBar.classList.contains('hidden')) || (resBar && !resBar.classList.contains('hidden')))) {
+        playSongAudio(state.songAudio.lastPayload, true);
+      }
+    }
+    syncMuteButtonsUI();
   };
 
   const playPlayerMotif = (notes) => {
-    if (state.songAudio.muted || !Array.isArray(notes) || !notes.length) return false;
+    if (isEffectiveMuted() || !Array.isArray(notes) || !notes.length) return false;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
@@ -217,14 +318,21 @@
 
   const playSongAudio = (payload, fromUserTap = false) => {
     if (!payload) return;
-    state.songAudio.lastPayload = payload;
     const isReveal = !!payload.isReveal;
+    if (state.songAudio.hostMuted) {
+      stopSongAudio();
+      state.songAudio.lastPayload = null;
+      setSongAudioUi('🔇 พิธีกรปิดเสียงเครื่องผู้เล่นอยู่ (เปิดเองไม่ได้)', false, isReveal);
+      return;
+    }
+    state.songAudio.lastPayload = payload;
     const clipSec = Math.max(1, Math.min(15, Number(payload.clipSec) || 3));
     if (fromUserTap) {
-      state.songAudio.muted = false;
+      state.songAudio.userMuted = false;
+      try { localStorage.setItem('gsc_player_user_muted_v1', '0'); } catch (_) {}
       unlockPlayerAudio();
     }
-    if (state.songAudio.muted) {
+    if (state.songAudio.userMuted) {
       setSongAudioUi('🔇 ปิดเสียงบนมือถืออยู่ (แตะ 🔊 เพื่อเปิด)', false, isReveal);
       return;
     }
@@ -332,7 +440,7 @@
     showScreen('hazard');
     updateTopbar();
 
-    $('p-haz-title').textContent = `${h.icon || '🦖'} ${h.title || 'วัดดวงงับ'}`;
+    $('p-haz-title').textContent = `${h.isPreview ? '🧪 ทดลอง • ' : ''}${h.icon || '🦖'} ${h.title || 'วัดดวงงับ'}`;
     $('p-haz-counter').textContent = `รอดอีก ${h.remSafe} • กับดัก ${h.trapsCount}`;
     const img = $('p-haz-img');
     if (img && h.imgSrc) img.src = h.imgSrc;
@@ -363,10 +471,11 @@
     if (h.gameOver) {
       resEl.classList.remove('hidden');
       resEl.classList.toggle('win', !!h.clearedWin);
+      const prevSuffix = h.isPreview ? ' • 🧪 โหมดทดลอง (ไม่เก็บคะแนน)' : '';
       if (h.clearedWin) {
-        resEl.textContent = `🎉 เคลียร์ครบทุกช่อง! ดวงแข็งทั้งวง! (รอพิธีกรกดเริ่มรอบใหม่)`;
+        resEl.textContent = `🎉 เคลียร์ครบทุกช่อง! ดวงแข็งทั้งวง!${prevSuffix} (รอพิธีกรกดเริ่มรอบใหม่)`;
       } else {
-        resEl.textContent = `💥 ผู้โชคร้าย: ${h.victimName || '-'} • 🎯 บทลงโทษ: ${h.punish || '-'} (รอพิธีกรกดเริ่มรอบใหม่)`;
+        resEl.textContent = `💥 ผู้โชคร้าย: ${h.victimName || '-'} • 🎯 บทลงโทษ: ${h.punish || '-'}${prevSuffix} (รอพิธีกรกดเริ่มรอบใหม่)`;
       }
     } else {
       resEl.classList.add('hidden');
@@ -541,13 +650,20 @@
     if (resAudioBar) resAudioBar.classList.add('hidden');
     if (songBar) {
       if (round.gameType === 'song') {
-        setSongAudioUi('⏳ รอเสียงเพลงจากจอใหญ่...', false, false);
+        if (state.songAudio.hostMuted) {
+          setSongAudioUi('🔇 พิธีกรปิดเสียงเครื่องผู้เล่นอยู่ (เปิดเองไม่ได้)', false, false);
+        } else if (state.songAudio.userMuted) {
+          setSongAudioUi('🔇 ปิดเสียงบนมือถืออยู่ (แตะ 🔊 เพื่อเปิด)', false, false);
+        } else {
+          setSongAudioUi('⏳ รอเสียงเพลงจากจอใหญ่...', false, false);
+        }
       } else {
         songBar.classList.add('hidden');
       }
     }
-    const multTag = round.multiplier > 1 ? ` ⚡ x${round.multiplier}` : '';
-    $('p-q-title').textContent = `${round.title || 'คำถามสด'}${multTag}`;
+    const multTag = (!round.isPreview && round.multiplier > 1) ? ` ⚡ x${round.multiplier}` : '';
+    const prevTag = round.isPreview ? '🧪 [ทดลอง • ไม่เก็บคะแนน] ' : '';
+    $('p-q-title').textContent = `${prevTag}${round.title || 'คำถามสด'}${multTag}`;
     $('p-q-prompt').textContent = round.prompt || 'เลือกคำตอบที่ถูกต้องบนจอใหญ่!';
     // Live "answer now for X points" indicator (Star's graduated reveal) - hidden until the
     // first round_progress message arrives for this round; most games never send one.
@@ -701,29 +817,36 @@
       ? '🎉 ตอบถูกต้อง!'
       : (justEliminated ? '💥 ตกรอบแล้ว!' : (me.answered ? '😅 พลาดไปนิดเดียว!' : '⏱ ไม่ได้ส่งคำตอบข้อนี้'));
     $('p-res-title').style.color = ok ? '#80ff9f' : '#ff859d';
-    $('p-res-gain').textContent = ok ? `+${Number(me.points || 0).toLocaleString()} แต้ม` : '+0 แต้ม';
+    const isPrev = !!(msg.isPreview || me.isPreview || (state.currentRound && state.currentRound.isPreview));
+    $('p-res-gain').textContent = isPrev
+      ? '🧪 ทดลอง (ไม่เก็บคะแนน)'
+      : (ok ? `+${Number(me.points || 0).toLocaleString()} แต้ม` : '+0 แต้ม');
     $('p-res-answer').textContent = `เฉลยที่ถูกต้อง: ${msg.correctText || '-'}`;
 
     const bd = me.breakdown || {};
     const bdWrap = $('p-breakdown');
     bdWrap.innerHTML = '';
-    [
-      { label: 'ฐานถูก', val: `+${Number(bd.base || 0)}` },
-      { label: 'โบนัสความเร็ว', val: `+${Number(bd.speed || 0)}` },
-      { label: `คอมโบ ${me.streak ? `x${me.streak}` : ''}`, val: `+${Number(bd.streakBonus || 0)}` }
-    ].forEach(item => {
-      const box = document.createElement('div');
-      box.className = 'p-bd-box';
-      box.appendChild(document.createTextNode(item.label));
-      const b = document.createElement('b');
-      b.textContent = item.val;
-      box.appendChild(b);
-      bdWrap.appendChild(box);
-    });
+    if (!isPrev) {
+      [
+        { label: 'ฐานถูก', val: `+${Number(bd.base || 0)}` },
+        { label: 'โบนัสความเร็ว', val: `+${Number(bd.speed || 0)}` },
+        { label: `คอมโบ ${me.streak ? `x${me.streak}` : ''}`, val: `+${Number(bd.streakBonus || 0)}` }
+      ].forEach(item => {
+        const box = document.createElement('div');
+        box.className = 'p-bd-box';
+        box.appendChild(document.createTextNode(item.label));
+        const b = document.createElement('b');
+        b.textContent = item.val;
+        box.appendChild(b);
+        bdWrap.appendChild(box);
+      });
+    }
 
     const resBar = $('p-res-audio-bar');
     if (resBar && !(state.currentRound && state.currentRound.gameType === 'song')) resBar.classList.add('hidden');
-    $('p-res-rank-line').textContent = `คะแนนสะสม ${state.score.toLocaleString()} แต้ม • ตอนนี้อยู่อันดับ ${state.rank}`;
+    $('p-res-rank-line').textContent = isPrev
+      ? `โหมดทดลอง • คะแนนสะสมของคุณยังเท่าเดิม (${state.score.toLocaleString()} แต้ม)`
+      : `คะแนนสะสม ${state.score.toLocaleString()} แต้ม • ตอนนี้อยู่อันดับ ${state.rank}`;
     showScreen('result');
   };
 
@@ -781,7 +904,8 @@
     const card = spy.privateCard;
     showScreen('spy');
     updateTopbar();
-    $('p-spy-phase').textContent = pub.phase === 'lobby' ? 'รอเริ่มเกม' : (pub.phase === 'questions' ? 'ช่วงถามคำถาม' : (pub.phase === 'vote' ? 'ลงคะแนน' : 'สรุปผล'));
+    const spyPhaseLbl = pub.phase === 'lobby' ? 'รอเริ่มเกม' : (pub.phase === 'questions' ? 'ช่วงถามคำถาม' : (pub.phase === 'vote' ? 'ลงคะแนน' : 'สรุปผล'));
+    $('p-spy-phase').textContent = pub.isPreview ? `🧪 ทดลอง • ${spyPhaseLbl}` : spyPhaseLbl;
     $('p-spy-role').textContent = card ? (card.isSpy ? '🕵️ คุณคือสายลับ!' : `🎭 ${card.roleTitle || 'พลเมือง'}`) : 'กำลังรอพิธีกรแจกบทบาท…';
     $('p-spy-location').textContent = card && !card.isSpy && card.location ? `${card.location.icon || '📍'} ${card.location.name}` : (card && card.isSpy ? 'สถานที่ลับคือความลับ — จับคำใบ้จากเพื่อนให้ได้' : '');
 
@@ -858,7 +982,8 @@
     if (pub.phase === 'result' && pub.result) {
       resultBox.innerHTML = '';
       const title = document.createElement('b');
-      title.textContent = pub.result.winner === 'civilian' ? '🏆 ฝ่ายชาวบ้านชนะ!' : '🕵️ ฝ่ายสายลับชนะ!';
+      const winTxt = pub.result.winner === 'civilian' ? '🏆 ฝ่ายชาวบ้านชนะ!' : '🕵️ ฝ่ายสายลับชนะ!';
+      title.textContent = pub.isPreview ? `🧪 จบทดลอง (ไม่เก็บคะแนน) • ${winTxt}` : winTxt;
       const reason = document.createElement('div'); reason.textContent = pub.result.reason || '';
       const place = document.createElement('div');
       const loc = pub.result.location || {};
@@ -951,6 +1076,7 @@
           const prevSession = state.hostSessionId;
           state.hostReady = true;
           state.hostSessionId = String(msg.hostSessionId || '');
+          if (typeof msg.playerAudioMuted === 'boolean') applyHostAudioPolicy(msg.playerAudioMuted);
           setJoinEnabled(true);
           startHeartbeat();
 
@@ -988,7 +1114,9 @@
           state.hostSessionId = String(msg.hostSessionId || state.hostSessionId);
           state.score = msg.player ? msg.player.score : 0;
           state.rank = msg.rank || 1;
+          if (typeof msg.playerAudioMuted === 'boolean') applyHostAudioPolicy(msg.playerAudioMuted);
           updateTopbar();
+          syncMuteButtonsUI();
           setConnBar(`เชื่อมต่อห้อง ${state.roomCode} สำเร็จ`, 'ok');
           if (msg.spySnapshot && msg.spySnapshot.publicState) {
             applySpyPublicState(msg.spySnapshot.publicState);
@@ -1068,6 +1196,10 @@
           return;
         }
 
+        if (msg.type === 'player_audio_policy') {
+          applyHostAudioPolicy(!!msg.muted);
+          return;
+        }
         if (msg.type === 'song_audio') {
           playSongAudio(msg, false);
           return;
@@ -1209,25 +1341,21 @@
   window.addEventListener('pointerdown', unlockPlayerAudio, { passive: true, once: true });
   if ($('btn-p-song-play')) {
     $('btn-p-song-play').onclick = () => {
+      if (state.songAudio.hostMuted) { syncMuteButtonsUI(); return; }
       if (state.songAudio.lastPayload) playSongAudio(state.songAudio.lastPayload, true);
     };
   }
   if ($('btn-p-res-play')) {
     $('btn-p-res-play').onclick = () => {
+      if (state.songAudio.hostMuted) { syncMuteButtonsUI(); return; }
       if (state.songAudio.lastPayload) playSongAudio(state.songAudio.lastPayload, true);
     };
   }
-  if ($('btn-p-song-mute')) {
-    $('btn-p-song-mute').onclick = () => {
-      state.songAudio.muted = !state.songAudio.muted;
-      if (state.songAudio.muted) {
-        stopSongAudio();
-        setSongAudioUi('🔇 ปิดเสียงบนมือถือแล้ว (แตะ 🔊 เพื่อเปิด)', false, false);
-      } else if (state.songAudio.lastPayload) {
-        playSongAudio(state.songAudio.lastPayload, true);
-      }
-    };
-  }
+  ['btn-p-top-mute', 'btn-p-song-mute', 'btn-p-res-mute'].forEach(id => {
+    const b = $(id);
+    if (b) b.onclick = () => toggleUserMute();
+  });
+  syncMuteButtonsUI();
   $('btn-join').onclick = () => { unlockPlayerAudio(); handleJoinClick(); };
   $('btn-edit-profile').onclick = () => {
     state.joined = false;

@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -14,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Message
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -36,9 +38,10 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
+import java.io.BufferedReader
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.Inet4Address
@@ -51,6 +54,8 @@ import java.net.URL
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.max
@@ -64,6 +69,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     @Volatile private var partyHttpServer: ServerSocket? = null
     @Volatile private var partyHttpThread: Thread? = null
     @Volatile private var partyHttpPort: Int = 0
+    @Volatile private var bridgeAttached: Boolean = false
     private var accelSensor: Sensor? = null
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
@@ -86,6 +92,15 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var lastTrigMs = 0L
     private var lastNoticeMs = 0L
 
+    companion object {
+        private const val TRUSTED_APP_HOST = "appassets.androidplatform.net"
+        private const val TRUSTED_APP_PREFIX = "/assets/www/"
+        private const val TRUSTED_APP_ENTRY = "https://appassets.androidplatform.net/assets/www/index.html"
+        private const val SECURE_PREFS_NAME = "gsc_native_secure_prefs_v1"
+        private const val KEY_GITHUB_PAT = "github_web_switch_pat"
+        private const val ALLOWED_GITHUB_API_URL = "https://api.github.com/repos/siripat42th-netizen/SAMCHA/contents/docs/js/core/site-config.js"
+    }
+
     private val allowedProxyHosts = setOf(
         "itunes.apple.com",
         "api.deezer.com",
@@ -94,6 +109,78 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         "commons.wikimedia.org",
         "www.wikidata.org"
     )
+
+    private fun isTrustedAppUri(uri: Uri?): Boolean {
+        if (uri == null) return false
+        val scheme = uri.scheme?.lowercase(Locale.US) ?: return false
+        val host = uri.host?.lowercase(Locale.US) ?: return false
+        val path = uri.path ?: return false
+        if (scheme != "https" || host != TRUSTED_APP_HOST) return false
+        if (!path.startsWith(TRUSTED_APP_PREFIX)) return false
+        if (path.contains("..") || path.contains('\\') || path.indexOf('\u0000') >= 0) return false
+        return true
+    }
+
+    private fun isTrustedAppUrlString(urlStr: String?): Boolean {
+        if (urlStr.isNullOrBlank()) return false
+        return try {
+            isTrustedAppUri(Uri.parse(urlStr))
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openInExternalBrowser(uri: Uri?) {
+        if (uri == null) return
+        val scheme = uri.scheme?.lowercase(Locale.US) ?: return
+        if (scheme != "http" && scheme != "https") return
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            runOnUiThread {
+                Toast.makeText(this, "ไม่พบเบราว์เซอร์สำหรับเปิดลิงก์ภายนอก", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun syncBridgeAttachmentForUrl(urlStr: String?) {
+        val trusted = isTrustedAppUrlString(urlStr)
+        if (trusted && !bridgeAttached) {
+            webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+            bridgeAttached = true
+        } else if (!trusted && bridgeAttached) {
+            try { webView.removeJavascriptInterface("AndroidBridge") } catch (_: Exception) {}
+            bridgeAttached = false
+        }
+    }
+
+    private fun verifyCallerOnTrustedOrigin(): Boolean {
+        if (!bridgeAttached) return false
+        var ok = false
+        val latch = CountDownLatch(1)
+        runOnUiThread {
+            try {
+                val curUrl = webView.url
+                val origUrl = webView.originalUrl
+                ok = isTrustedAppUrlString(curUrl) && (origUrl.isNullOrBlank() || isTrustedAppUrlString(origUrl))
+                if (!ok) {
+                    syncBridgeAttachmentForUrl(curUrl)
+                }
+            } catch (_: Exception) {
+                ok = false
+            } finally {
+                latch.countDown()
+            }
+        }
+        try { latch.await(400, TimeUnit.MILLISECONDS) } catch (_: Exception) { return false }
+        return ok
+    }
+
+    private fun nativePrefs() = getSharedPreferences(SECURE_PREFS_NAME, Context.MODE_PRIVATE)
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,23 +202,82 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 domStorageEnabled = true
                 databaseEnabled = true
                 mediaPlaybackRequiresUserGesture = false
-                allowFileAccess = true
+                allowFileAccess = false
+                @Suppress("DEPRECATION")
+                allowFileAccessFromFileURLs = false
+                @Suppress("DEPRECATION")
+                allowUniversalAccessFromFileURLs = false
                 allowContentAccess = true
+                setSupportMultipleWindows(true)
+                javaScriptCanOpenWindowsAutomatically = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 cacheMode = WebSettings.LOAD_DEFAULT
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             }
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+            bridgeAttached = true
+
             webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    val uri = request.url ?: return true
+                    // Allow only trusted local app assets inside the main frame
+                    if (request.isForMainFrame && isTrustedAppUri(uri)) {
+                        syncBridgeAttachmentForUrl(uri.toString())
+                        return false
+                    }
+                    // Route external http/https links to external browser; never load inside WebView
+                    val scheme = uri.scheme?.lowercase(Locale.US) ?: ""
+                    if (scheme == "http" || scheme == "https") {
+                        if (request.isForMainFrame) {
+                            openInExternalBrowser(uri)
+                        }
+                        return true
+                    }
+                    // Block javascript:, file:, content:, data:, intent: navigations
+                    return true
+                }
+
+                override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                    syncBridgeAttachmentForUrl(url)
+                    super.onPageStarted(view, url, favicon)
+                }
+
+                override fun onPageFinished(view: WebView, url: String?) {
+                    syncBridgeAttachmentForUrl(url)
+                    super.onPageFinished(view, url)
+                }
+
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: WebResourceRequest
                 ): WebResourceResponse? {
-                    return assetLoader.shouldInterceptRequest(request.url)
+                    val uri = request.url ?: return null
+                    if (isTrustedAppUri(uri)) {
+                        return assetLoader.shouldInterceptRequest(uri)
+                    }
+                    // Block any untrusted sub-frame/document from loading inside WebView
+                    if (request.isForMainFrame) {
+                        return WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+                    }
+                    return null
                 }
             }
+
             webChromeClient = object : WebChromeClient() {
+                override fun onCreateWindow(
+                    view: WebView?,
+                    isDialog: Boolean,
+                    isUserGesture: Boolean,
+                    resultMsg: Message?
+                ): Boolean {
+                    val href = view?.hitTestResult?.extra
+                    if (!href.isNullOrBlank()) {
+                        openInExternalBrowser(Uri.parse(href))
+                    }
+                    return false
+                }
+
                 override fun onShowFileChooser(
                     webView: WebView?,
                     filePathCallback: ValueCallback<Array<Uri>>?,
@@ -154,7 +300,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         setContentView(webView)
-        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+        webView.loadUrl(TRUSTED_APP_ENTRY)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -190,15 +336,16 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     override fun onDestroy() {
         sensorManager.unregisterListener(this)
         stopPartyHttpServer()
+        if (bridgeAttached) {
+            try { webView.removeJavascriptInterface("AndroidBridge") } catch (_: Exception) {}
+            bridgeAttached = false
+        }
         webView.destroy()
         super.onDestroy()
     }
 
-
     /**
      * Serves the companion player page directly from this APK over the host phone's LAN.
-     * This avoids QR codes that point to the WebView-only appassets.androidplatform.net
-     * origin (which other phones cannot access) or require a GitHub Pages deployment.
      */
     private fun startPartyHttpServer() {
         if (partyHttpServer != null) return
@@ -474,28 +621,84 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
+    private fun executeGithubApiCall(method: String, urlStr: String, token: String, bodyJson: String): String {
+        return try {
+            val u = URL(urlStr)
+            if (!u.protocol.equals("https", ignoreCase = true)) return "0\n"
+            if (!u.host.equals("api.github.com", ignoreCase = true)) return "0\n"
+            val normalizedUrl = "${u.protocol}://${u.host}${u.path}"
+            if (!normalizedUrl.equals(ALLOWED_GITHUB_API_URL, ignoreCase = false)) return "0\n"
+            val upperMethod = method.uppercase(Locale.US)
+            if (upperMethod != "GET" && upperMethod != "PUT") return "0\n"
+            val conn = (u.openConnection() as HttpURLConnection).apply {
+                requestMethod = upperMethod
+                connectTimeout = 10000
+                readTimeout = 12000
+                setRequestProperty("User-Agent", "GangSamChaPartyBox/5.4.9 (Android)")
+                setRequestProperty("Accept", "application/vnd.github+json")
+                if (token.isNotBlank()) {
+                    setRequestProperty("Authorization", "Bearer ${token.trim()}")
+                }
+                if (upperMethod == "PUT") {
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                }
+            }
+            if (upperMethod == "PUT" && bodyJson.isNotEmpty()) {
+                conn.outputStream.use { os ->
+                    os.write(bodyJson.toByteArray(StandardCharsets.UTF_8))
+                }
+            }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            "$code\n$text"
+        } catch (_: Exception) {
+            "0\n"
+        }
+    }
+
     inner class AndroidBridge {
         @JavascriptInterface
-        fun getPartyJoinUrl(roomCode: String): String = partyJoinUrl(roomCode, "player.html")
+        fun getPartyJoinUrl(roomCode: String): String {
+            if (!verifyCallerOnTrustedOrigin()) return ""
+            return partyJoinUrl(roomCode, "player.html")
+        }
 
         @JavascriptInterface
         fun getPartyAssetUrl(assetPath: String): String {
+            if (!verifyCallerOnTrustedOrigin()) return ""
             val path = assetPath.trimStart('/')
             if (!path.startsWith("images/") || path.contains("..") || path.contains('\\')) return ""
             return partyJoinUrl("", path)
         }
 
         @JavascriptInterface
-        fun hasTiltSensor(): Boolean = accelSensor != null
+        fun openExternalUrl(urlStr: String): Boolean {
+            if (!verifyCallerOnTrustedOrigin()) return false
+            val uri = try { Uri.parse(urlStr) } catch (_: Exception) { return false }
+            val scheme = uri.scheme?.lowercase(Locale.US) ?: return false
+            if (scheme != "http" && scheme != "https") return false
+            openInExternalBrowser(uri)
+            return true
+        }
+
+        @JavascriptInterface
+        fun hasTiltSensor(): Boolean {
+            if (!verifyCallerOnTrustedOrigin()) return false
+            return accelSensor != null
+        }
 
         @JavascriptInterface
         fun configureTilt(deg: Double, inverted: Boolean) {
+            if (!verifyCallerOnTrustedOrigin()) return
             triggerDeg = if (deg in 12.0..60.0) deg else 28.0
             invertAxis = inverted
         }
 
         @JavascriptInterface
         fun setOrientation(mode: String) {
+            if (!verifyCallerOnTrustedOrigin()) return
             runOnUiThread {
                 requestedOrientation = if (mode.equals("landscape", ignoreCase = true)) {
                     ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -507,11 +710,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         @JavascriptInterface
         fun setImmersive(enabled: Boolean) {
+            if (!verifyCallerOnTrustedOrigin()) return
             applyImmersive(enabled)
         }
 
         @JavascriptInterface
         fun startTiltSensor(): Boolean {
+            if (!verifyCallerOnTrustedOrigin()) return false
             val s = accelSensor ?: return false
             resetCalibration()
             tiltActive = true
@@ -524,22 +729,26 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
         @JavascriptInterface
         fun stopTiltSensor() {
+            if (!verifyCallerOnTrustedOrigin()) return
             tiltActive = false
             runOnUiThread { sensorManager.unregisterListener(this@MainActivity) }
         }
 
         @JavascriptInterface
         fun recalibrateTilt() {
+            if (!verifyCallerOnTrustedOrigin()) return
             resetCalibration()
         }
 
         @JavascriptInterface
         fun vibrate(type: String) {
+            if (!verifyCallerOnTrustedOrigin()) return
             performVibrate(type)
         }
 
         @JavascriptInterface
         fun fetchJson(urlStr: String): String {
+            if (!verifyCallerOnTrustedOrigin()) return ""
             return try {
                 val u = URL(urlStr)
                 if (!u.protocol.equals("https", ignoreCase = true)) return ""
@@ -560,7 +769,43 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
 
         @JavascriptInterface
+        fun hasNativeGithubToken(): Boolean {
+            if (!verifyCallerOnTrustedOrigin()) return false
+            return !nativePrefs().getString(KEY_GITHUB_PAT, "").isNullOrBlank()
+        }
+
+        @JavascriptInterface
+        fun saveNativeGithubToken(token: String): Boolean {
+            if (!verifyCallerOnTrustedOrigin()) return false
+            val clean = token.trim()
+            if (clean.length < 15) return false
+            nativePrefs().edit().putString(KEY_GITHUB_PAT, clean).apply()
+            return true
+        }
+
+        @JavascriptInterface
+        fun clearNativeGithubToken(): Boolean {
+            if (!verifyCallerOnTrustedOrigin()) return false
+            nativePrefs().edit().remove(KEY_GITHUB_PAT).apply()
+            return true
+        }
+
+        @JavascriptInterface
+        fun githubRequestWithStoredToken(method: String, urlStr: String, bodyJson: String): String {
+            if (!verifyCallerOnTrustedOrigin()) return "0\n"
+            val stored = nativePrefs().getString(KEY_GITHUB_PAT, "") ?: ""
+            return executeGithubApiCall(method, urlStr, stored, bodyJson)
+        }
+
+        @JavascriptInterface
+        fun githubRequest(method: String, urlStr: String, token: String, bodyJson: String): String {
+            if (!verifyCallerOnTrustedOrigin()) return "0\n"
+            return executeGithubApiCall(method, urlStr, token, bodyJson)
+        }
+
+        @JavascriptInterface
         fun saveImageBase64(dataUrl: String, filename: String) {
+            if (!verifyCallerOnTrustedOrigin()) return
             try {
                 val base64Part = dataUrl.substringAfter(",", dataUrl)
                 val bytes = Base64.decode(base64Part, Base64.DEFAULT)

@@ -49,6 +49,7 @@ GSC.App = {
     this.bindLifecycle();
     this.syncAudioButtons();
     this.syncSettingsUI();
+    if (GSC.WebSwitch && typeof GSC.WebSwitch.init === 'function') GSC.WebSwitch.init();
     GSC.MascotDirector.showSplashBanter();
     GSC.MascotDirector.showLobbyBanter();
     await GSC.DeckStore.initAndMigrate();
@@ -257,6 +258,7 @@ GSC.App = {
     });
     document.getElementById('toggle-gimmicks').onclick = () => { tap(); this.state.gimmicksEnabled = !this.state.gimmicksEnabled; this.syncSetupUI(); };
     document.getElementById('btn-start-round').onclick = () => { this.state.currentRound = 1; this.launchRound(); };
+    if (document.getElementById('btn-word-preview')) document.getElementById('btn-word-preview').onclick = () => { tap(); this.launchRound(true); };
 
     // 5. Gameplay Arena
     document.getElementById('btn-force-start').onclick = () => GSC.RoundEngine.startCountdown();
@@ -312,6 +314,7 @@ GSC.App = {
     document.getElementById('song-mp3-input').onchange = (e) => GSC.SongEngine.importLocalMp3(e.target.files);
     document.getElementById('btn-song-start-quiz').onclick = () => { tap(); GSC.SongEngine.start(this.state.songLang, 'quiz', this.state.songEra); };
     document.getElementById('btn-song-start-hum').onclick = () => { tap(); GSC.SongEngine.start(this.state.songLang, 'hum', this.state.songEra); };
+    if (document.getElementById('btn-song-preview')) document.getElementById('btn-song-preview').onclick = () => { tap(); GSC.SongEngine.start(this.state.songLang, 'quiz', this.state.songEra, true); };
     // Manual hook-replay / 50:50 / reveal-artist buttons removed: the hook now auto-replays
     // at 7s and the round auto-reveals on its own timer, so a manual helper would just eat
     // into that fixed time budget.
@@ -340,6 +343,7 @@ GSC.App = {
       };
     });
     document.getElementById('btn-star-start').onclick = () => { tap(); GSC.StarEngine.start(this.state.starRegion, this.state.starRevealMode); };
+    if (document.getElementById('btn-star-preview')) document.getElementById('btn-star-preview').onclick = () => { tap(); GSC.StarEngine.start(this.state.starRegion, this.state.starRevealMode, true); };
     if (document.getElementById('btn-star-step')) document.getElementById('btn-star-step').onclick = () => GSC.StarEngine.nextRevealStep();
     document.getElementById('btn-star-done-hub').onclick = () => { tap(); this.goHub(); };
     document.getElementById('btn-star-done-again').onclick = () => { tap(); GSC.StarEngine.openSetup(); };
@@ -360,6 +364,7 @@ GSC.App = {
     document.getElementById('btn-mil-home').onclick = () => { tap(); this.goHub(); };
     document.getElementById('btn-mil-classic').onclick = () => { tap(); GSC.MillionaireEngine.start('classic'); };
     document.getElementById('btn-mil-hotseat').onclick = () => { tap(); GSC.MillionaireEngine.start('hotseat'); };
+    if (document.getElementById('btn-mil-preview')) document.getElementById('btn-mil-preview').onclick = () => { tap(); GSC.MillionaireEngine.start('classic', true); };
     // 50:50 / gang-debate / swap-question lifelines removed: every question now auto-reveals
     // on a strict 15s timer with no grace buffer, so a lifeline that takes time to resolve
     // would eat into that fixed budget.
@@ -377,6 +382,7 @@ GSC.App = {
     document.querySelectorAll('#spy-time-seg .seg-tab').forEach(b => { b.onclick = () => GSC.SpyEngine.setRoundMinutes(parseInt(b.dataset.mins, 10)); });
     document.getElementById('spy-cat-select').onchange = (e) => GSC.SpyEngine.setCategory(e.target.value);
     document.getElementById('btn-spy-start').onclick = () => { tap(); GSC.SpyEngine.start(); };
+    if (document.getElementById('btn-spy-preview')) document.getElementById('btn-spy-preview').onclick = () => { tap(); GSC.SpyEngine.startPreview(); };
     document.getElementById('btn-spy-open-room').onclick = () => { tap(); GSC.SpyEngine.openOnlineInvite(); };
     document.getElementById('btn-spy-start-online').onclick = () => { tap(); GSC.SpyEngine.startOnline(); };
     document.getElementById('btn-spy-online-force-vote').onclick = () => { tap(); GSC.SpyEngine.startOnlineVote(true); };
@@ -411,7 +417,8 @@ GSC.App = {
     // 10. Hazard Roulette (5-Theme Crocodile Dentist)
     document.getElementById('btn-haz-back').onclick = () => { tap(); this.goHub(); };
     document.getElementById('btn-haz-reset').onclick = () => { tap(); GSC.HazardEngine.startRound(); };
-    document.getElementById('btn-haz-again').onclick = () => { tap(); GSC.HazardEngine.startRound(); };
+    document.getElementById('btn-haz-again').onclick = () => { tap(); GSC.HazardEngine.startRound(false); };
+    if (document.getElementById('btn-haz-preview')) document.getElementById('btn-haz-preview').onclick = () => { tap(); GSC.HazardEngine.startRound(true); };
     document.querySelectorAll('.haz-theme-chip').forEach(b => { b.onclick = () => GSC.HazardEngine.setTheme(b.dataset.theme); });
     document.querySelectorAll('.haz-trap-chip').forEach(b => { b.onclick = () => GSC.HazardEngine.setTraps(parseInt(b.dataset.traps, 10)); });
     document.getElementById('toggle-haz-gimmick').onclick = () => GSC.HazardEngine.toggleGimmicks();
@@ -633,6 +640,10 @@ GSC.App = {
   },
   openSettings(howto = false) {
     this.syncSettingsUI();
+    if (!howto && GSC.WebSwitch) {
+      GSC.WebSwitch.syncTokenUI();
+      GSC.WebSwitch.checkStatus(false);
+    }
     document.getElementById('settings-pane').classList.toggle('hidden', howto);
     document.getElementById('howto-pane').classList.toggle('hidden', !howto);
     document.getElementById('settings-modal-title').textContent = howto ? 'วิธีเล่นทั้ง 6 เกม' : 'ตั้งค่าเกม & Gyroscope';
@@ -684,14 +695,17 @@ GSC.App = {
     const tg = document.getElementById('toggle-gimmicks'); tg.classList.toggle('on', this.state.gimmicksEnabled); tg.setAttribute('aria-checked', String(this.state.gimmicksEnabled));
   },
 
-  launchRound() {
+  launchRound(isPreview = false) {
     const deck = this.state.selectedDeck; if (!deck || !deck.words || !deck.words.length) return GSC.UI.toast('หมวดนี้ยังไม่มีคำศัพท์นะ!');
     const isRematch = this.nextIsRematch; this.nextIsRematch = false;
     const curP = this.party.players[this.party.activeIdx % this.party.players.length];
     GSC.RoundEngine.start({
       deck, durationSec: this.state.durationSec, mode: this.state.mode, controlMode: this.state.controlMode,
       gimmicksEnabled: this.state.gimmicksEnabled,
-      roundLabel: `รอบ ${this.state.currentRound}/${this.state.roundsTotal}`, playerLabel: curP.name, isRematch,
+      roundLabel: `รอบ ${this.state.currentRound}/${this.state.roundsTotal}`,
+      playerLabel: isPreview ? '🧪 โหมดทดลอง' : curP.name,
+      isRematch,
+      isPreview: !!isPreview,
       onFinish: (res) => this.handleRoundFinished(res)
     });
   },
@@ -699,6 +713,11 @@ GSC.App = {
   handleRoundFinished(res) {
     if (res.aborted && res.records.length === 0) { this.goHub(); return; }
     GSC.AudioEngine.playFinish(); GSC.VfxEngine.burst(80); GSC.VfxEngine.pulseRing('#ffbd12');
+    if (res.isPreview) {
+      this.lastSummary = { ...res, teamIdx: -1, teamName: '🧪 โหมดทดลอง (ไม่เก็บคะแนน)', titleStamp: '' };
+      GSC.SceneManager.go('summary'); this.renderSummary(true);
+      return;
+    }
     const teamIdx = this.party.players.length ? (this.party.activeIdx % this.party.players.length) : -1;
     const cur = GSC.PartyStore.addPoints(this.party, res.score, true);
     this.settings.nightGames += 1; this.settings.nightCorrect += res.correctCount; this.settings.nightPasses += res.passCount;
@@ -713,10 +732,10 @@ GSC.App = {
     s.correctCount = s.records.filter(r => r.isCorrect).length;
     s.passCount = s.records.filter(r => !r.isCorrect).length;
     s.score = s.records.reduce((acc, r) => acc + (r.isCorrect ? (r.points || 10) : 0), 0);
-    let stamp = s.potatoExploded ? '💣 ตู้มมม! ระเบิดลงคาหน้าผาก!' : (s.correctCount >= 10 ? 'ตัวมัมใบ้เทพ!' : (s.correctCount >= 6 ? 'ปาร์ตี้ไฟลุก!' : 'เคมีเข้าขากันสุด ๆ'));
+    let stamp = s.isPreview ? '🧪 จบการทดลอง 1 คำ (ไม่เก็บคะแนน)' : (s.potatoExploded ? '💣 ตู้มมม! ระเบิดลงคาหน้าผาก!' : (s.correctCount >= 10 ? 'ตัวมัมใบ้เทพ!' : (s.correctCount >= 6 ? 'ปาร์ตี้ไฟลุก!' : 'เคมีเข้าขากันสุด ๆ')));
     s.titleStamp = stamp;
     document.getElementById('sum-title-stamp').textContent = stamp;
-    document.getElementById('sum-score').textContent = String(s.score);
+    document.getElementById('sum-score').textContent = s.isPreview ? 'ทดลอง' : String(s.score);
     document.getElementById('sum-deck-meta').textContent = s.teamName ? `${s.teamName} • หมวด: ${s.deckTitle}` : `หมวด: ${s.deckTitle}`;
     const tuPill = document.getElementById('sum-timeup-pill');
     if (s.timeUp) {
@@ -738,6 +757,7 @@ GSC.App = {
       listEl.innerHTML = s.records.map((r, i) => `<div class="recap-item ${r.isCorrect ? 'correct' : 'pass'}" data-idx="${i}"><div class="recap-left"><img src="${r.word.customImg || r.word.img || 'images/ui/icon_star.webp'}" alt="" /><span style="font-weight:800;font-size:0.86rem;">${r.word.text}</span></div><span class="recap-pill">${r.isCorrect ? `ถูก +${r.points || 10}` : 'ข้าม'}</span></div>`).join('');
       listEl.querySelectorAll('.recap-item').forEach(row => {
         row.onclick = () => {
+          if (s.isPreview) return;
           GSC.AudioEngine.playTap();
           const rec = s.records[parseInt(row.dataset.idx, 10)]; const prevPts = rec.isCorrect ? (rec.points || 10) : 0;
           const unitPts = rec.basePoints || (rec.gimmick === 'BOSS' ? 30 : 10);
