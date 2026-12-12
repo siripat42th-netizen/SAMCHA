@@ -78,7 +78,6 @@ GSC.MascotDirector = {
       <div class="collab-stage-card${compact}">
         <div class="collab-stage-head">
           <span class="collab-badge">${badge}</span>
-          <span class="collab-vs-tag">${nameA} × ${nameB}</span>
         </div>
         <div class="collab-duet-grid">
           <div class="collab-side side-a" data-speaker="${idA}">

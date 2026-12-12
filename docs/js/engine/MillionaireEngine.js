@@ -241,10 +241,7 @@ GSC.MillionaireEngine = {
     });
 
     const factBox = document.getElementById('mil-fact-box');
-    if (factBox && this.currentQ.fact) {
-      factBox.textContent = `💡 ${this.currentQ.fact}`;
-      factBox.classList.remove('hidden');
-    }
+    if (factBox) factBox.classList.add('hidden');
 
     if (hostCorrect) {
       this.correctCount++;
@@ -271,7 +268,7 @@ GSC.MillionaireEngine = {
     if (safeEl) safeEl.textContent = `สะสมถูก: ${this.correctCount} ข้อ (${this.earnedPrize.toLocaleString()} ฿)`;
 
     // Always advance smoothly to the next question — zero elimination!
-    const delayMs = this.currentQ.fact ? 2100 : 1450;
+    const delayMs = 1450;
     this.step++;
     if (this.mode === 'hotseat' && this.hotseatSurvivors.length) {
       this.hotseatTurnIdx = (this.hotseatTurnIdx + 1) % this.hotseatSurvivors.length;

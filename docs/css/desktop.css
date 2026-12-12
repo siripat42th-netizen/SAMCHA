@@ -1191,3 +1191,100 @@ body.gsc-win .song-reveal-top,
 body.gsc-win .star-reveal-banner,
 body.gsc-win .collab-stage-head { font-size: 16px !important; line-height: 1.42; }
 body.gsc-win .word-main-text { line-height: 1.3; padding-top: 4px; }
+
+
+/* === v5.5.1 Desktop Orb Icon Symmetry === */
+body.gsc-win .orb-btn .orb-ico { width: 24px; height: 24px; }
+
+
+/* === v5.5.2 GITPAGE & DESKTOP FULL SYNC === */
+@media (min-width: 900px) {
+  #scene-hub .hub-game-card,
+  #scene-hub .hub-game-card.span-2 {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: center !important;
+    gap: 10px !important;
+  }
+  #scene-hub .hub-game-card .hg-ico {
+    margin: 0 auto 2px auto !important;
+  }
+  #scene-hub .hub-game-card > div:not(.hg-ico) {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  #scene-hub .hg-tag {
+    align-self: center !important;
+    margin-top: 4px !important;
+  }
+  #scene-lobby .deck-tile,
+  #scene-lobby .deck-tile.featured {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: center !important;
+    gap: 8px !important;
+  }
+  #scene-lobby .deck-thumb,
+  #scene-lobby .deck-tile.featured .deck-thumb {
+    margin: 0 auto !important;
+  }
+  #scene-lobby .deck-pills {
+    justify-content: center !important;
+  }
+  .orb-btn .orb-ico {
+    width: 22px;
+    height: 22px;
+  }
+  .word-hint-countdown {
+    font-size: 0.86rem;
+    padding: 5px 14px;
+    gap: 8px;
+  }
+  .word-hint-cd-track {
+    width: 68px;
+    height: 7px;
+  }
+  .hint-strip.auto-revealed {
+    font-size: 1rem;
+    padding: 9px 18px;
+  }
+  .gsc-live-timer {
+    top: 74px;
+  }
+  body.has-live-timer #mil-play-pane,
+  body.has-live-timer #song-quiz-pane,
+  body.has-live-timer #star-play-pane {
+    padding-top: 64px;
+  }
+}
+
+body.gsc-win #scene-hub .hub-game-card,
+body.gsc-win #scene-hub .hub-game-card.span-2 {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: center !important;
+  gap: 8px !important;
+}
+body.gsc-win #scene-hub .hub-game-card > div:last-child {
+  align-items: center !important;
+  gap: 5px;
+}
+body.gsc-win #scene-hub .hg-tag {
+  align-self: center !important;
+  margin-top: 4px !important;
+}
+body.gsc-win .mil-count-btn {
+  min-height: 64px;
+}
+body.gsc-win .mil-count-btn .mcb-num {
+  font-size: 1.15rem;
+}
+body.gsc-win .collab-stage-head {
+  justify-content: center !important;
+}

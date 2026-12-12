@@ -1150,3 +1150,88 @@
   color: #fef08a !important;
   background: rgba(217, 119, 6, 0.28) !important;
 }
+
+
+/* === v5.5.1 UPGRADES: Hub Card Top-Align, Clean Mil Studio Top, Centered Collab Head, Symmetrical Badges === */
+.hub-game-card:not(.span-2) {
+  justify-content: flex-start;
+  gap: 9px;
+}
+.hub-game-card:not(.span-2) > div:not(.hg-ico) {
+  gap: 4px;
+}
+.quiz-choice-btn .qc-badge,
+.team-avi-btn,
+.team-avi-edit-dot {
+  padding: 0;
+  line-height: 1;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.mil-studio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+}
+.mil-top-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.mil-step-pill {
+  background: linear-gradient(180deg, rgba(255, 226, 112, 0.28), rgba(245, 158, 11, 0.24));
+  border-color: rgba(255, 212, 59, 0.72);
+  color: #fff69e;
+  font-size: 0.8rem;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+.mil-cat-pill {
+  font-size: 0.76rem;
+  padding: 3px 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mil-top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.mil-prize-big {
+  font-size: 1.28rem;
+  line-height: 1.15;
+}
+.mil-safe-line {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.collab-stage-head {
+  justify-content: center;
+  text-align: center;
+}
+
+
+/* === v5.5.2 Symmetrical Song Category Grid (All on top, 2x2 genres below) === */
+#song-lang-seg {
+  grid-template-columns: repeat(2, 1fr);
+}
+#song-lang-seg .seg-tab[data-lang="all"] {
+  grid-column: 1 / -1;
+}

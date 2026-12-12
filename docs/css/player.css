@@ -675,3 +675,12 @@ html, body {
   display: inline-block;
   margin-right: 3px;
 }
+
+
+/* === v5.5.1 Player Button Symmetry === */
+.p-top-mute-btn {
+  padding: 0 10px;
+  line-height: 1;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}

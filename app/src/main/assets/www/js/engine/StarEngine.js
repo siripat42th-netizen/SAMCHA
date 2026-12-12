@@ -658,8 +658,7 @@ GSC.StarEngine = {
     document.getElementById('star-score').textContent = this.isPreview ? '🧪 ไม่เก็บคะแนน' : `คะแนน: ${this.score}`;
     const revBox = document.getElementById('star-reveal-banner');
     if (revBox) {
-      const prefix = hostPicked ? (ok ? '✅ พิธีกรตอบถูก!' : '❌ พิธีกรพลาดไปนิด!') : '✨ เฉลย!';
-      revBox.textContent = `${prefix} ${star.name} (${star.enName}) — ${star.role}`;
+      revBox.textContent = `✨ เฉลย: ${star.name}`;
       revBox.classList.remove('hidden');
     }
     this._nextTimer = setTimeout(() => { this._nextTimer = null; this.idx++; this.renderStar(); }, 1650);

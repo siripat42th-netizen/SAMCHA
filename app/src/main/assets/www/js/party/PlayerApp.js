@@ -86,6 +86,11 @@
   // canvas with smoothing off so it reads as big flat mosaic blocks, not a CSS blur.
   const PIXEL_RES_STEPS = [22, 38, 64, 118];
   const WAIT_MASCOTS = ['images/mascots/green_idle.png', 'images/mascots/yellow_idle.png', 'images/mascots/pink_idle.png'];
+  const MASCOT_COLORS = ['green', 'yellow', 'pink'];
+  const pickRandomMascot = (mood = 'idle') => {
+    const c = MASCOT_COLORS[Math.floor(Math.random() * MASCOT_COLORS.length)];
+    return `images/mascots/${c}_${mood}.png`;
+  };
   const randomizeWaitMascot = () => {
     const img = $('p-wait-mascot');
     if (!img) return;
@@ -834,7 +839,7 @@
     // player out of the climb (set by PartyScoring.revealCurrentRound) - say so plainly
     // instead of the normal "ตอบผิด" wording, since here it also means no more questions.
     const justEliminated = false;
-    $('p-res-mascot').src = ok ? 'images/mascots/yellow_cheer.png' : 'images/mascots/pink_shock.png';
+    $('p-res-mascot').src = pickRandomMascot(ok ? 'cheer' : 'shock');
     $('p-res-title').textContent = ok
       ? '🎉 ตอบถูกต้อง!'
       : (justEliminated ? '💥 ตกรอบแล้ว!' : (me.answered ? '😅 พลาดไปนิดเดียว!' : '⏱ ไม่ได้ส่งคำตอบข้อนี้'));
@@ -849,8 +854,9 @@
     const bdWrap = $('p-breakdown');
     bdWrap.innerHTML = '';
     if (!isPrev) {
+      const baseLbl = bd.listenRound ? `ฐานถูก (รอบ ${bd.listenRound})` : 'ฐานถูก';
       [
-        { label: 'ฐานถูก', val: `+${Number(bd.base || 0)}` },
+        { label: baseLbl, val: `+${Number(bd.base || 0)}` },
         { label: 'โบนัสความเร็ว', val: `+${Number(bd.speed || 0)}` },
         { label: `คอมโบ ${me.streak ? `x${me.streak}` : ''}`, val: `+${Number(bd.streakBonus || 0)}` }
       ].forEach(item => {
@@ -910,7 +916,7 @@
 
   const showAwards = (msg) => {
     stopTimer();
-    $('p-res-mascot').src = 'images/mascots/green_cheer.png';
+    $('p-res-mascot').src = pickRandomMascot('cheer');
     $('p-res-title').textContent = '🏆 ประกาศผลผู้ชนะแล้ว!';
     $('p-res-title').style.color = '#fff69e';
     $('p-res-gain').textContent = `${state.score.toLocaleString()} แต้ม`;
@@ -929,7 +935,8 @@
     updateTopbar();
     const spyPhaseLbl = pub.phase === 'lobby' ? 'รอเริ่มเกม' : (pub.phase === 'questions' ? 'ช่วงถามคำถาม' : (pub.phase === 'vote' ? 'ลงคะแนน' : 'สรุปผล'));
     $('p-spy-phase').textContent = pub.isPreview ? `🧪 ทดลอง • ${spyPhaseLbl}` : spyPhaseLbl;
-    $('p-spy-role').textContent = card ? (card.isSpy ? '🕵️ คุณคือสายลับ!' : `🎭 ${card.roleTitle || 'พลเมือง'}`) : 'กำลังรอพิธีกรแจกบทบาท…';
+    if (card && card.isSpy) $('p-spy-role').innerHTML = '<img class="spy-cat-emo" src="images/ui/spy_cat_06.webp" alt="" /> คุณคือสายลับ!';
+    else $('p-spy-role').textContent = card ? `🎭 ${card.roleTitle || 'พลเมือง'}` : 'กำลังรอพิธีกรแจกบทบาท…';
     $('p-spy-location').textContent = card && !card.isSpy && card.location ? `${card.location.icon || '📍'} ${card.location.name}` : (card && card.isSpy ? 'สถานที่ลับคือความลับ — จับคำใบ้จากเพื่อนให้ได้' : '');
 
     const participants = Array.isArray(pub.participants) ? pub.participants : [];

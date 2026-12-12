@@ -560,3 +560,48 @@ body.vfx-boss .stage-layer {
 .web-switch-key-input-row input { flex: 1; min-width: 0; font-size: 0.84rem; }
 .web-switch-shortcut-btn.is-web-on { box-shadow: 0 0 0 2px rgba(128, 255, 159, 0.55); }
 .web-switch-shortcut-btn.is-web-off { box-shadow: 0 0 0 2px rgba(255, 95, 130, 0.8); background: rgba(232, 25, 72, 0.35) !important; }
+
+
+/* === v5.5.1 GLOBAL CIRCULAR BUTTON SYMMETRY === */
+.orb-btn {
+  padding: 0;
+  line-height: 1;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.orb-btn .orb-ico {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+}
+.orb-btn.is-muted {
+  opacity: 0.72;
+  color: #fda4af;
+}
+.hub-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.hub-top-actions .orb-btn {
+  width: 42px;
+  height: 42px;
+  font-size: 1.05rem;
+}
+.web-switch-shortcut-btn.is-web-on {
+  border-color: #80ff9f !important;
+  color: #80ff9f;
+  box-shadow: 0 4px 0 #10052b, 0 8px 18px rgba(0, 0, 0, 0.48), inset 0 2px 2px rgba(255, 255, 255, 0.38), inset 0 0 10px rgba(128, 255, 159, 0.28) !important;
+}
+.web-switch-shortcut-btn.is-web-off {
+  border-color: #ff5f82 !important;
+  color: #ffb4c4;
+  background: linear-gradient(180deg, #7f1d3a 0%, #3b0a1a 100%) !important;
+  box-shadow: 0 4px 0 #10052b, 0 8px 18px rgba(0, 0, 0, 0.48), inset 0 2px 2px rgba(255, 255, 255, 0.32), inset 0 0 10px rgba(255, 95, 130, 0.35) !important;
+}

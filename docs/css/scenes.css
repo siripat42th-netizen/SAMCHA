@@ -1286,3 +1286,18 @@
   display: inline-block;
   font-size: 1rem;
 }
+
+
+/* === v5.5.1 CIRCULAR BUTTON SYMMETRY (step-orb, medallion-orb, play-badge) === */
+.step-orb,
+.medallion-orb,
+.play-badge-tri {
+  padding: 0;
+  line-height: 1;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

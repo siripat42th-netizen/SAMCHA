@@ -670,15 +670,17 @@ GSC.PartyHostOverlay = {
           color: #ffe2ea !important;
         }
       </style>
-      <div class="gsc-live-timer hidden" id="gsc-live-timer" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;pointer-events:none;display:flex;flex-direction:column;align-items:center;">
-        <div class="gsc-live-timer-ring-wrap" id="gsc-live-timer-ring-wrap" style="position:relative;width:104px;height:104px;filter:drop-shadow(0 6px 20px rgba(0,0,0,0.5));">
-          <svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(-90deg);">
-            <circle cx="50" cy="50" r="44" fill="rgba(10,4,28,0.78)" stroke="rgba(255,255,255,0.14)" stroke-width="7"></circle>
-            <circle id="gsc-live-timer-ring" cx="50" cy="50" r="44" fill="none" stroke="#38e8ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0" style="transition:stroke-dashoffset 0.15s linear, stroke 0.25s ease;"></circle>
+      <div class="gsc-live-timer hidden" id="gsc-live-timer">
+        <div class="gsc-live-timer-ring-wrap" id="gsc-live-timer-ring-wrap">
+          <svg viewBox="0 0 100 100" class="gsc-live-timer-svg">
+            <circle cx="50" cy="50" r="44" fill="rgba(12,6,34,0.86)" stroke="rgba(255,255,255,0.16)" stroke-width="6"></circle>
+            <circle id="gsc-live-timer-ring" cx="50" cy="50" r="44" fill="none" stroke="#38e8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0" style="transition:stroke-dashoffset 0.15s linear, stroke 0.25s ease;"></circle>
           </svg>
-          <div id="gsc-live-timer-num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:2.15rem;color:#fff69e;text-shadow:0 2px 8px rgba(0,0,0,0.55);transition:color 0.25s ease;">--</div>
+          <div class="gsc-live-timer-core">
+            <span id="gsc-live-timer-num">--</span>
+            <small id="gsc-live-timer-label">วินาที</small>
+          </div>
         </div>
-        <div id="gsc-live-timer-label" style="margin-top:3px;text-align:center;font-weight:900;font-size:0.74rem;letter-spacing:0.03em;color:#fff69e;background:rgba(20,8,50,0.82);padding:3px 15px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);">⏱ เวลานับถอยหลัง</div>
       </div>
 
       <button class="gsc-party-fab" id="gsc-party-fab" type="button" title="เปิดแถบคะแนนงานเลี้ยงและคิวอาร์โค้ด (ลากย้ายซ้าย-ขวาได้)">
@@ -1138,7 +1140,7 @@ GSC.PartyHostOverlay = {
   startRoundTicker() {
     if (this._roundTickId) clearInterval(this._roundTickId);
     const liveBar = document.getElementById('gsc-live-timer');
-    if (liveBar && !this.showActive) liveBar.classList.remove('hidden');
+    if (liveBar && !this.showActive) { liveBar.classList.remove('hidden'); document.body.classList.add('has-live-timer'); }
     this._lastUrgentTickSec = null;
     const LIVE_RING_CIRC = 276.46;
     this._roundTickId = setInterval(() => {
@@ -1146,7 +1148,7 @@ GSC.PartyHostOverlay = {
       if (!r || r.status === 'revealed') {
         clearInterval(this._roundTickId);
         this._roundTickId = null;
-        if (liveBar) liveBar.classList.add('hidden');
+        if (liveBar) liveBar.classList.add('hidden'); document.body.classList.remove('has-live-timer');
         return;
       }
       if (r.status === 'paused') return;
@@ -1177,7 +1179,7 @@ GSC.PartyHostOverlay = {
         }
         if (numEl) numEl.textContent = remain > 0 ? String(sec) : '⏳';
         if (wrapEl) wrapEl.classList.toggle('gsc-urgent', urgent);
-        if (labelEl) labelEl.textContent = remain > 0 ? '⏱ เวลานับถอยหลัง' : '⏳ กำลังเฉลย...';
+        if (labelEl) labelEl.textContent = remain > 0 ? 'วินาที' : 'เฉลย';
         if (urgent && sec !== this._lastUrgentTickSec) {
           this._lastUrgentTickSec = sec;
           if (GSC.AudioEngine && GSC.AudioEngine.playTick) GSC.AudioEngine.playTick(true);
@@ -1239,7 +1241,7 @@ GSC.PartyHostOverlay = {
     });
     const factEl = document.getElementById('gpm-show-fact');
     if (factEl) {
-      factEl.textContent = q && q.fact ? `💡 เฉลย: ${summary.correctText} — ${q.fact}` : `✅ เฉลยที่ถูกต้อง: ${summary.correctText}`;
+      factEl.textContent = `✅ เฉลย: ${summary.correctText}`;
       factEl.classList.remove('hidden');
     }
     const nextBtn = document.getElementById('gpm-show-next');
@@ -1266,7 +1268,7 @@ GSC.PartyHostOverlay = {
     if (!summary) return;
     if (this._roundTickId) { clearInterval(this._roundTickId); this._roundTickId = null; }
     const liveBar = document.getElementById('gsc-live-timer');
-    if (liveBar) liveBar.classList.add('hidden');
+    if (liveBar) liveBar.classList.add('hidden'); document.body.classList.remove('has-live-timer');
     const liveWrap = document.getElementById('gsc-live-timer-ring-wrap');
     if (liveWrap) liveWrap.classList.remove('gsc-urgent');
     this._lastUrgentTickSec = null;
