@@ -1,14 +1,14 @@
 /* ============================================================================
-   ENGINE/SPYENGINE.JS — Game #6 จับโป๊ะสายลับ: SPYFALL EDITION!
+   ENGINE/SPYENGINE.JS — Game #6 จ้อจี้ (จับโป๊ะสายลับ)
    36 Locations × 8 Unique Roles • Hold-to-Peek 0.8s Curtain • Location Checklist
-   Authentic Spyfall Mechanics: Q&A Timer, Vote Accusation, Spy Location Guess!
+   จ้อจี้ Mechanics: Q&A Timer, Vote Accusation, Spy Location Guess!
    ============================================================================ */
 window.GSC = window.GSC || {};
 
 GSC.SpyEngine = {
   HOLD_MS: 800,
   spyCount: 1,
-  roundMinutes: 8,
+  roundMinutes: 5,
   selectedPack: 'all',
   players: [],
   activePool: [],
@@ -16,7 +16,7 @@ GSC.SpyEngine = {
   crossedLocations: new Set(),
   peekIdx: 0,
   peekRevealed: false,
-  remainSec: 480,
+  remainSec: 300,
   timerPaused: false,
   _timer: null,
   _holdRaf: null,
@@ -63,7 +63,7 @@ GSC.SpyEngine = {
   renderCollabHost(custom = null) {
     if (!GSC.MascotDirector) return;
     const data = custom || GSC.MascotDirector.pickCollab('spy_host');
-    GSC.MascotDirector.renderCollabStage('spy-collab-host', data, { badge: '🕵️ คู่หูพิธีกร Spyfall', compact: true });
+    GSC.MascotDirector.renderCollabStage('spy-collab-host', data, { badge: '<img class="spy-cat-emo" src="images/ui/spy_cat_02.webp" alt="" /> คู่หูพิธีกรจ้อจี้', compact: true });
   },
 
   showPanel(panel) {
@@ -112,7 +112,7 @@ GSC.SpyEngine = {
     if (packSel && !packSel.dataset.ready) {
       const all = GSC.SPYFALL_LOCATIONS || [];
       packSel.innerHTML = [
-        `<option value="all">🌟 รวมทุกสถานที่ Spyfall (${all.length} สถานที่)</option>`,
+        `<option value="all">🌟 รวมทุกสถานที่จ้อจี้ (${all.length} สถานที่)</option>`,
         `<option value="thai">🇹🇭 สถานที่ฮิตเมืองไทย (${all.filter(l=>l.pack==='thai').length} สถานที่)</option>`,
         `<option value="classic">🏙️ อาชีพ & สถานที่ประจำวัน (${all.filter(l=>l.pack==='classic').length} สถานที่)</option>`,
         `<option value="fun">🎢 ท่องเที่ยว ปาร์ตี้ & แฟนตาซี (${all.filter(l=>l.pack==='fun').length} สถานที่)</option>`
@@ -129,7 +129,7 @@ GSC.SpyEngine = {
   },
 
   setRoundMinutes(m) {
-    this.roundMinutes = Math.max(3, Math.min(12, m || 8));
+    this.roundMinutes = [3, 5, 10].includes(Number(m)) ? Number(m) : 5;
     GSC.AudioEngine.playTap();
     this.syncSetupUI();
   },
@@ -140,7 +140,7 @@ GSC.SpyEngine = {
 
   start(isPreview = false) {
     this.isPreview = !!isPreview;
-    // If 3+ players are already connected online via QR, launch Spyfall Online directly so
+    // If 3+ players are already connected online via QR, launch จ้อจี้ Online directly so
     // every player gets their private role/location card on their own phone!
     const overlay = GSC.PartyHostOverlay;
     const S = GSC.PartyScoring;
@@ -196,7 +196,7 @@ GSC.SpyEngine = {
     if (!p) return this.startDiscussion();
     this.peekRevealed = false;
     document.getElementById('spy-peek-progress').textContent = `ส่งเครื่องให้คนที่ ${this.peekIdx + 1} / ${this.players.length}`;
-    document.getElementById('spy-peek-cat').textContent = `Spyfall • ${this.activePool.length} สถานที่`;
+    document.getElementById('spy-peek-cat').innerHTML = `<img class="spy-cat-emo" src="images/ui/spy_cat_06.webp" alt="" /> จ้อจี้ • ${this.activePool.length} สถานที่`;
     document.getElementById('spy-peek-player').textContent = p.name;
     const avi = document.getElementById('spy-peek-avi');
     if (avi) avi.src = p.avatar;
@@ -287,7 +287,7 @@ GSC.SpyEngine = {
     if (btnNext) {
       btnNext.textContent = this.peekIdx + 1 < this.players.length
         ? '🔒 ซ่อนการ์ด & ส่งให้คนต่อไป ▶'
-        : '🔒 ซ่อนการ์ด & เริ่มเกม Spyfall! 🕵️';
+        : '🔒 ซ่อนการ์ด & เริ่มเกมจ้อจี้!';
       btnNext.classList.remove('hidden');
     }
   },
@@ -303,7 +303,7 @@ GSC.SpyEngine = {
     this.stopTimer();
     this.showPanel('discuss');
     const starter = this.players[Math.floor(Math.random() * this.players.length)];
-    document.getElementById('spy-round-pill').textContent = `🕵️ Spyfall • ${this.players.length} คน (สายลับ ${this.players.filter(p=>p.isSpy).length})`;
+    document.getElementById('spy-round-pill').innerHTML = `<img class="spy-cat-emo" src="images/ui/spy_cat_03.webp" alt="" /> จ้อจี้ • ${this.players.length} คน (สายลับ ${this.players.filter(p=>p.isSpy).length})`;
     document.getElementById('spy-starter-banner').textContent = `🎤 คนเปิดคำถามแรก: ${starter.name} — เลือกถามเพื่อนคนไหนก็ได้ 1 คำถาม แล้วคนที่ตอบจะได้ถามคนถัดไป!`;
     this.showRandomSampleQuestion();
     this.renderLocationChecklist();
@@ -319,7 +319,7 @@ GSC.SpyEngine = {
       if (this.remainSec === 0) {
         this.stopTimer();
         GSC.AudioEngine.playBuzzer();
-        GSC.UI.toast('⏰ หมดเวลา Spyfall แล้ว! ต้องโหวตจับสายลับทันที!');
+        GSC.UI.toast('⏰ หมดเวลาจ้อจี้แล้ว! ต้องโหวตจับสายลับทันที!');
       }
     }, 1000);
   },
@@ -336,7 +336,7 @@ GSC.SpyEngine = {
     const el = document.getElementById('spy-sample-q');
     if (!el || !qs.length) return;
     const pick = qs[Math.floor(Math.random() * qs.length)];
-    el.textContent = `💡 ตัวอย่างคำถาม Spyfall: "${pick}"`;
+    el.textContent = `💡 ตัวอย่างคำถามจ้อจี้: "${pick}"`;
   },
 
   renderLocationChecklist() {
@@ -398,13 +398,13 @@ GSC.SpyEngine = {
     if (!target) return;
 
     if (target.isSpy) {
-      // Authentic Spyfall rule: Caught spy gets ONE final chance to guess the location!
+      // จ้อจี้ rule: Caught spy gets ONE final chance to guess the location!
       this._caughtSpyName = target.name;
       GSC.AudioEngine.playCorrect(3);
       GSC.VfxEngine.burst(38);
       this.renderCollabHost({
         a: 'pink', b: 'green', mA: 'cheer', mB: 'shock',
-        lA: `จับตัว ${target.name} ได้แล้ว!! แต่ตามกติกา Spyfall สายลับได้สิทธิ์ทายสถานที่ 1 ครั้งสุดท้าย!`,
+        lA: `จับตัว ${target.name} ได้แล้ว!! แต่ตามกติกาจ้อจี้ สายลับได้สิทธิ์ทายสถานที่ 1 ครั้งสุดท้าย!`,
         lB: `เห้ยยย ลุ้นตัวโก่ง! ถ้า ${target.name} ทายถูกพลิกชนะเลยนะ!`
       });
       this.openSpyGuess(true);
@@ -468,11 +468,11 @@ GSC.SpyEngine = {
     const listEl = document.getElementById('spy-done-roles');
 
     if (winner === 'civilian') {
-      titleEl.textContent = '🏆 ฝ่ายชาวบ้านชนะ Spyfall!';
+      titleEl.innerHTML = '<img class="spy-cat-emo lg" src="images/ui/spy_cat_09.webp" alt="" /> ฝ่ายชาวบ้านชนะจ้อจี้!';
       metaEl.textContent = `${reasonText} • ชาวบ้านรับ +80 แต้มเข้าศึกคืนนี้!`;
       if (GSC.MascotDirector) GSC.MascotDirector.react('cheer', 'pink');
     } else {
-      titleEl.textContent = '🕵️ ฝ่ายสายลับชนะ Spyfall!';
+      titleEl.innerHTML = '<img class="spy-cat-emo lg" src="images/ui/spy_cat_06.webp" alt="" /> ฝ่ายสายลับชนะจ้อจี้!';
       metaEl.textContent = `${reasonText} • สายลับ (${spies.map(s=>s.name).join(', ')}) รับ +100 แต้ม!`;
       if (GSC.MascotDirector) GSC.MascotDirector.react('shock', 'pink');
     }
@@ -509,13 +509,13 @@ GSC.SpyEngine = {
   },
 
   resetOnlineSession() {
-    // Tell connected guests to leave the old Spyfall screen and clear their private card.
+    // Tell connected guests to leave the old จ้อจี้ screen and clear their private card.
     const overlay = GSC.PartyHostOverlay;
     if (this.onlineInviteActive && overlay && overlay.transport) {
       this.onlinePlayerIds.forEach(pid => overlay.transport.sendTo(pid, {
         type: 'spy_closed', roomCode: overlay.roomCode,
         hostSessionId: overlay.hostSessionId,
-        message: 'พิธีกรกลับสู่หน้าตั้งค่า Spyfall แล้ว'
+        message: 'พิธีกรกลับสู่หน้าตั้งค่าจ้อจี้แล้ว'
       }));
     }
     this.onlineInviteActive = false;
@@ -546,7 +546,7 @@ GSC.SpyEngine = {
     const maxSel = document.getElementById('spy-online-max');
     this.onlineMaxPlayers = Math.max(3, Math.min(8, parseInt(maxSel && maxSel.value, 10) || 8));
     this.onlineInviteActive = true;
-    // Players who are already connected to this room can enter the fresh Spyfall lobby
+    // Players who are already connected to this room can enter the fresh จ้อจี้ lobby
     // without scanning again. The configured capacity is still enforced.
     this.onlinePlayerIds = Object.values((GSC.PartyScoring && GSC.PartyScoring.state.players) || {})
       .filter(p => p && p.online && p.id && p.id !== 'host_player')
@@ -557,7 +557,7 @@ GSC.SpyEngine = {
     overlay.refreshQrVisuals();
     overlay.toggleQrModal(true);
     this.broadcastOnlineState();
-    GSC.UI.toast(`เปิดห้อง Spyfall แล้ว • จำกัด ${this.onlineMaxPlayers} คน`);
+    GSC.UI.toast(`เปิดห้องจ้อจี้แล้ว • จำกัด ${this.onlineMaxPlayers} คน`);
     return true;
   },
 
@@ -571,8 +571,8 @@ GSC.SpyEngine = {
   },
 
   getOnlineJoinRejectMessage() {
-    if (this.onlineRound && this.onlineRound.phase !== 'lobby') return 'เกม Spyfall เริ่มแล้ว ปิดรับผู้เล่นใหม่ในรอบนี้';
-    return `ห้อง Spyfall เต็มแล้ว (${this.onlinePlayerIds.length}/${this.onlineMaxPlayers} คน) รอรอบถัดไปนะ`;
+    if (this.onlineRound && this.onlineRound.phase !== 'lobby') return 'เกมจ้อจี้เริ่มแล้ว ปิดรับผู้เล่นใหม่ในรอบนี้';
+    return `ห้องจ้อจี้เต็มแล้ว (${this.onlinePlayerIds.length}/${this.onlineMaxPlayers} คน) รอรอบถัดไปนะ`;
   },
 
   registerOnlinePlayer(player) {
@@ -704,7 +704,7 @@ GSC.SpyEngine = {
       GSC.UI.toast('เปิดห้องและเชิญผู้เล่นก่อนเริ่มเกม'); return false;
     }
     if (this.onlineRound && this.onlineRound.phase !== 'lobby') {
-      GSC.UI.toast('เกม Spyfall รอบนี้เริ่มไปแล้ว'); return false;
+      GSC.UI.toast('เกมจ้อจี้รอบนี้เริ่มไปแล้ว'); return false;
     }
     const S = GSC.PartyScoring;
     const remoteParticipants = this.onlinePlayerIds
@@ -767,7 +767,7 @@ GSC.SpyEngine = {
         });
       }
     });
-    GSC.UI.toast(`เริ่ม Spyfall ออนไลน์แล้ว • ${players.length} คน • มีสายลับ ${onlineSpyCount} คน`);
+    GSC.UI.toast(`เริ่มจ้อจี้ออนไลน์แล้ว • ${players.length} คน • มีสายลับ ${onlineSpyCount} คน`);
     return true;
   },
 
@@ -788,7 +788,7 @@ GSC.SpyEngine = {
     if (progress) progress.textContent = r.phase === 'questions' ? `${asked} / ${r.players.length} คำถาม` : `${r.votes ? Object.keys(r.votes).length : 0} / ${r.players.length} โหวต`;
     if (current) {
       const p = r.players.find(x => x.id === r.currentTurnId);
-      current.textContent = r.phase === 'questions' ? (p ? `🎤 ถึงคิว ${p.name} ถามคำถาม 1 ข้อ` : 'ทุกคนถามครบแล้ว') : (r.phase === 'vote' ? '🗳️ ทุกคนเลือกผู้ต้องสงสัยบนหน้า Player' : '🏆 จบรอบ Spyfall');
+      current.textContent = r.phase === 'questions' ? (p ? `🎤 ถึงคิว ${p.name} ถามคำถาม 1 ข้อ` : 'ทุกคนถามครบแล้ว') : (r.phase === 'vote' ? '🗳️ ทุกคนเลือกผู้ต้องสงสัยบนหน้า Player' : '🏆 จบรอบจ้อจี้');
     }
     if (status) {
       status.textContent = r.phase === 'questions'

@@ -473,3 +473,57 @@
 @media (max-width: 680px) {
   .gpm-choices, .gpm-podium-grid, .gpm-awards-special { grid-template-columns: 1fr; }
 }
+
+
+/* === v5.5.0 UPGRADES: Compact Draggable Green Mascot Party QR FAB === */
+.gsc-party-fab {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid #80ff9f;
+  background: radial-gradient(circle at 35% 30%, #22c55e, #065f46);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.52), 0 0 12px rgba(74, 222, 128, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.16s ease, opacity 0.2s ease, left 0.2s ease, right 0.2s ease;
+}
+.gsc-party-fab:hover {
+  transform: scale(1.06);
+}
+.gsc-party-fab.is-dragging {
+  transition: none !important;
+  opacity: 0.92;
+  transform: scale(1.08) !important;
+}
+.gsc-party-fab-avi {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.gsc-party-fab-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffd43b;
+  color: #2c1000;
+  border: 1.5px solid #140736;
+  font-size: 0.68rem;
+  font-weight: 900;
+  border-radius: 999px;
+  pointer-events: none;
+}

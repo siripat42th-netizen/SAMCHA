@@ -5,7 +5,8 @@ GSC.SongEngine = {
   HOOK_SEC_KR: 3,
   HOOK_SEC: 3,
   REVEAL_SEC: 7,
-  lang: 'all', era: 'all', playMode: 'quiz', queue: [], idx: 0, score: 0, correctCount: 0, streak: 0, totalRounds: 10,
+  lang: 'all', selectedLangs: ['all'], era: 'all', selectedEras: ['all'], playMode: 'quiz', queue: [], idx: 0, score: 0, correctCount: 0, streak: 0, totalRounds: 10,
+  listenRound: 1, hostListenRound: 1,
   locked: false, used5050: false, artistRevealed: false, usedHelpThisQ: false, localTracks: [],
   _previewCache: {}, _playToken: 0, _nextTimer: null, _revealInterval: null,
 
@@ -105,19 +106,25 @@ GSC.SongEngine = {
   updatePoolCountPreview() {
     const el = document.getElementById('song-pool-preview');
     if (!el) return;
-    if (this.lang === 'local') {
-      el.textContent = `🎧 พร้อมเล่นจาก MP3 ในเครื่อง: ${this.localTracks.length} เพลง`;
-      return;
-    }
-    const pool = this.getFilteredPool(this.lang, this.era);
-    el.textContent = `🎵 เพลงที่ตรงตัวกรองนี้: ${pool.length.toLocaleString()} เพลง (สุ่มไม่ซ้ำ + เฉลยท่อนฮุค 7 วิ)`;
+    const langs = (Array.isArray(this.selectedLangs) && this.selectedLangs.length) ? this.selectedLangs : [this.lang || 'all'];
+    const eras = (Array.isArray(this.selectedEras) && this.selectedEras.length) ? this.selectedEras : [this.era || 'all'];
+    const pool = this.getFilteredPool(langs, eras);
+    const catNames = { all: 'ทุกแนว', th_string: 'ไทยสตริง', th_lukthung: 'ลูกทุ่ง/อีสาน', en: 'อังกฤษ', kr: 'เกาหลี' };
+    const eraNames = { all: 'ทุกยุค', '80s-90s': '80s–90s', '2000s': '2000s', '2010s': '2010s', '2020s': '2020s' };
+    const cTag = langs.includes('all') ? 'ทุกแนว' : langs.map(c => catNames[c] || c).join(' + ');
+    const eTag = eras.includes('all') ? 'ทุกยุค' : eras.map(e => eraNames[e] || e).join(' + ');
+    el.textContent = `🎵 ${cTag} (${eTag}): ${pool.length.toLocaleString()} เพลง • รอบ 1 ได้เต็ม / รอบ 2 คะแนนลด`;
   },
 
-  getFilteredPool(cat, era) {
+  getFilteredPool(cats, eras) {
     const all = GSC.SONGS || [];
+    const catList = Array.isArray(cats) ? cats : [cats || 'all'];
+    const eraList = Array.isArray(eras) ? eras : [eras || 'all'];
+    const anyCat = !catList.length || catList.includes('all');
+    const anyEra = !eraList.length || eraList.includes('all');
     return all.filter(s => {
-      const okCat = (cat === 'all') || (s.cat === cat) || (cat === 'th_all' && s.lang === 'th') || (s.lang === cat);
-      const okEra = (era === 'all') || (s.eraGroup === era);
+      const okCat = anyCat || catList.some(c => s.cat === c || (c === 'th_all' && s.lang === 'th') || s.lang === c);
+      const okEra = anyEra || eraList.includes(s.eraGroup);
       return okCat && okEra;
     });
   },
@@ -175,34 +182,30 @@ GSC.SongEngine = {
     this._initPartySync();
     this.cleanup();
     this.isPreview = !!isPreview;
-    this.lang = lang || this.lang || 'all';
-    this.era = era || this.era || 'all';
+    if (Array.isArray(lang)) {
+      this.selectedLangs = lang.length ? [...lang] : ['all'];
+      this.lang = this.selectedLangs.join('+');
+    } else if (lang && lang !== 'local') {
+      this.selectedLangs = [lang];
+      this.lang = lang;
+    }
+    if (Array.isArray(era)) {
+      this.selectedEras = era.length ? [...era] : ['all'];
+      this.era = this.selectedEras.join('+');
+    } else if (era) {
+      this.selectedEras = [era];
+      this.era = era;
+    }
     this.playMode = playMode || this.playMode || 'quiz';
     this.idx = 0; this.score = 0; this.correctCount = 0; this.streak = 0; this.locked = false;
+    this.listenRound = 1; this.hostListenRound = 1;
     this.used5050 = false;
     this.artistRevealed = false;
     this.usedHelpThisQ = false;
 
-    if (this.lang === 'local') {
-      if (!this.localTracks.length) return GSC.UI.toast('ยังไม่มีไฟล์ MP3 ในเครื่อง กดปุ่มนำเข้าเพลงก่อนนะ!');
-      const ordered = GSC.HistoryTracker.orderSmart('songs_local', this.localTracks, t => t.id);
-      this.queue = ordered.slice(0, Math.min(10, ordered.length)).map(t => {
-        const pool = [...this.localTracks.filter(x => x.id !== t.id).map(x => x.title), ...(GSC.SONGS || []).map(x => x.title)];
-        const dist = []; for (const p of pool) { if (p !== t.title && !dist.includes(p)) dist.push(p); if (dist.length === 3) break; }
-        const choices = GSC.HistoryTracker.shuffle([...dist, t.title]);
-        return {
-          id: t.id, lang: 'local', cat: 'local', title: t.title, artist: t.artist, era: 'MP3 ในเครื่อง', eraGroup: 'all',
-          genre: `ท่อนฮุค 3 วิ @ ${t.hookSec}s`,
-          clue: 'ฟังท่อนฮุคจากไฟล์เพลงในเครื่องแล้วทายชื่อเพลง! (หลังตอบมีเฉลยฮุค 7 วิ)',
-          humRule: 'ฟังเพลงในเครื่องแล้วฮัมหรือทำท่าตามให้เพื่อนทาย!',
-          choices, answerIdx: choices.indexOf(t.title), blob: t.blob, hookSec: t.hookSec
-        };
-      });
-    } else {
-      const pool = this.getFilteredPool(this.lang, this.era);
-      if (!pool.length) return GSC.UI.toast('ไม่มีเพลงในหมวดและยุคที่เลือก ลองเปลี่ยนยุคเป็น "ทุกยุค" นะ!');
-      this.queue = GSC.HistoryTracker.orderSmart(`songs_${this.lang}_${this.era}`, pool, s => s.id).slice(0, Math.min(10, pool.length));
-    }
+    const pool = this.getFilteredPool(this.selectedLangs, this.selectedEras);
+    if (!pool.length) return GSC.UI.toast('ไม่มีเพลงในหมวดและยุคที่เลือก ลองเลือกแนวหรือยุคเพิ่มนะ!');
+    this.queue = GSC.HistoryTracker.orderSmart(`songs_${this.lang}_${this.era}`, pool, s => s.id).slice(0, Math.min(10, pool.length));
 
     // Double-check every queued song has choices[answerIdx] === title!
     this.queue.forEach(s => {
@@ -396,6 +399,8 @@ GSC.SongEngine = {
     const clipSec = this.getHookSec(s);
     this.locked = false;
     this.hostChoiceIdx = -1;
+    this.listenRound = 1;
+    this.hostListenRound = 1;
     this.usedHelpThisQ = false;
     document.getElementById('song-q-progress').textContent = this.isPreview ? '🧪 ทดลอง • เพลงที่ 1 / 1' : `เพลงที่ ${this.idx + 1} / ${this.totalRounds}`;
     document.getElementById('song-q-score').textContent = this.isPreview ? '🧪 ไม่เก็บคะแนน' : `คะแนน: ${this.score}`;
@@ -415,6 +420,7 @@ GSC.SongEngine = {
     const replayBtn = document.getElementById('btn-song-replay');
     if (replayBtn) { replayBtn.disabled = false; replayBtn.textContent = `🔊 ฟังท่อนฮุค ${clipSec} วิอีกครั้ง`; }
     this.syncLifelineButtons();
+    this.updateListenRoundPill();
     if (GSC.EventBus) {
       GSC.EventBus.emit('party:question', {
         gameType: 'song',
@@ -424,8 +430,10 @@ GSC.SongEngine = {
         choices: s.choices,
         correctIdx: s.answerIdx,
         durationSec: 15,
+        listenRound: 1,
         isPreview: !!this.isPreview
       });
+      GSC.EventBus.emit('party:progress', { gameType: 'song', points: 1000, listenRound: 1 });
     }
     const grid = document.getElementById('song-choices-grid'), labels = ['A','B','C','D'];
     grid.innerHTML = s.choices.map((ch, i) => `<button class="quiz-choice-btn" data-idx="${i}" type="button"><span class="qc-badge">${labels[i]}</span><span class="qc-text">${ch}</span></button>`).join('');
@@ -438,6 +446,11 @@ GSC.SongEngine = {
     const roundIdxAtSchedule = this.idx;
     this._autoReplayTimer = setTimeout(() => {
       if (this.locked || this.idx !== roundIdxAtSchedule) return;
+      this.listenRound = 2;
+      this.updateListenRoundPill();
+      if (GSC.EventBus) {
+        GSC.EventBus.emit('party:progress', { gameType: 'song', points: 550, listenRound: 2 });
+      }
       this.replayCue();
     }, 7000);
     const hasOverlayTicker = !!(GSC.PartyHostOverlay && GSC.PartyHostOverlay._roundTickId);
@@ -486,10 +499,23 @@ GSC.SongEngine = {
 
   // Host plays along! Clicking before time runs out locks the host's answer silently
   // and NEVER reveals the song name or stops the countdown early.
+  updateListenRoundPill() {
+    const el = document.getElementById('song-q-round-pill');
+    if (!el) return;
+    if (this.listenRound === 1) {
+      el.textContent = '🎧 รอบที่ 1 • ตอบไวได้คะแนนเต็ม (+30 / สูงสุด 1,000)';
+      el.classList.remove('is-round2');
+    } else {
+      el.textContent = '🔁 รอบที่ 2 • ฟังซ้ำแล้ว คะแนนลด (+15 / สูงสุด 550)';
+      el.classList.add('is-round2');
+    }
+  },
+
   answerQuiz(chosenIdx, btn) {
     if (this.locked || this.hostChoiceIdx >= 0) return;
     if (typeof chosenIdx !== 'number' || chosenIdx < 0) return;
     this.hostChoiceIdx = chosenIdx;
+    this.hostListenRound = this.listenRound || 1;
     if (GSC.PartyHostOverlay && typeof GSC.PartyHostOverlay.recordHostAnswer === 'function') {
       GSC.PartyHostOverlay.recordHostAnswer(chosenIdx);
     } else if (GSC.PartyScoring && typeof GSC.PartyScoring.submitHostAnswer === 'function') {
@@ -523,8 +549,11 @@ GSC.SongEngine = {
       else if (hostPicked && bi === chosenIdx && !ok) b.classList.add('is-wrong');
     });
     if (ok) {
-      this.streak++; this.correctCount++; const pts = this.usedHelpThisQ ? 15 : 20; this.score += pts;
-      GSC.AudioEngine.playCorrect(this.streak); GSC.NativeBridge.vibrate('correct'); GSC.VfxEngine.floatScore(`+${pts}`, '#80ff9f'); GSC.VfxEngine.burst(28);
+      this.streak++; this.correctCount++;
+      const isR1 = this.hostListenRound === 1;
+      const pts = isR1 ? (this.usedHelpThisQ ? 20 : 30) : (this.usedHelpThisQ ? 10 : 15);
+      this.score += pts;
+      GSC.AudioEngine.playCorrect(this.streak); GSC.NativeBridge.vibrate('correct'); GSC.VfxEngine.floatScore(`+${pts} (${isR1 ? 'รอบ 1!' : 'รอบ 2'})`, isR1 ? '#80ff9f' : '#ffd43b'); GSC.VfxEngine.burst(28);
       if (GSC.MascotDirector) GSC.MascotDirector.react('cheer', 'yellow');
     } else if (hostPicked) {
       this.streak = 0; GSC.AudioEngine.playWrong(); if (GSC.MascotDirector) GSC.MascotDirector.react('shock', 'green'); GSC.NativeBridge.vibrate('bomb'); GSC.VfxEngine.shake(false);

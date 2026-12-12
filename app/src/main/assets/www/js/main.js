@@ -17,8 +17,8 @@ GSC.App = {
     durationSec: 60,
     controlMode: 'gyro',
     gimmicksEnabled: true,
-    songLang: 'all', songEra: 'all',
-    starRegion: 'all',
+    songLang: ['all'], songEra: ['all'],
+    starRegion: ['all'],
     starRevealMode: 'tiles',
     wheelAngle: 0,
     wheelSpinning: false,
@@ -295,23 +295,37 @@ GSC.App = {
     // 7. Song Quiz & Hum (Category + Era + 7s Reveal Skip)
     document.getElementById('btn-song-back').onclick = () => { tap(); this.goHub(); };
     document.getElementById('btn-song-home').onclick = () => { tap(); this.goHub(); };
+    const toggleMultiSeg = (currentArr, val, selector, dataKey) => {
+      let next = Array.isArray(currentArr) ? [...currentArr] : [currentArr || 'all'];
+      if (val === 'all') {
+        next = ['all'];
+      } else {
+        next = next.filter(x => x !== 'all');
+        if (next.includes(val)) next = next.filter(x => x !== val);
+        else next.push(val);
+        if (!next.length) next = ['all'];
+      }
+      document.querySelectorAll(selector).forEach(x => x.classList.toggle('active', next.includes(x.dataset[dataKey])));
+      return next;
+    };
     document.querySelectorAll('#song-lang-seg .seg-tab').forEach(b => {
       b.onclick = () => {
-        tap(); this.state.songLang = b.dataset.lang;
-        GSC.SongEngine.lang = b.dataset.lang;
-        document.querySelectorAll('#song-lang-seg .seg-tab').forEach(x => x.classList.toggle('active', x === b));
+        tap();
+        this.state.songLang = toggleMultiSeg(this.state.songLang, b.dataset.lang, '#song-lang-seg .seg-tab', 'lang');
+        GSC.SongEngine.selectedLangs = [...this.state.songLang];
+        GSC.SongEngine.lang = this.state.songLang.join('+');
         GSC.SongEngine.updatePoolCountPreview();
       };
     });
     document.querySelectorAll('#song-era-seg .seg-tab').forEach(b => {
       b.onclick = () => {
-        tap(); this.state.songEra = b.dataset.era;
-        GSC.SongEngine.era = b.dataset.era;
-        document.querySelectorAll('#song-era-seg .seg-tab').forEach(x => x.classList.toggle('active', x === b));
+        tap();
+        this.state.songEra = toggleMultiSeg(this.state.songEra, b.dataset.era, '#song-era-seg .seg-tab', 'era');
+        GSC.SongEngine.selectedEras = [...this.state.songEra];
+        GSC.SongEngine.era = this.state.songEra.join('+');
         GSC.SongEngine.updatePoolCountPreview();
       };
     });
-    document.getElementById('song-mp3-input').onchange = (e) => GSC.SongEngine.importLocalMp3(e.target.files);
     document.getElementById('btn-song-start-quiz').onclick = () => { tap(); GSC.SongEngine.start(this.state.songLang, 'quiz', this.state.songEra); };
     document.getElementById('btn-song-start-hum').onclick = () => { tap(); GSC.SongEngine.start(this.state.songLang, 'hum', this.state.songEra); };
     if (document.getElementById('btn-song-preview')) document.getElementById('btn-song-preview').onclick = () => { tap(); GSC.SongEngine.start(this.state.songLang, 'quiz', this.state.songEra, true); };
@@ -332,8 +346,11 @@ GSC.App = {
     document.getElementById('btn-star-home').onclick = () => { tap(); this.goHub(); };
     document.querySelectorAll('#star-reg-seg .seg-tab').forEach(b => {
       b.onclick = () => {
-        tap(); this.state.starRegion = b.dataset.reg;
-        document.querySelectorAll('#star-reg-seg .seg-tab').forEach(x => x.classList.toggle('active', x === b));
+        tap();
+        this.state.starRegion = toggleMultiSeg(this.state.starRegion, b.dataset.reg, '#star-reg-seg .seg-tab', 'reg');
+        GSC.StarEngine.selectedRegions = [...this.state.starRegion];
+        GSC.StarEngine.region = this.state.starRegion.join('+');
+        GSC.StarEngine.updatePoolCountPreview();
       };
     });
     document.querySelectorAll('#star-mode-seg .seg-tab').forEach(b => {
@@ -362,8 +379,10 @@ GSC.App = {
     // 9. Millionaire 1,000 Questions (3 Lifelines + Bottom Mascot Co-Host Collab Stage)
     document.getElementById('btn-mil-back').onclick = () => { tap(); this.goHub(); };
     document.getElementById('btn-mil-home').onclick = () => { tap(); this.goHub(); };
+    document.querySelectorAll('#mil-count-seg .mil-count-btn').forEach(b => {
+      b.onclick = () => { tap(); GSC.MillionaireEngine.setQuestionCount(parseInt(b.dataset.qcount, 10)); };
+    });
     document.getElementById('btn-mil-classic').onclick = () => { tap(); GSC.MillionaireEngine.start('classic'); };
-    document.getElementById('btn-mil-hotseat').onclick = () => { tap(); GSC.MillionaireEngine.start('hotseat'); };
     if (document.getElementById('btn-mil-preview')) document.getElementById('btn-mil-preview').onclick = () => { tap(); GSC.MillionaireEngine.start('classic', true); };
     // 50:50 / gang-debate / swap-question lifelines removed: every question now auto-reveals
     // on a strict 15s timer with no grace buffer, so a lifeline that takes time to resolve
@@ -374,7 +393,7 @@ GSC.App = {
     const milHostStage = document.getElementById('mil-host-stage');
     if (milHostStage) milHostStage.onclick = () => GSC.MillionaireEngine.pokeHostCollab();
 
-    // 10b. Game #6 Spyfall Edition (36 Locations × 8 Roles)
+    // 10b. Game #6 จ้อจี้ (36 Locations × 8 Roles)
     document.getElementById('btn-spy-back').onclick = () => { tap(); this.goHub(); };
     document.getElementById('btn-spy-home').onclick = () => { tap(); this.goHub(); };
     document.getElementById('btn-spy-edit-roster').onclick = () => { tap(); this.goParty(); };

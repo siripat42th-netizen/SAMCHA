@@ -181,7 +181,29 @@ GSC.RoundEngine = {
       const now = performance.now(); const dt = Math.min(250, now - s.lastTickAt); s.lastTickAt = now;
       if (!s.flashLock) {
         s.remainingMs = Math.max(0, s.remainingMs - dt);
-        s.wordElapsedMs += dt; /* Word hint helper removed */
+        s.wordElapsedMs += dt;
+        const curWord = s.queue[s.idx];
+        if (curWord && curWord.hint && !s.hintShownForWord) {
+          const hWrap = document.getElementById('word-hint-countdown');
+          const hLbl = document.getElementById('word-hint-cd-label');
+          const hFill = document.getElementById('word-hint-bar-fill');
+          const hintEl = document.getElementById('game-hint-line');
+          if (s.wordElapsedMs >= 10000) {
+            s.hintShownForWord = true;
+            if (hWrap) hWrap.classList.add('hidden');
+            if (hintEl) {
+              hintEl.innerHTML = `<span class="hint-sparkle">💡</span> <span>คำใบ้: ${curWord.hint}</span>`;
+              hintEl.classList.remove('hidden');
+              hintEl.classList.add('auto-revealed');
+            }
+          } else if (s.wordElapsedMs >= 5000) {
+            const secLeft = Math.max(1, Math.ceil((10000 - s.wordElapsedMs) / 1000));
+            const cdPct = Math.max(0, Math.min(100, ((s.wordElapsedMs - 5000) / 5000) * 100));
+            if (hWrap) hWrap.classList.remove('hidden');
+            if (hLbl) hLbl.textContent = `✨ คำใบ้ในอีก ${secLeft} วิ`;
+            if (hFill) hFill.style.width = `${cdPct.toFixed(1)}%`;
+          }
+        }
       }
       const whole = Math.ceil(s.remainingMs / 1000), pct = (s.remainingMs / s.totalMs) * 100;
       const fillEl = document.getElementById('hud-timer-fill'), numEl = document.getElementById('hud-timer-num');

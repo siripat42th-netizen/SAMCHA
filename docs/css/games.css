@@ -757,7 +757,7 @@
 
 
 /* ============================================================================
-   v5.3.0 UI/UX UPGRADES — Collab Stages, 2-Mascot Debate, 7s Reveal, Spyfall
+   v5.3.0 UI/UX UPGRADES — Collab Stages, 2-Mascot Debate, 7s Reveal, จ้อจี้
    ============================================================================ */
 .seg-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .seg-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -809,7 +809,7 @@
   line-height: 1.38;
 }
 
-/* Dual-Mascot Collab Stage (Millionaire Bottom Co-Hosts & Spyfall Co-Hosts) */
+/* Dual-Mascot Collab Stage (Millionaire Bottom Co-Hosts & จ้อจี้ Co-Hosts) */
 .mil-host-stage, .spy-collab-host {
   cursor: pointer;
   user-select: none;
@@ -942,7 +942,7 @@
   border: 2px solid #ffd43b;
 }
 
-/* Spyfall UI Components */
+/* จ้อจี้ UI Components */
 .spy-secret-role {
   font-size: 0.96rem;
   font-weight: 900;
@@ -1018,7 +1018,7 @@
   background: linear-gradient(160deg, rgba(76, 29, 149, 0.95), rgba(34, 15, 86, 0.95));
 }
 
-/* === v5.4.0 UI/UX POLISH — Touch Targets, Spyfall & Collab Clarity === */
+/* === v5.4.0 UI/UX POLISH — Touch Targets, จ้อจี้ & Collab Clarity === */
 .spy-loc-chip { min-height: 44px; padding: 8px 10px; line-height: 1.35; }
 .spy-loc-pick-btn { min-height: 48px; padding: 10px 12px; line-height: 1.35; }
 .collab-stage-card { gap: 8px; }
@@ -1036,7 +1036,7 @@
   }
 }
 
-/* Spyfall Online invite and host flow */
+/* จ้อจี้ Online invite and host flow */
 .spy-online-card { display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:18px;
   border:1.5px solid rgba(56,232,255,.34); background:linear-gradient(145deg,rgba(12,63,91,.34),rgba(23,8,58,.92));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.16); }
@@ -1062,3 +1062,91 @@
 .spy-online-host-feed .spy-online-feed-row { padding:9px 11px; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.11); color:#eeeaff; font-size:.78rem; line-height:1.45; }
 .spy-online-host-feed .spy-online-feed-row b { color:#fff69e; display:block; margin-bottom:3px; }
 .spy-online-host-result { padding:12px; border-radius:14px; background:rgba(255,212,59,.12); border:1.5px solid rgba(255,212,59,.38); color:#fff4ca; font-size:.82rem; line-height:1.5; }
+
+
+/* === v5.5.0 UPGRADES: Centered Hub Icons, Mil Count Theme, Song Round Pill, Spy Cat Emojis === */
+.hub-game-card:not(.span-2) {
+  align-items: center;
+  text-align: center;
+}
+.hub-game-card:not(.span-2) .hg-ico {
+  margin: 0 auto 2px auto;
+}
+.hub-game-card:not(.span-2) > div:not(.hg-ico) {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.spy-cat-emo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  vertical-align: -5px;
+  display: inline-block;
+  margin-right: 3px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+.spy-cat-emo.sm {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+}
+.spy-cat-emo.lg {
+  width: 30px;
+  height: 30px;
+  vertical-align: -7px;
+}
+.mil-count-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.mil-count-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 212, 59, 0.35);
+  background: linear-gradient(180deg, rgba(48, 22, 108, 0.92), rgba(20, 8, 52, 0.95));
+  color: #e9d5ff;
+  font-family: var(--font-main);
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(10, 4, 28, 0.78);
+  transition: transform 0.14s var(--spring), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.mil-count-btn .mcb-num {
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: #fff69e;
+}
+.mil-count-btn small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.mil-count-btn:active { transform: translateY(2px) scale(0.96); }
+.mil-count-btn.active {
+  background: linear-gradient(160deg, #ffdf5e 0%, #f59e0b 55%, #b45309 100%);
+  border-color: #fffbeb;
+  color: #2c1000;
+  box-shadow: 0 4px 0 #78350f, 0 0 16px rgba(255, 212, 59, 0.55);
+}
+.mil-count-btn.active .mcb-num { color: #2c1000; }
+.mil-count-btn.active small { color: #451a03; opacity: 1; }
+.song-round-pill {
+  align-self: center;
+  font-size: 0.8rem;
+  border-color: #4ade80 !important;
+  color: #bbf7d0 !important;
+  background: rgba(22, 163, 74, 0.22) !important;
+  transition: all 0.22s ease;
+}
+.song-round-pill.is-round2 {
+  border-color: #fbbf24 !important;
+  color: #fef08a !important;
+  background: rgba(217, 119, 6, 0.28) !important;
+}

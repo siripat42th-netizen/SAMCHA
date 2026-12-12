@@ -1,6 +1,6 @@
 window.GSC = window.GSC || {};
 GSC.StarEngine = {
-  region: 'all', revealMode: 'tiles', queue: [], reservePool: [], idx: 0, score: 0, correctCount: 0, totalRounds: 10, locked: false,
+  region: 'all', selectedRegions: ['all'], revealMode: 'tiles', zoomOrigin: { x: 0.86, y: 0.12 }, queue: [], reservePool: [], idx: 0, score: 0, correctCount: 0, totalRounds: 10, locked: false,
   openedTiles: new Set(), revealStep: 1, currentImg: null, customStarPhotos: {}, _imgToken: 0, _imgCache: {},
   mgrFilter: 'all', mgrQuery: '', _pendingUploadId: null, _nextTimer: null, _autoRevealTimer: null, _finished: false, currentChoices: [],
 
@@ -48,6 +48,7 @@ GSC.StarEngine = {
     GSC.SceneManager.go('star');
     this.cleanup();
     await this.loadCustomPhotos();
+    this.updatePoolCountPreview();
     this.showPanel('setup');
   },
   showPanel(panel) {
@@ -56,13 +57,35 @@ GSC.StarEngine = {
       if (el) el.classList.toggle('hidden', panel !== p);
     });
   },
+  getFilteredStars(regions) {
+    const list = Array.isArray(regions) ? regions : (regions ? [regions] : this.selectedRegions);
+    const active = (list && list.length) ? list : ['all'];
+    const all = GSC.STARS || [];
+    if (active.includes('all')) return all;
+    return all.filter(s => active.includes(s.region));
+  },
+  updatePoolCountPreview() {
+    const el = document.getElementById('star-pool-preview');
+    if (!el) return;
+    const pool = this.getFilteredStars(this.selectedRegions);
+    const names = { all: 'รวมทั้งหมด', actor: 'ดาราไทย', singer: 'นักร้องไทย', inter: 'ซุปตาร์ต่างชาติ' };
+    const tag = this.selectedRegions.includes('all') ? 'รวมทั้งหมด' : this.selectedRegions.map(r => names[r] || r).join(' + ');
+    el.textContent = `⭐ กลุ่มที่เลือก: ${tag} (${pool.length.toLocaleString()} คน)`;
+  },
   start(region, revealMode, isPreview = false) {
     this._initPartySync();
     this.cleanup();
     this.isPreview = !!isPreview;
-    this.region = region || this.region; this.revealMode = revealMode || this.revealMode;
+    if (Array.isArray(region)) {
+      this.selectedRegions = region.length ? [...region] : ['all'];
+      this.region = this.selectedRegions.length === 1 ? this.selectedRegions[0] : this.selectedRegions.join('+');
+    } else if (region) {
+      this.selectedRegions = [region];
+      this.region = region;
+    }
+    this.revealMode = revealMode || this.revealMode;
     this.idx = 0; this.score = 0; this.correctCount = 0; this.locked = false; this._finished = false;
-    const pool = (GSC.STARS || []).filter(s => this.region === 'all' || s.region === this.region);
+    const pool = this.getFilteredStars(this.selectedRegions);
     // Prioritize local photos first if offline, otherwise smart non-repeating order with large reserve buffer
     const ordered = GSC.HistoryTracker.orderSmart('stars_global', pool, s => s.id);
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -121,7 +144,8 @@ GSC.StarEngine = {
         // open; which of the 5 zoom/pixel steps) instead of only a generic 0-1 blur amount -
         // revealPct above stays as a fallback for any other mode this might run under.
         openedTiles: this.revealMode === 'tiles' ? Array.from(this.openedTiles) : undefined,
-        revealStep: this.revealMode !== 'tiles' ? this.revealStep : undefined
+        revealStep: this.revealMode !== 'tiles' ? this.revealStep : undefined,
+        zoomOrigin: this.revealMode === 'zoom' ? this.zoomOrigin : undefined
       });
     }
   },
@@ -400,6 +424,8 @@ GSC.StarEngine = {
     const token = ++this._imgToken;
     let star = this.queue[this.idx];
     const _c = [5, 6, 9, 10][Math.floor(Math.random() * 4)];
+    const _corners = [{ x: 0.86, y: 0.12 }, { x: 0.14, y: 0.12 }, { x: 0.86, y: 0.86 }, { x: 0.14, y: 0.86 }];
+    this.zoomOrigin = _corners[Math.floor(Math.random() * _corners.length)];
     this.locked = false; this.hostChoiceIdx = -1; this.hostChoiceId = null; this.hostPickPts = 0; this.openedTiles = new Set([_c]); this.revealStep = 1; this.currentImg = null;
 
     document.getElementById('star-progress').textContent = this.isPreview ? '🧪 ทดลอง • รูปที่ 1 / 1' : `คนที่ ${this.idx + 1} / ${this.totalRounds}`;
@@ -458,7 +484,8 @@ GSC.StarEngine = {
         imgUrl: (GSC.NativeBridge && GSC.NativeBridge.toShareableImageUrl) ? GSC.NativeBridge.toShareableImageUrl(img.src) : img.src,
         // Tells each phone which of the 3 reveal styles to mirror (tile-opening/mosaic/
         // zoom-out) - see broadcastRevealProgress() below for the matching live data.
-        revealMode: this.revealMode
+        revealMode: this.revealMode,
+        zoomOrigin: this.revealMode === 'zoom' ? this.zoomOrigin : null
       });
       // Send the starting reveal state right away so phones don't wait for the first auto-
       // reveal tick (3.2s later) before they know how obscured the photo should look.
@@ -508,11 +535,16 @@ GSC.StarEngine = {
     const im = this.currentImg, sc = Math.max(W / im.width, H / im.height), dw = im.width * sc, dh = im.height * sc, dx = (W - dw)/2, dy = Math.min(0, (H - dh)*0.16);
     if (fullClear || this.revealMode === 'tiles') { ctx.imageSmoothingEnabled = true; ctx.drawImage(im, dx, dy, dw, dh); return; }
     if (this.revealMode === 'zoom') {
-      const z = [3.2, 2.4, 1.85, 1.38, 1.0][Math.min(this.revealStep - 1, 4)];
-      ctx.save(); ctx.translate(W/2, H*0.42); ctx.scale(z, z); ctx.translate(-W/2, -H*0.42); ctx.drawImage(im, dx, dy, dw, dh); ctx.restore(); return;
+      const stepIdx = Math.min(this.revealStep - 1, 4);
+      const z = [3.2, 2.4, 1.85, 1.38, 1.0][stepIdx];
+      const t = stepIdx / 4;
+      const orig = this.zoomOrigin || { x: 0.86, y: 0.12 };
+      const fx = orig.x + (0.5 - orig.x) * t;
+      const fy = orig.y + (0.42 - orig.y) * t;
+      ctx.save(); ctx.translate(W * fx, H * fy); ctx.scale(z, z); ctx.translate(-W * fx, -H * fy); ctx.drawImage(im, dx, dy, dw, dh); ctx.restore(); return;
     }
     if (this.revealMode === 'pixel') {
-      const res = [14, 24, 42, 84, W][Math.min(this.revealStep - 1, 4)];
+      const res = [22, 38, 64, 118, W][Math.min(this.revealStep - 1, 4)];
       const tmp = document.createElement('canvas'); tmp.width = res; tmp.height = res;
       tmp.getContext('2d').drawImage(im, dx*(res/W), dy*(res/H), dw*(res/W), dh*(res/H));
       ctx.imageSmoothingEnabled = res >= W; ctx.drawImage(tmp, 0, 0, res, res, 0, 0, W, H);
@@ -539,7 +571,10 @@ GSC.StarEngine = {
       const live = r && r.gameType === 'star' && (r.status === 'open' || r.status === 'paused');
       const startAt = live ? r.startAt : this._localRevealStartAt;
       const durationMs = live ? r.durationMs : FALLBACK_DURATION_MS;
-      const frac = Math.max(0, Math.min(1, (Date.now() - startAt) / Math.max(1, durationMs)));
+      const elapsed = Date.now() - startAt;
+      // Reach full reveal ~1s before timeout so face is clearly visible before lock
+      const revealWindowMs = Math.max(1000, durationMs - 1000);
+      const frac = Math.max(0, Math.min(1, elapsed / revealWindowMs));
 
       if (this.revealMode === 'tiles') {
         if (this.openedTiles.size >= 16) { clearInterval(this._autoRevealTimer); this._autoRevealTimer = null; return; }
@@ -557,7 +592,9 @@ GSC.StarEngine = {
         }
         if (changed) { this.updatePtsPill(); this.broadcastRevealProgress(); }
       } else {
-        const targetStep = Math.min(this.STEP_POINTS.length, 1 + Math.floor(frac * (this.STEP_POINTS.length - 1)));
+        // Mosaic reveals 20% more & hits full clarity 1s before timeout
+        const effectiveFrac = this.revealMode === 'pixel' ? Math.min(1, frac * 1.2) : frac;
+        const targetStep = Math.min(this.STEP_POINTS.length, 1 + Math.floor(effectiveFrac * (this.STEP_POINTS.length - 1)));
         if (targetStep > this.revealStep) {
           this.revealStep = targetStep;
           this.updatePtsPill();

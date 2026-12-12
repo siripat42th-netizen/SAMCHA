@@ -1223,3 +1223,66 @@
     height: clamp(98px, 32vh, 132px);
   }
 }
+
+
+/* === v5.5.0 UPGRADES: Centered Deck Icons & Minimal Cute 5s->10s Hint Countdown === */
+.deck-tile {
+  align-items: center;
+  text-align: center;
+}
+.deck-thumb {
+  margin: 0 auto;
+}
+.deck-pills {
+  justify-content: center;
+}
+.word-hint-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 247, 214, 0.96), rgba(253, 230, 138, 0.92));
+  border: 1.5px solid rgba(245, 158, 11, 0.58);
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22);
+  animation: hintPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes hintPopIn {
+  from { opacity: 0; transform: scale(0.84) translateY(-3px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.word-hint-cd-track {
+  width: 48px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(146, 64, 14, 0.16);
+  overflow: hidden;
+}
+.word-hint-cd-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fbbf24, #f97316);
+  transition: width 0.12s linear;
+}
+.hint-strip.auto-revealed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #fbbf24;
+  color: #78350f;
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.24);
+  animation: hintPopIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hint-sparkle {
+  display: inline-block;
+  font-size: 1rem;
+}

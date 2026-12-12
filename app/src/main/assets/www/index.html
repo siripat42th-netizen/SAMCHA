@@ -354,7 +354,7 @@ html.host-locked #host-gate-overlay {
           <div class="hg-ico has-art"><img src="images/ui/icon_game_song.webp" alt="ทายชื่อเพลง" /></div>
           <div>
             <div class="hg-title">2. ทายชื่อเพลง</div>
-            <div class="hg-sub">แยกไทยสตริง / ลูกทุ่ง + แยกยุคปี • เฉลยท่อนฮุค 7 วิหลังตอบ • ควิซ / ฮัม / MP3</div>
+            <div class="hg-sub">เลือกผสมแนวเพลง &amp; ยุคปีเองได้ • เฉลยท่อนฮุค 7 วิ • ควิซ / ฮัม</div>
             <span class="hg-tag">1,322 เพลง • เฉลยฮุค 7 วิ</span>
           </div>
         </button>
@@ -389,9 +389,9 @@ html.host-locked #host-gate-overlay {
         <button class="hub-game-card hg-spy span-2" id="hub-go-spy" type="button">
           <div class="hg-ico has-art"><img src="images/ui/icon_game_spy.webp" alt="จับโป๊ะสายลับ" /></div>
           <div style="flex:1;min-width:0;">
-            <div class="hg-title">6. จับโป๊ะสายลับ — SPYFALL EDITION! (ส่งวนรอบวง)</div>
-            <div class="hg-sub">3–8 คน • 36 สถานที่ × 8 บทบาท • ตารางขีดฆ่าตัดช้อยส์ • สายลับทายสถานที่พลิกชนะได้!</div>
-            <span class="hg-tag">UPGRADED! Spyfall แท้ + พิธีกรคอลแลบ</span>
+            <div class="hg-title">6. จ้อจี้ (ส่งวนรอบวง)</div>
+            <div class="hg-sub"><img class="spy-cat-emo" src="images/ui/spy_cat_01.webp" alt="" /> 3–8 คน • 36 สถานที่ × 8 บทบาท • ตารางขีดฆ่าตัดช้อยส์ • สายลับทายสถานที่พลิกชนะได้!</div>
+            <span class="hg-tag"><img class="spy-cat-emo sm" src="images/ui/spy_cat_10.webp" alt="" /> จ้อจี้จับโป๊ะ + พิธีกรคอลแลบ</span>
           </div>
         </button>
       </div>
@@ -776,18 +776,17 @@ html.host-locked #host-gate-overlay {
     <div class="scene-scroll">
       <!-- Song Setup -->
       <div id="song-setup-pane" class="arcade-card" style="padding:15px;display:flex;flex-direction:column;gap:11px;">
-        <b style="color:#fff69e;font-size:1rem;text-align:center;">เลือกแนวเพลง &amp; ยุคปีที่อยากเล่น</b>
+        <b style="color:#fff69e;font-size:1rem;text-align:center;">เลือกแนวเพลง &amp; ยุคปีที่อยากเล่น <small style="display:block;font-size:0.76rem;color:#c4b5fd;font-weight:700;margin-top:2px;">แตะเลือกผสมได้หลายแนวและหลายยุคพร้อมกัน!</small></b>
         <div class="seg-3" id="song-lang-seg">
           <button class="seg-tab active" data-lang="all" type="button">🎶 รวมทุกแนว<small style="font-size:0.78rem;">1,322 เพลง</small></button>
-          <button class="seg-tab" data-lang="th_string" type="button">🇹🇭 ไทยสตริง<small style="font-size:0.78rem;">884 เพลง • ฮุค 3 วิ</small></button>
-          <button class="seg-tab" data-lang="th_lukthung" type="button">🤠 ลูกทุ่ง/อีสาน<small style="font-size:0.78rem;">138 เพลง • ฮุค 3 วิ</small></button>
-          <button class="seg-tab" data-lang="en" type="button">🌍 เพลงอังกฤษ<small style="font-size:0.78rem;">200 เพลง • ฮุค 3 วิ</small></button>
-          <button class="seg-tab" data-lang="kr" type="button">🇰🇷 เพลงเกาหลี<small style="font-size:0.78rem;">100 เพลง • ฮุค 3 วิ</small></button>
-          <button class="seg-tab" data-lang="local" type="button">🎧 MP3 ในเครื่อง<small id="song-local-count" style="font-size:0.78rem;">0 เพลง</small></button>
+          <button class="seg-tab" data-lang="th_string" type="button">🇹🇭 ไทยสตริง<small style="font-size:0.78rem;">884 เพลง</small></button>
+          <button class="seg-tab" data-lang="th_lukthung" type="button">🤠 ลูกทุ่ง/อีสาน<small style="font-size:0.78rem;">138 เพลง</small></button>
+          <button class="seg-tab" data-lang="en" type="button">🌍 เพลงอังกฤษ<small style="font-size:0.78rem;">200 เพลง</small></button>
+          <button class="seg-tab" data-lang="kr" type="button">🇰🇷 เพลงเกาหลี<small style="font-size:0.78rem;">100 เพลง</small></button>
         </div>
 
         <div class="setup-block">
-          <div class="setup-block-label">📅 เลือกยุคปีของเพลง</div>
+          <div class="setup-block-label">📅 เลือกยุคปีของเพลง (เลือกผสมได้หลายยุค)</div>
           <div class="seg-5" id="song-era-seg">
             <button class="seg-tab active" data-era="all" type="button">ทุกยุค</button>
             <button class="seg-tab" data-era="80s-90s" type="button">80s–90s</button>
@@ -797,12 +796,7 @@ html.host-locked #host-gate-overlay {
           </div>
         </div>
 
-        <div id="song-pool-preview" class="hud-badge" style="align-self:center;border-color:#38e8ff;color:#e0f2fe;font-size:0.78rem;">🎵 เพลงที่ตรงตัวกรองนี้: 1,322 เพลง (สุ่มไม่ซ้ำ + เฉลยท่อนฮุค 7 วิ)</div>
-
-        <label class="gbtn gbtn-blue gbtn-sm gbtn-full" style="cursor:pointer;">
-          📥 นำเข้าไฟล์เพลง MP3/M4A จากเครื่อง (วิเคราะห์ท่อนฮุคอัตโนมัติ)
-          <input type="file" id="song-mp3-input" accept="audio/*" multiple class="hidden" />
-        </label>
+        <div id="song-pool-preview" class="hud-badge" style="align-self:center;border-color:#38e8ff;color:#e0f2fe;font-size:0.78rem;">🎵 ทุกแนว (ทุกยุค): 1,322 เพลง • รอบ 1 ได้เต็ม / รอบ 2 คะแนนลด</div>
 
         <div class="setup-switch-row">
           <div>
@@ -829,6 +823,7 @@ html.host-locked #host-gate-overlay {
 
         <div class="song-clue-box">
           <span class="hud-badge" id="song-q-meta" style="align-self:center;">🇹🇭 เพลงไทยสตริง • ป๊อป</span>
+          <span class="hud-badge song-round-pill" id="song-q-round-pill">🎧 รอบที่ 1 • ตอบไวได้คะแนนเต็ม (+30 / สูงสุด 1,000)</span>
           <span class="hud-badge" id="song-q-audio-status" style="align-self:center;font-size:0.86rem;border-color:#38e8ff;color:#7dd3fc;">🎤 เตรียมเสียงนักร้องท่อนฮุค...</span>
           <div id="song-q-clue" style="font-weight:800;line-height:1.42;">คำใบ้เพลง</div>
           <div class="song-artist-pill" id="song-q-artist-hint">ศิลปิน: ??? (เปิดได้ 1 ครั้ง/รอบ)</div>
@@ -898,13 +893,14 @@ html.host-locked #host-gate-overlay {
     <div class="scene-scroll">
       <!-- Star Setup -->
       <div id="star-setup-pane" class="arcade-card" style="padding:15px;display:flex;flex-direction:column;gap:12px;">
-        <div class="setup-emblem-row"><img class="setup-3d-emblem sm" src="images/ui/icon_game_star.webp" alt="ทายหน้าดารา" /><b style="color:#fff69e;font-size:1rem;">เลือกกลุ่มดารา &amp; โหมดเปิดภาพ (วัดสายตาล้วน ไม่มีคำใบ้!)</b></div>
+        <div class="setup-emblem-row"><img class="setup-3d-emblem sm" src="images/ui/icon_game_star.webp" alt="ทายหน้าดารา" /><b style="color:#fff69e;font-size:1rem;">เลือกกลุ่มดารา &amp; โหมดเปิดภาพ <small style="display:block;font-size:0.76rem;color:#c4b5fd;font-weight:700;">แตะเลือกผสมหลายกลุ่มพร้อมกันได้!</small></b></div>
         <div class="seg-4 star-reg-grid" id="star-reg-seg">
           <button class="seg-tab active" data-reg="all" type="button">🌟 รวมทั้งหมด<small style="font-size:0.78rem;">300 คน</small></button>
           <button class="seg-tab" data-reg="actor" type="button">🎬 ดาราไทย<small style="font-size:0.78rem;">100 คน</small></button>
           <button class="seg-tab" data-reg="singer" type="button">🎤 นักร้องไทย<small style="font-size:0.78rem;">100 คน</small></button>
           <button class="seg-tab" data-reg="inter" type="button">🌍 ซุปตาร์ต่างชาติ<small style="font-size:0.78rem;">100 คน</small></button>
         </div>
+        <div id="star-pool-preview" class="hud-badge" style="align-self:center;border-color:#34d399;color:#d1fae5;font-size:0.78rem;">⭐ กลุ่มที่เลือก: รวมทั้งหมด (300 คน)</div>
 
         <div class="seg-3" id="star-mode-seg">
           <button class="seg-tab active" data-rmode="tiles" type="button">🧩 เปิดป้าย<small style="font-size:0.78rem;">16 ช่อง (4×4) แลกแต้ม</small></button>
@@ -980,8 +976,15 @@ html.host-locked #host-gate-overlay {
           <label for="mil-cat-select" style="font-size:0.78rem;font-weight:800;color:#fff69e;">📚 เลือกหมวดคำถาม (โหมดรวมหรือเน้นหมวด):</label>
           <select id="mil-cat-select" class="arcade-input" style="font-size:0.84rem;padding:9px 12px;"></select>
         </div>
-        <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-mil-classic" type="button">👑 โหมดคลาสสิก 10 ข้อ (ชิงล้าน)</button>
-        <button class="gbtn gbtn-pink gbtn-full" id="btn-mil-hotseat" type="button">🔥 โหมดผลัดกันตอบรอบวง 10 ข้อ (ไม่มีใครตกรอบ!)</button>
+        <div class="setup-block" style="text-align:left;">
+          <div class="setup-block-label">🎯 เลือกจำนวนข้อที่อยากเล่น</div>
+          <div class="mil-count-seg" id="mil-count-seg">
+            <button class="mil-count-btn" data-qcount="5" type="button"><span class="mcb-num">5 ข้อ</span><small>จบรวดเร็ว</small></button>
+            <button class="mil-count-btn active" data-qcount="10" type="button"><span class="mcb-num">10 ข้อ</span><small>มาตรฐาน</small></button>
+            <button class="mil-count-btn" data-qcount="15" type="button"><span class="mcb-num">15 ข้อ</span><small>จัดเต็มชิงล้าน</small></button>
+          </div>
+        </div>
+        <button class="gbtn gbtn-gold gbtn-lg gbtn-full shimmer" id="btn-mil-classic" type="button">👑 เริ่มเกมเศรษฐี 10 ข้อ (ชิงล้าน)</button>
         <button class="gbtn gbtn-glass gbtn-full" id="btn-mil-preview" type="button">🧪 ทดลอง 1 ข้อ (ไม่เก็บคะแนน)</button>
       </div>
 
@@ -998,7 +1001,6 @@ html.host-locked #host-gate-overlay {
           </div>
         </div>
 
-        <div id="mil-hotseat-banner" class="hidden" style="padding:7px 12px;border-radius:12px;background:rgba(244,63,94,0.28);border:1.5px solid #ff4f79;font-size:0.82rem;font-weight:900;text-align:center;color:#fff69e;"></div>
 
         <div class="mil-question-box" id="mil-question-text">กำลังโหลดคำถาม...</div>
         <div class="mil-helper-box hidden" id="mil-helper-box"></div>
@@ -1107,15 +1109,15 @@ html.host-locked #host-gate-overlay {
   <div class="scene-frame">
     <header class="scene-header">
       <button class="orb-btn" id="btn-spy-back" type="button" aria-label="กลับหน้ากล่องเกม">←</button>
-      <div class="header-plaque">🕵️ จับโป๊ะสายลับ — SPYFALL (36 สถานที่)</div>
+      <div class="header-plaque"><img class="spy-cat-emo" src="images/ui/spy_cat_01.webp" alt="" /> จ้อจี้ (36 สถานที่)</div>
       <button class="orb-btn" id="btn-spy-home" type="button" aria-label="หน้าหลัก">⌂</button>
     </header>
 
     <div class="scene-scroll">
       <!-- Dual-Mascot Co-Host Collab Strip -->
-      <div id="spy-collab-host" class="spy-collab-host" role="button" tabindex="0" title="แตะให้พิธีกร Spyfall เถียงกัน!"></div>
+      <div id="spy-collab-host" class="spy-collab-host" role="button" tabindex="0" title="แตะให้พิธีกรจ้อจี้คุยกัน!"></div>
 
-      <!-- Spyfall Setup Pane -->
+      <!-- จ้อจี้ Setup Pane -->
       <div id="spy-setup-pane" class="arcade-card" style="padding:14px;display:flex;flex-direction:column;gap:11px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <b style="color:#fff69e;font-size:0.94rem;">ผู้เล่นในวงคืนนี้ (3–8 คน)</b>
@@ -1126,34 +1128,33 @@ html.host-locked #host-gate-overlay {
         <div class="setup-block">
           <div class="setup-block-label">จำนวนสายลับในวง</div>
           <div class="seg-2" id="spy-count-seg">
-            <button class="seg-tab active" data-spies="1" type="button">🕵️ สายลับ 1 คน</button>
-            <button class="seg-tab" data-spies="2" type="button">🕵️‍♂️ สายลับ 2 คน<small style="font-size:0.78rem;">(6+ คน)</small></button>
+            <button class="seg-tab active" data-spies="1" type="button"><img class="spy-cat-emo" src="images/ui/spy_cat_06.webp" alt="" /> สายลับ 1 คน</button>
+            <button class="seg-tab" data-spies="2" type="button"><img class="spy-cat-emo" src="images/ui/spy_cat_04.webp" alt="" /> สายลับ 2 คน<small style="font-size:0.78rem;">(6+ คน)</small></button>
           </div>
         </div>
 
         <div class="setup-block">
-          <div class="setup-block-label">⏱️ เวลาถาม-ตอบต่อรอบ (Spyfall)</div>
-          <div class="seg-4" id="spy-time-seg">
-            <button class="seg-tab" data-mins="5" type="button">5 นาที</button>
-            <button class="seg-tab" data-mins="7" type="button">7 นาที</button>
-            <button class="seg-tab active" data-mins="8" type="button">8 นาที</button>
+          <div class="setup-block-label">⏱️ เวลาถาม-ตอบต่อรอบ (จ้อจี้)</div>
+          <div class="seg-3" id="spy-time-seg">
+            <button class="seg-tab" data-mins="3" type="button">3 นาที</button>
+            <button class="seg-tab active" data-mins="5" type="button">5 นาที</button>
             <button class="seg-tab" data-mins="10" type="button">10 นาที</button>
           </div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:5px;">
-          <label for="spy-cat-select" style="font-size:0.78rem;font-weight:800;color:#fff69e;">🗺️ เลือกชุดสถานที่ลับ Spyfall</label>
+          <label for="spy-cat-select" style="font-size:0.78rem;font-weight:800;color:#fff69e;">🗺️ เลือกชุดสถานที่ลับจ้อจี้</label>
           <select id="spy-cat-select" class="arcade-input" style="font-size:0.84rem;padding:9px 12px;"></select>
         </div>
 
-        <button class="gbtn gbtn-pink gbtn-lg gbtn-full shimmer" id="btn-spy-start" type="button">🕵️ แจกสถานที่ &amp; บทบาท Spyfall ▶</button>
+        <button class="gbtn gbtn-pink gbtn-lg gbtn-full shimmer" id="btn-spy-start" type="button"><img class="spy-cat-emo" src="images/ui/spy_cat_05.webp" alt="" /> แจกสถานที่ &amp; บทบาทจ้อจี้ ▶</button>
         <button class="gbtn gbtn-glass gbtn-full" id="btn-spy-preview" type="button">🧪 ทดลอง 1 รอบ (ไม่เก็บคะแนน)</button>
 
         <section class="spy-online-card" aria-labelledby="spy-online-title">
           <div class="spy-online-head">
             <span class="spy-online-icon">📱</span>
             <div>
-              <b id="spy-online-title">Spyfall Online · เชิญเพื่อนผ่าน QR</b>
+              <b id="spy-online-title"><img class="spy-cat-emo" src="images/ui/spy_cat_04.webp" alt="" /> จ้อจี้ออนไลน์ · เชิญเพื่อนผ่าน QR</b>
               <small>ผู้เล่นแต่ละคนใช้มือถือของตัวเอง • ระบบล็อกสิทธิ์จาก Host</small>
             </div>
           </div>
@@ -1171,16 +1172,16 @@ html.host-locked #host-gate-overlay {
           <button class="gbtn gbtn-blue gbtn-lg gbtn-full" id="btn-spy-open-room" type="button">🔗 เปิดห้อง &amp; แสดง QR เชิญผู้เล่น</button>
           <div class="spy-online-lobby-meta" id="spy-online-lobby-meta">ยังไม่ได้เปิดรับผู้เล่น</div>
           <div class="spy-online-roster" id="spy-online-roster"><span class="spy-online-empty">รายชื่อผู้เล่นจะปรากฏที่นี่หลังสแกน QR</span></div>
-          <button class="gbtn gbtn-pink gbtn-lg gbtn-full" id="btn-spy-start-online" type="button" disabled>🕵️ เริ่ม Spyfall ออนไลน์ (ต้องมีอย่างน้อย 3 คน)</button>
+          <button class="gbtn gbtn-pink gbtn-lg gbtn-full" id="btn-spy-start-online" type="button" disabled><img class="spy-cat-emo" src="images/ui/spy_cat_10.webp" alt="" /> เริ่มจ้อจี้ออนไลน์ (ต้องมีอย่างน้อย 3 คน)</button>
           <div class="spy-online-footnote">กติกาออนไลน์: ผู้เล่นแต่ละคนมีสิทธิ์ถาม 1 คำถามและส่งต่อได้ครั้งเดียว จากนั้นทุกคนโหวตบนหน้า Player</div>
         </section>
       </div>
 
-      <!-- Spyfall Hold-to-Peek Privacy Curtain Pane -->
+      <!-- จ้อจี้ Hold-to-Peek Privacy Curtain Pane -->
       <div id="spy-peek-pane" class="hidden arcade-card" style="padding:16px;text-align:center;display:flex;flex-direction:column;gap:12px;">
         <div class="quiz-hud-strip">
           <span class="hud-badge" id="spy-peek-progress">ส่งเครื่องให้คนที่ 1 / 3</span>
-          <span class="hud-badge" id="spy-peek-cat" style="border-color:#ff5eb8;color:#ff80e5;">Spyfall</span>
+          <span class="hud-badge" id="spy-peek-cat" style="border-color:#ff5eb8;color:#ff80e5;">จ้อจี้</span>
         </div>
 
         <div class="spy-pass-banner">
@@ -1203,7 +1204,7 @@ html.host-locked #host-gate-overlay {
           </div>
 
           <div id="spy-secret-card" class="spy-secret-card hidden">
-            <span class="hud-badge" style="border-color:#ffd43b;color:#fff69e;">🔒 การ์ดลับ Spyfall (ห้ามให้ใครเห็น!)</span>
+            <span class="hud-badge" style="border-color:#ffd43b;color:#fff69e;"><img class="spy-cat-emo sm" src="images/ui/spy_cat_07.webp" alt="" /> การ์ดลับจ้อจี้ (ห้ามให้ใครเห็น!)</span>
             <div id="spy-secret-word" class="spy-secret-word">🏥 โรงพยาบาล</div>
             <div id="spy-secret-role" class="spy-secret-role">🎭 บทบาท: ศัลยแพทย์</div>
             <div id="spy-secret-note" style="font-size:0.78rem;color:var(--ink-soft);line-height:1.4;">จำสถานที่และบทบาทไว้ให้แม่น!</div>
@@ -1213,12 +1214,12 @@ html.host-locked #host-gate-overlay {
         <button class="gbtn gbtn-gold gbtn-lg gbtn-full hidden" id="btn-spy-peek-next" type="button">🔒 ซ่อนการ์ด &amp; ส่งให้คนต่อไป ▶</button>
       </div>
 
-      <!-- Spyfall Live Q&A & Interactive Location Checklist Pane -->
+      <!-- จ้อจี้ Live Q&A & Interactive Location Checklist Pane -->
       <div id="spy-discuss-pane" class="hidden arcade-card" style="padding:14px;text-align:center;display:flex;flex-direction:column;gap:10px;">
         <div class="quiz-hud-strip">
-          <span class="hud-badge" id="spy-round-pill">🕵️ Spyfall</span>
+          <span class="hud-badge" id="spy-round-pill"><img class="spy-cat-emo sm" src="images/ui/spy_cat_03.webp" alt="" /> จ้อจี้</span>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="hud-badge spy-timer-pill" id="spy-discuss-timer">8:00</span>
+            <span class="hud-badge spy-timer-pill" id="spy-discuss-timer">5:00</span>
             <button class="gbtn gbtn-glass gbtn-sm" id="btn-spy-pause" type="button" style="min-height:32px;padding:4px 10px;font-size:0.86rem;">⏸ พักเวลา</button>
           </div>
         </div>
@@ -1226,7 +1227,7 @@ html.host-locked #host-gate-overlay {
         <div id="spy-starter-banner" style="padding:9px 12px;border-radius:14px;background:rgba(255,31,142,0.22);border:1.5px solid #ff5eb8;font-weight:900;font-size:0.84rem;color:#fff;"></div>
 
         <div class="spy-sample-row">
-          <span id="spy-sample-q" style="flex:1;text-align:left;font-size:0.78rem;color:#fff69e;font-weight:700;">💡 ตัวอย่างคำถาม Spyfall</span>
+          <span id="spy-sample-q" style="flex:1;text-align:left;font-size:0.78rem;color:#fff69e;font-weight:700;">💡 ตัวอย่างคำถามจ้อจี้</span>
           <button class="gbtn gbtn-blue gbtn-sm" id="btn-spy-sample-q" type="button" style="min-height:30px;padding:3px 10px;font-size:0.84rem;">🎲 สุ่มคำถาม</button>
         </div>
 
@@ -1241,7 +1242,7 @@ html.host-locked #host-gate-overlay {
         </div>
       </div>
 
-      <!-- Spyfall Accuse / Vote Pane -->
+      <!-- จ้อจี้ Accuse / Vote Pane -->
       <div id="spy-vote-pane" class="hidden arcade-card" style="padding:15px;text-align:center;display:flex;flex-direction:column;gap:11px;">
         <b style="font-size:1.15rem;color:#fff69e;">🫵 โหวตชี้ตัวสายลับ!</b>
         <div style="font-size:0.8rem;color:var(--ink-soft);">ตกลงกันในวงแล้วแตะชื่อผู้ต้องสงสัย (ถ้าโหวตผิดคน สายลับชนะทันที! ถ้าจับถูก สายลับจะได้สิทธิ์ทายสถานที่ 1 ครั้งสุดท้าย!)</div>
@@ -1249,7 +1250,7 @@ html.host-locked #host-gate-overlay {
         <button class="gbtn gbtn-glass gbtn-sm" id="btn-spy-vote-back" type="button">← กลับไปถาม-ตอบต่อ</button>
       </div>
 
-      <!-- Spyfall Spy Location Guess Pane -->
+      <!-- จ้อจี้ Spy Location Guess Pane -->
       <div id="spy-spyguess-pane" class="hidden arcade-card" style="padding:15px;text-align:center;display:flex;flex-direction:column;gap:10px;">
         <b id="spy-guess-title" style="font-size:1.15rem;color:#ffd43b;">🎯 สายลับเปิดหน้าทายสถานที่!</b>
         <div id="spy-guess-sub" style="font-size:0.8rem;color:var(--ink-soft);">เลือก 1 สถานที่ที่คิดว่าเป็นคำลับของรอบนี้</div>
@@ -1257,10 +1258,10 @@ html.host-locked #host-gate-overlay {
         <button class="gbtn gbtn-glass gbtn-sm" id="btn-spy-guess-cancel" type="button">← ยกเลิก กลับไปคุยต่อ</button>
       </div>
 
-      <!-- Spyfall Online Host Dashboard -->
+      <!-- จ้อจี้ Online Host Dashboard -->
       <div id="spy-online-pane" class="hidden arcade-card spy-online-host-pane">
         <div class="spy-online-host-top">
-          <span class="hud-badge" id="spy-online-host-phase">🕵️ Spyfall Online</span>
+          <span class="hud-badge" id="spy-online-host-phase"><img class="spy-cat-emo sm" src="images/ui/spy_cat_08.webp" alt="" /> จ้อจี้ออนไลน์</span>
           <span class="hud-badge" id="spy-online-host-progress">0 / 0 คำถาม</span>
         </div>
         <b class="spy-online-host-current" id="spy-online-host-current">รอเริ่มเกมออนไลน์</b>
@@ -1281,19 +1282,19 @@ html.host-locked #host-gate-overlay {
         <div id="spy-online-host-result" class="spy-online-host-result hidden"></div>
         <button class="gbtn gbtn-pink gbtn-lg gbtn-full" id="btn-spy-online-force-vote" type="button">🗳️ ปิดช่วงถาม &amp; เปิดโหวตบนมือถือ</button>
         <button class="gbtn gbtn-gold gbtn-lg gbtn-full hidden" id="btn-spy-online-end-vote" type="button">🏁 ปิดโหวต &amp; ประกาศผลจากคะแนนที่ส่งแล้ว</button>
-        <button class="gbtn gbtn-glass gbtn-sm gbtn-full" id="btn-spy-online-back" type="button">กลับไปหน้าตั้งค่า Spyfall</button>
+        <button class="gbtn gbtn-glass gbtn-sm gbtn-full" id="btn-spy-online-back" type="button">กลับไปหน้าตั้งค่า จ้อจี้</button>
       </div>
 
-      <!-- Spyfall Final Victory Pane -->
+      <!-- จ้อจี้ Final Victory Pane -->
       <div id="spy-done-pane" class="hidden arcade-card" style="padding:18px;text-align:center;display:flex;flex-direction:column;gap:11px;">
         <div style="font-size:2.6rem;">🕵️🏆</div>
-        <b id="spy-done-title" style="font-size:1.2rem;color:#fff69e;">จบเกม Spyfall!</b>
+        <b id="spy-done-title" style="font-size:1.2rem;color:#fff69e;">จบเกม จ้อจี้!</b>
         <div id="spy-done-meta" style="font-size:0.84rem;color:var(--ink-soft);line-height:1.4;"></div>
         <div id="spy-done-words" style="padding:10px 12px;border-radius:14px;background:rgba(16,7,44,0.85);border:1.5px solid rgba(255,212,59,0.55);font-size:0.9rem;display:flex;flex-direction:column;gap:4px;"></div>
         <div id="spy-done-roles" style="display:flex;flex-direction:column;gap:6px;"></div>
         <div class="seg-2">
           <button class="gbtn gbtn-purple" id="btn-spy-done-hub" type="button">⌂ กลับกล่องเกม</button>
-          <button class="gbtn gbtn-pink shimmer" id="btn-spy-done-again" type="button">↻ เล่น Spyfall รอบใหม่</button>
+          <button class="gbtn gbtn-pink shimmer" id="btn-spy-done-again" type="button">↻ เล่น จ้อจี้ รอบใหม่</button>
         </div>
       </div>
     </div>

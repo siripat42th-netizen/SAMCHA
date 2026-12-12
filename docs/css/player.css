@@ -380,7 +380,7 @@ html, body {
 }
 .p-bd-box b { display: block; font-size: 1rem; color: #80ff9f; }
 
-/* Spyfall mobile participant interface */
+/* จ้อจี้ mobile participant interface */
 .p-spy-card { gap:13px; }
 .p-spy-title-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .p-spy-kicker { color:#ff9bd8; font-size:.78rem; font-weight:1000; letter-spacing:.08em; }
@@ -663,4 +663,15 @@ html, body {
   background: rgba(232, 25, 72, 0.18);
   border-color: rgba(255, 133, 157, 0.55);
   color: #ffc2cf;
+}
+
+
+/* === v5.5.0 UPGRADES: Spy Cat Emoji on Player === */
+.spy-cat-emo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: -4px;
+  display: inline-block;
+  margin-right: 3px;
 }

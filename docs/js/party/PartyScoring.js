@@ -286,7 +286,7 @@ GSC.PartyScoring = {
     return changed;
   },
 
-  startRound({ gameType, title, prompt, choices, correctIdx, durationSec, category, multiplierOverride, imgUrl, revealMode, isPreview = false }) {
+  startRound({ gameType, title, prompt, choices, correctIdx, durationSec, category, multiplierOverride, imgUrl, revealMode, zoomOrigin = null, listenRound = null, isPreview = false }) {
     if (!Array.isArray(choices) || choices.length < 2) {
       console.warn('[PartyScoring] Invalid choices array for startRound');
       return null;
@@ -317,6 +317,8 @@ GSC.PartyScoring = {
       // Which of Star's 3 reveal styles the phone should mirror (tiles/zoom/pixel) - null
       // for any other game, which never sets this.
       revealMode: ['tiles', 'zoom', 'pixel'].includes(revealMode) ? revealMode : null,
+      zoomOrigin: (zoomOrigin && typeof zoomOrigin.x === 'number' && typeof zoomOrigin.y === 'number') ? { x: zoomOrigin.x, y: zoomOrigin.y } : null,
+      listenRound: listenRound === 2 ? 2 : (listenRound === 1 ? 1 : null),
       startAt: now,
       durationMs: durSec * 1000,
       endAt: now + durSec * 1000,
@@ -369,11 +371,18 @@ GSC.PartyScoring = {
   recordRevealProgress(points, progress = {}) {
     const r = this.state.currentRound;
     if (!r || r.status !== 'open') return null;
-    const pts = Math.max(0, Math.min(100, Math.round(Number(points) || 0)));
-    if (!Array.isArray(r.revealTimeline)) r.revealTimeline = [];
-    r.revealTimeline.push({ atMs: Date.now(), points: pts });
+    const maxPts = r.gameType === 'song' ? 1000 : 100;
+    const pts = Math.max(0, Math.min(maxPts, Math.round(Number(points) || 0)));
+    if (progress.listenRound === 1 || progress.listenRound === 2) r.listenRound = progress.listenRound;
+    if (progress.zoomOrigin && typeof progress.zoomOrigin.x === 'number') r.zoomOrigin = { x: progress.zoomOrigin.x, y: progress.zoomOrigin.y };
+    if (r.gameType !== 'song') {
+      if (!Array.isArray(r.revealTimeline)) r.revealTimeline = [];
+      r.revealTimeline.push({ atMs: Date.now(), points: pts });
+    }
     r.revealState = {
       points: pts,
+      listenRound: r.listenRound || null,
+      zoomOrigin: r.zoomOrigin || null,
       revealPct: Math.max(0, Math.min(1, Number(progress.revealPct) || 0)),
       openedTiles: Array.isArray(progress.openedTiles)
         ? [...new Set(progress.openedTiles.map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < 16))]
@@ -495,7 +504,8 @@ GSC.PartyScoring = {
       }
       if (pointsAtAnswer === null) pointsAtAnswer = r.revealTimeline[0].points;
     }
-    r.answers[playerId] = { choiceIdx: ci, submittedAt: now, elapsedMs, pointsAtAnswer };
+    const listenRoundAtAnswer = r.gameType === 'song' ? (r.listenRound === 2 || elapsedMs >= 7000 ? 2 : 1) : null;
+    r.answers[playerId] = { choiceIdx: ci, submittedAt: now, elapsedMs, pointsAtAnswer, listenRoundAtAnswer };
     if (r.gameType === 'millionaire') {
       if (!Array.isArray(r.participantIds)) r.participantIds = [];
       if (!r.participantIds.includes(playerId)) r.participantIds.push(playerId);
@@ -602,7 +612,25 @@ GSC.PartyScoring = {
             const total = isCorrect ? Math.round(ans.pointsAtAnswer * mult) : 0;
             return { total, base: isCorrect ? ans.pointsAtAnswer : 0, speed: 0, streakBonus: 0, multiplier: mult, tileDecay: true };
           })()
-        : this.calculatePoints(isCorrect, ans.elapsedMs, r.durationMs, p.streak, r.multiplier);
+        : (r.gameType === 'song'
+          ? (() => {
+              if (!isCorrect) return { total: 0, base: 0, speed: 0, streakBonus: 0, multiplier: Number(r.multiplier) === 1.5 ? 1.5 : 1, listenRound: ans.listenRoundAtAnswer || 1 };
+              const lr = (ans.listenRoundAtAnswer === 2 || ans.elapsedMs >= 7000) ? 2 : 1;
+              const mult = Number(r.multiplier) === 1.5 ? 1.5 : 1;
+              const streakBonus = p.streak >= 3 ? Math.min(this.STREAK_MAX, (p.streak - 2) * this.STREAK_STEP) : 0;
+              let base, speed;
+              if (lr === 1) {
+                const ratio1 = Math.max(0, Math.min(1, (7000 - Math.min(7000, ans.elapsedMs)) / 7000));
+                base = 800; speed = Math.round(200 * ratio1);
+              } else {
+                const win2 = Math.max(1000, (r.durationMs || 15000) - 7000);
+                const ratio2 = Math.max(0, Math.min(1, (win2 - Math.max(0, ans.elapsedMs - 7000)) / win2));
+                base = 450; speed = Math.round(100 * ratio2);
+              }
+              const total = Math.round((base + speed + streakBonus) * mult);
+              return { total, base, speed, streakBonus, multiplier: mult, listenRound: lr };
+            })()
+          : this.calculatePoints(isCorrect, ans.elapsedMs, r.durationMs, p.streak, r.multiplier));
       p.score = Math.max(0, (p.score || 0) + breakdown.total);
       perPlayer[p.id] = {
         answered: true,

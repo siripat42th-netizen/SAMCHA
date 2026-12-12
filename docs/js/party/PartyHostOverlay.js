@@ -95,7 +95,9 @@ GSC.PartyHostOverlay = {
             // visual instead of approximating from revealPct alone: which tile indices are
             // open (tiles mode), or which of the 5 zoom/pixel steps is current.
             openedTiles: Array.isArray(payload.openedTiles) ? payload.openedTiles : undefined,
-            revealStep: (typeof payload.revealStep === 'number') ? payload.revealStep : undefined
+            revealStep: (typeof payload.revealStep === 'number') ? payload.revealStep : undefined,
+            zoomOrigin: payload.zoomOrigin || undefined,
+            listenRound: (payload.listenRound === 1 || payload.listenRound === 2) ? payload.listenRound : undefined
           });
         }
       });
@@ -596,10 +598,14 @@ GSC.PartyHostOverlay = {
       choices: r.choices,
       imgUrl: r.imgUrl || null,
       revealMode: r.revealMode || null,
+      zoomOrigin: r.zoomOrigin || null,
+      listenRound: r.listenRound || null,
       // Snapshot the live reveal state so phones joining mid-question render the same
       // tile/mosaic/zoom frame the host is currently showing.
       revealState: r.revealState ? {
         points: r.revealState.points,
+        listenRound: r.revealState.listenRound || null,
+        zoomOrigin: r.revealState.zoomOrigin || null,
         revealPct: r.revealState.revealPct,
         openedTiles: Array.isArray(r.revealState.openedTiles) ? [...r.revealState.openedTiles] : [],
         revealStep: r.revealState.revealStep
@@ -675,10 +681,8 @@ GSC.PartyHostOverlay = {
         <div id="gsc-live-timer-label" style="margin-top:3px;text-align:center;font-weight:900;font-size:0.74rem;letter-spacing:0.03em;color:#fff69e;background:rgba(20,8,50,0.82);padding:3px 15px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);">⏱ เวลานับถอยหลัง</div>
       </div>
 
-      <button class="gsc-party-fab" id="gsc-party-fab" type="button" title="เปิดแถบคะแนนงานเลี้ยงและคิวอาร์โค้ด">
-        <span>🏆</span>
-        <span>ปาร์ตี้</span>
-        <span>QR</span>
+      <button class="gsc-party-fab" id="gsc-party-fab" type="button" title="เปิดแถบคะแนนงานเลี้ยงและคิวอาร์โค้ด (ลากย้ายซ้าย-ขวาได้)">
+        <img class="gsc-party-fab-avi" src="images/avatars/mascot_green.webp" alt="ปาร์ตี้ QR" draggable="false" />
         <span class="gsc-party-fab-count" id="gsc-party-fab-count">0</span>
       </button>
 
@@ -811,7 +815,57 @@ GSC.PartyHostOverlay = {
       drawer.classList.toggle('open', this.isOpen);
       fab.classList.toggle('is-open', this.isOpen);
     };
-    fab.onclick = () => setOpen(true);
+    (() => {
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      const savedSide = localStorage.getItem('gsc_party_fab_side_v1') || 'right';
+      const savedTop = parseFloat(localStorage.getItem('gsc_party_fab_top_v1'));
+      const applySnap = (side, topPx) => {
+        const h = fab.offsetHeight || 52;
+        const clampedTop = Number.isFinite(topPx) ? Math.max(66, Math.min(window.innerHeight - h - 78, topPx)) : Math.round(window.innerHeight * 0.5 - h / 2);
+        fab.style.top = clampedTop + 'px';
+        fab.style.transform = 'none';
+        if (side === 'left') { fab.style.left = '8px'; fab.style.right = 'auto'; }
+        else { fab.style.right = '8px'; fab.style.left = 'auto'; }
+        fab.dataset.side = side;
+      };
+      applySnap(savedSide, savedTop);
+      window.addEventListener('resize', () => applySnap(fab.dataset.side || 'right', parseFloat(fab.style.top)));
+      const onDown = (e) => {
+        dragging = true; moved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX; startY = pt.clientY;
+        const rect = fab.getBoundingClientRect();
+        origLeft = rect.left; origTop = rect.top;
+        fab.classList.add('is-dragging');
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX, dy = pt.clientY - startY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+        if (!moved) return;
+        if (e.cancelable) e.preventDefault();
+        const w = fab.offsetWidth || 52, h = fab.offsetHeight || 52;
+        const nx = Math.max(6, Math.min(window.innerWidth - w - 6, origLeft + dx));
+        const ny = Math.max(62, Math.min(window.innerHeight - h - 74, origTop + dy));
+        fab.style.left = nx + 'px'; fab.style.right = 'auto'; fab.style.top = ny + 'px'; fab.style.transform = 'none';
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false; fab.classList.remove('is-dragging');
+        if (moved) {
+          const rect = fab.getBoundingClientRect();
+          const side = (rect.left + rect.width / 2) < (window.innerWidth / 2) ? 'left' : 'right';
+          applySnap(side, rect.top);
+          try { localStorage.setItem('gsc_party_fab_side_v1', side); localStorage.setItem('gsc_party_fab_top_v1', String(Math.round(rect.top))); } catch (_) {}
+        }
+      };
+      fab.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      fab.onclick = (e) => { if (moved) { e.preventDefault(); moved = false; return; } setOpen(true); };
+    })();
     document.getElementById('gpd-close-btn').onclick = () => setOpen(false);
     document.getElementById('gpd-qr-mini').onclick = () => this.toggleQrModal(true);
     document.getElementById('gpd-btn-qr').onclick = () => this.toggleQrModal(true);
@@ -1052,6 +1106,8 @@ GSC.PartyHostOverlay = {
       multiplierOverride: payload.multiplierOverride || null,
       imgUrl: payload.imgUrl || null,
       revealMode: payload.revealMode || null,
+      zoomOrigin: payload.zoomOrigin || null,
+      listenRound: payload.listenRound || null,
       isPreview: !!payload.isPreview
     });
     if (!r) return null;

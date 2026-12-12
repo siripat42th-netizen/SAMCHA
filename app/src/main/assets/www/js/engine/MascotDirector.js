@@ -1,6 +1,6 @@
 /* ============================================================================
    ENGINE/MASCOTDIRECTOR.JS — Multi-Expression & Dual-Mascot Collab Director
-   Supports 2-Character Live Collab & Arguing Stages across Hub, Millionaire, Spyfall
+   Supports 2-Character Live Collab & Arguing Stages across Hub, Millionaire, จ้อจี้
    ============================================================================ */
 window.GSC = window.GSC || {};
 
@@ -101,25 +101,29 @@ GSC.MascotDirector = {
   },
 
   triggerHubCollab() {
-    const item = this.pickCollab('hub');
-    if (!item) return;
+    const singlePool = (GSC.BANTER && GSC.BANTER.lobby && GSC.BANTER.lobby.length)
+      ? GSC.BANTER.lobby
+      : [{ speaker: 'yellow', text: '6 เกมพร้อมลุย! เลือกเกมที่อยากเล่นคืนนี้ได้เลย!' }];
+    const last = this._lastPicked.hubSingle;
+    const choices = singlePool.length > 1 ? singlePool.filter(x => x !== last) : singlePool;
+    const entry = choices[Math.floor(Math.random() * choices.length)] || singlePool[0];
+    this._lastPicked.hubSingle = entry;
+    const speakerId = (entry.speaker && entry.speaker !== 'trio') ? entry.speaker : ['green', 'yellow', 'pink'][Math.floor(Math.random() * 3)];
     const pill = document.getElementById('hub-banter-pill');
     const img = document.getElementById('hub-banter-img');
     const nameEl = document.getElementById('hub-banter-name');
     const speechEl = document.getElementById('hub-mascot-speech');
-    if (pill) pill.dataset.speaker = item.a;
-    if (img) img.src = this.getImg(item.a, item.mA);
-    if (nameEl) nameEl.textContent = `${this.getName(item.a)} × ${this.getName(item.b)} (เถียงกัน!)`;
-    if (speechEl) speechEl.innerHTML = `<b>${this.getName(item.a)}:</b> "${item.lA}" <span style="color:#ffd43b;">⚡</span> <b>${this.getName(item.b)}:</b> "${item.lB}"`;
+    if (pill) pill.dataset.speaker = speakerId;
+    if (img) img.src = this.getImg(speakerId, 'cheer');
+    if (nameEl) nameEl.textContent = this.getName(speakerId);
+    if (speechEl) speechEl.textContent = entry.text;
 
     const hubImgs = document.querySelectorAll('#hub-mascot img');
     if (hubImgs.length === 3) {
       const ids = ['green', 'yellow', 'pink'];
       hubImgs.forEach((im, i) => {
         const ch = ids[i];
-        if (ch === item.a) im.src = this.getImg(ch, item.mA);
-        else if (ch === item.b) im.src = this.getImg(ch, item.mB);
-        else im.src = this.getImg(ch, 'idle');
+        im.src = this.getImg(ch, ch === speakerId ? 'cheer' : 'idle');
       });
     }
   },

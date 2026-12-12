@@ -1,5 +1,10 @@
 window.GSC = window.GSC || {};
 GSC.MillionaireEngine = {
+  LADDERS: {
+    5: [20000, 80000, 250000, 500000, 1000000],
+    10: [5000, 10000, 20000, 40000, 80000, 150000, 250000, 400000, 650000, 1000000],
+    15: [1000, 2000, 3000, 5000, 10000, 20000, 40000, 80000, 120000, 180000, 250000, 400000, 550000, 750000, 1000000]
+  },
   LADDER: [5000, 10000, 20000, 40000, 80000, 150000, 250000, 400000, 650000, 1000000],
   TOTAL_QUESTIONS: 10,
   mode: 'classic', selectedCat: 'all', step: 0, currentQ: null, locked: false,
@@ -45,7 +50,23 @@ GSC.MillionaireEngine = {
       catSel.dataset.ready = '1';
     }
     if (catSel) catSel.value = this.selectedCat;
+    this.syncQuestionCountUI();
     this.showPanel('setup');
+  },
+
+  setQuestionCount(count) {
+    const n = [5, 10, 15].includes(Number(count)) ? Number(count) : 10;
+    this.TOTAL_QUESTIONS = n;
+    this.LADDER = this.LADDERS[n] || this.LADDERS[10];
+    this.syncQuestionCountUI();
+  },
+
+  syncQuestionCountUI() {
+    document.querySelectorAll('#mil-count-seg .mil-count-btn').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.qcount, 10) === this.TOTAL_QUESTIONS);
+    });
+    const startBtn = document.getElementById('btn-mil-classic');
+    if (startBtn) startBtn.textContent = `👑 เริ่มเกมเศรษฐี ${this.TOTAL_QUESTIONS} ข้อ (ชิงล้าน)`;
   },
 
   setCategory(cat) { this.selectedCat = cat || 'all'; },
@@ -78,7 +99,8 @@ GSC.MillionaireEngine = {
   },
 
   pickQuestionForStep(step) {
-    const diff = step < 4 ? 1 : (step < 7 ? 2 : 3);
+    const ratio = step / Math.max(1, this.LADDER.length);
+    const diff = ratio < 0.4 ? 1 : (ratio < 0.7 ? 2 : 3);
     const all = GSC.MILLIONAIRE_QUESTIONS || [];
     const catPool = this.selectedCat === 'all' ? all : all.filter(q => q.cat === this.selectedCat);
     let pool = catPool.filter(q => q.diff === diff);
@@ -131,13 +153,7 @@ GSC.MillionaireEngine = {
     document.getElementById('mil-safe-info').textContent = this.isPreview ? 'ทดลองตอบ 1 ข้อ (ไม่เก็บคะแนน)' : `สะสมถูก: ${this.correctCount} ข้อ (${this.earnedPrize.toLocaleString()} ฿)`;
 
     const hs = document.getElementById('mil-hotseat-banner');
-    if (this.mode === 'hotseat' && this.hotseatSurvivors.length) {
-      const cur = this.hotseatSurvivors[this.hotseatTurnIdx % this.hotseatSurvivors.length];
-      hs.textContent = `🔥 รอบวง 10 ข้อ — ตาของ: ${cur.name} (เล่นครบทุกคน ไม่มีใครตกรอบ!)`;
-      hs.classList.remove('hidden');
-    } else if (hs) {
-      hs.classList.add('hidden');
-    }
+    if (hs) hs.classList.add('hidden');
 
     const qEl = document.getElementById('mil-question-text');
     qEl.textContent = q.q;
@@ -275,7 +291,7 @@ GSC.MillionaireEngine = {
     if (this.isPreview) {
       document.getElementById('mil-done-title').textContent = '🧪 จบการทดลอง 1 ข้อแล้ว!';
       document.getElementById('mil-done-prize').textContent = 'ไม่เก็บคะแนน';
-      document.getElementById('mil-done-meta').textContent = 'โหมดทดลอง 1 ข้อเสร็จเรียบร้อย • กดปุ่มด้านล่างเพื่อกลับไปเริ่มแข่งจริง 10 ข้อได้เลย!';
+      document.getElementById('mil-done-meta').textContent = `โหมดทดลอง 1 ข้อเสร็จเรียบร้อย • กดปุ่มด้านล่างเพื่อกลับไปเริ่มแข่งจริง ${this.TOTAL_QUESTIONS} ข้อได้เลย!`;
     } else {
       document.getElementById('mil-done-title').textContent = prize >= 1000000
         ? '👑 มหาเศรษฐี 1,000,000 บาท!'

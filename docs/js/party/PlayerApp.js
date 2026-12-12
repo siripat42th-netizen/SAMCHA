@@ -84,7 +84,26 @@
   // Mirrors StarEngine.drawCanvas()'s own 'pixel' mode exactly: downsample the photo onto a
   // tiny offscreen canvas at the step's resolution, then blow it back up onto the visible
   // canvas with smoothing off so it reads as big flat mosaic blocks, not a CSS blur.
-  const PIXEL_RES_STEPS = [14, 24, 42, 84];
+  const PIXEL_RES_STEPS = [22, 38, 64, 118];
+  const WAIT_MASCOTS = ['images/mascots/green_idle.png', 'images/mascots/yellow_idle.png', 'images/mascots/pink_idle.png'];
+  const randomizeWaitMascot = () => {
+    const img = $('p-wait-mascot');
+    if (!img) return;
+    const cur = img.getAttribute('src') || '';
+    const pool = WAIT_MASCOTS.filter(m => m !== cur);
+    img.src = (pool.length ? pool : WAIT_MASCOTS)[Math.floor(Math.random() * (pool.length ? pool.length : WAIT_MASCOTS.length))];
+  };
+  const applyZoomStep = (photoImg, step, origin) => {
+    const zoomScales = [3.2, 2.4, 1.85, 1.38, 1.0];
+    const stepIdx = Math.max(0, Math.min(4, (Number(step) || 1) - 1));
+    const t = stepIdx / 4;
+    const orig = (origin && typeof origin.x === 'number' && typeof origin.y === 'number') ? origin : { x: 0.86, y: 0.12 };
+    const fx = orig.x + (0.5 - orig.x) * t;
+    const fy = orig.y + (0.42 - orig.y) * t;
+    photoImg.style.setProperty('--p-reveal-blur', '0px');
+    photoImg.style.setProperty('--p-reveal-scale', zoomScales[stepIdx].toFixed(3));
+    photoImg.style.transformOrigin = `${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
+  };
   const drawPixelCanvas = (step) => {
     const canvas = $('p-q-pixel-canvas');
     const img = state.pixelImg;
@@ -112,6 +131,7 @@
       $(`scr-${s}`).classList.toggle('hidden', s !== name);
     });
     $('p-topbar').classList.toggle('hidden', name === 'join');
+    if (name === 'wait') randomizeWaitMascot();
   };
 
   const setConnBar = (text, cls = 'warn') => {
@@ -667,7 +687,17 @@
     $('p-q-prompt').textContent = round.prompt || 'เลือกคำตอบที่ถูกต้องบนจอใหญ่!';
     // Live "answer now for X points" indicator (Star's graduated reveal) - hidden until the
     // first round_progress message arrives for this round; most games never send one.
-    $('p-live-points').classList.add('hidden');
+    const livePtsEl = $('p-live-points');
+    if (round.gameType === 'song') {
+      const lr = (round.revealState && round.revealState.listenRound) || round.listenRound || 1;
+      livePtsEl.innerHTML = lr === 2
+        ? '🔁 รอบที่ 2 • ตอบตอนนี้ได้สูงสุด <span id="p-live-points-val">550</span> แต้ม'
+        : '🎧 รอบที่ 1 • ตอบตอนนี้ได้เต็มสูงสุด <span id="p-live-points-val">1,000</span> แต้ม';
+      livePtsEl.classList.remove('hidden');
+    } else {
+      livePtsEl.innerHTML = 'ตอบตอนนี้ได้ <span id="p-live-points-val">100</span> แต้ม';
+      livePtsEl.classList.add('hidden');
+    }
 
     // Star's live photo reveal: shows the same face the host's big screen has, gradually
     // becoming clear in step with round_progress messages (below) - in whichever of the 3
@@ -689,6 +719,7 @@
     state.openedTileSet = new Set(Array.isArray(revealSnapshot.openedTiles) ? revealSnapshot.openedTiles : []);
     state.currentRevealStep = Math.max(1, Math.min(5, Number(revealSnapshot.revealStep) || 1));
     state.currentRevealPct = Math.max(0, Math.min(1, Number(revealSnapshot.revealPct) || 0));
+    state.zoomOrigin = revealSnapshot.zoomOrigin || round.zoomOrigin || { x: 0.86, y: 0.12 };
     state.pixelImg = null;
 
     if (round.imgUrl) {
@@ -724,21 +755,12 @@
           state.revealMode = 'zoom';
           pixelCanvas.classList.add('hidden');
           photoImg.classList.remove('hidden');
-          // Fall back to the same zoom-out frame as the host if canvas rendering is unavailable.
-          const zoomScales = [3.2, 2.4, 1.85, 1.38, 1.0];
-          const stepIdx = state.currentRevealStep - 1;
-          photoImg.style.setProperty('--p-reveal-blur', '0px');
-          photoImg.style.setProperty('--p-reveal-scale', zoomScales[stepIdx].toFixed(3));
+          applyZoomStep(photoImg, state.currentRevealStep, state.zoomOrigin);
         };
         img.src = round.imgUrl;
         state.pixelImg = img;
       } else {
-        // Match the host canvas' five discrete zoom-out levels rather than using a
-        // permanently shallow 1.55x crop. The same saved step is used on late joins.
-        const zoomScales = [3.2, 2.4, 1.85, 1.38, 1.0];
-        const stepIdx = state.currentRevealStep - 1;
-        photoImg.style.setProperty('--p-reveal-blur', '0px');
-        photoImg.style.setProperty('--p-reveal-scale', zoomScales[stepIdx].toFixed(3));
+        applyZoomStep(photoImg, state.currentRevealStep, state.zoomOrigin);
       }
     } else {
       state.revealMode = null;
@@ -864,6 +886,7 @@
     const nametag = $('p-q-nametag');
     photoImg.style.setProperty('--p-reveal-blur', '0px');
     photoImg.style.setProperty('--p-reveal-scale', '1');
+    photoImg.style.transformOrigin = '50% 42%';
     if (state.revealMode === 'tiles') {
       $('p-q-tiles').querySelectorAll('.p-q-tile').forEach(el => el.classList.add('open'));
     } else if (state.revealMode === 'pixel') {
@@ -928,9 +951,9 @@
     } else if (pub.phase === 'vote') {
       status.textContent = `🗳️ ทุกคนลงคะแนนบนหน้านี้ • ส่งแล้ว ${pub.votesReceived || 0}/${pub.totalVotes || participants.length} คน`;
     } else if (pub.phase === 'result') {
-      status.textContent = 'ประกาศผล Spyfall รอบนี้แล้ว';
+      status.textContent = 'ประกาศผลจ้อจี้รอบนี้แล้ว';
     } else {
-      status.textContent = spy.actionNote || 'เชื่อมต่อเกม Spyfall';
+      status.textContent = spy.actionNote || 'เชื่อมต่อเกมจ้อจี้';
     }
     if (spy.actionNote && pub.phase !== 'lobby' && pub.phase !== 'result') status.textContent = spy.actionNote;
 
@@ -1136,7 +1159,7 @@
 
         if (msg.type === 'spy_closed') {
           state.spy = { publicState: null, privateCard: null, pendingAction: false, actionNote: '', submittedRoundId: '', votedRoundId: '' };
-          $('p-wait-title').textContent = 'Host ปิดรอบ Spyfall แล้ว';
+          $('p-wait-title').textContent = 'Host ปิดรอบจ้อจี้แล้ว';
           $('p-wait-sub').textContent = msg.message || 'รอ Host เปิดห้องเกมรอบใหม่';
           showScreen('wait');
           return;
@@ -1231,17 +1254,24 @@
           }
         } else if (msg.type === 'round_progress' && state.currentRound && msg.roundId === state.currentRound.id) {
           if (state.pickedIdx < 0 && typeof msg.points === 'number') {
-            $('p-live-points-val').textContent = String(msg.points);
             const el = $('p-live-points');
+            if (state.currentRound.gameType === 'song' && (msg.listenRound === 1 || msg.listenRound === 2)) {
+              el.innerHTML = msg.listenRound === 2
+                ? '🔁 รอบที่ 2 • ตอบตอนนี้ได้สูงสุด <span id="p-live-points-val">550</span> แต้ม'
+                : '🎧 รอบที่ 1 • ตอบตอนนี้ได้เต็มสูงสุด <span id="p-live-points-val">1,000</span> แต้ม';
+            } else if ($('p-live-points-val')) {
+              $('p-live-points-val').textContent = String(msg.points);
+            }
             el.classList.remove('hidden');
-            // restart the pulse animation on every update
             el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
           }
           if (state.pickedIdx < 0 && state.currentRound.imgUrl) {
+            if (msg.zoomOrigin && typeof msg.zoomOrigin.x === 'number') state.zoomOrigin = msg.zoomOrigin;
             if (typeof msg.revealStep === 'number') state.currentRevealStep = Math.max(1, Math.min(5, msg.revealStep));
             if (typeof msg.revealPct === 'number') state.currentRevealPct = Math.max(0, Math.min(1, msg.revealPct));
             state.currentRound.revealState = {
               points: typeof msg.points === 'number' ? msg.points : (state.currentRound.revealState?.points || 0),
+              zoomOrigin: state.zoomOrigin,
               revealPct: state.currentRevealPct,
               openedTiles: Array.isArray(msg.openedTiles) ? [...msg.openedTiles] : (state.currentRound.revealState?.openedTiles || []),
               revealStep: state.currentRevealStep
@@ -1256,11 +1286,7 @@
             } else if (state.revealMode === 'pixel' && typeof msg.revealStep === 'number') {
               drawPixelCanvas(state.currentRevealStep);
             } else if (state.revealMode === 'zoom') {
-              // Keep the phone at the same discrete zoom level as the host canvas.
-              const zoomScales = [3.2, 2.4, 1.85, 1.38, 1.0];
-              const stepIdx = state.currentRevealStep - 1;
-              $('p-q-photo').style.setProperty('--p-reveal-blur', '0px');
-              $('p-q-photo').style.setProperty('--p-reveal-scale', zoomScales[stepIdx].toFixed(3));
+              applyZoomStep($('p-q-photo'), state.currentRevealStep, state.zoomOrigin);
             }
           }
         } else if (msg.type === 'round_result') {
@@ -1360,7 +1386,8 @@
   $('btn-edit-profile').onclick = () => {
     state.joined = false;
     state.autoRejoinPending = false;
-    showScreen('join');
+    randomizeWaitMascot();
+  showScreen('join');
   };
 
   if (state.roomCode.length >= 4) {
